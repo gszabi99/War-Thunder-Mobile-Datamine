@@ -48458,16 +48458,36 @@
           "ammoCount": 760,
           "shotFreq": 12.5
         },
-        "hvar": {},
-        "100lbs": {},
-        "250lbs": {},
-        "500lbs_slot2": {},
-        "500lbs_slot3": {},
-        "500lbs_slot4": {},
-        "1000lbs": {},
-        "500lbs_slot5": {},
-        "500lbs_slot6": {},
-        "500lbs_slot7": {}
+        "hvar": {
+          "reqModification": "aircraft_mod_2"
+        },
+        "100lbs": {
+          "reqModification": "aircraft_mod_3"
+        },
+        "250lbs": {
+          "reqModification": "aircraft_mod_5"
+        },
+        "500lbs_slot2": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "500lbs_slot3": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "500lbs_slot4": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "1000lbs": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "500lbs_slot5": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "500lbs_slot6": {
+          "reqModification": "aircraft_mod_7"
+        },
+        "500lbs_slot7": {
+          "reqModification": "aircraft_mod_7"
+        }
       }
     },
     "bullets": {
@@ -48476,16 +48496,20 @@
           "icon": "he_frag_i/he_frag_i/ap_t/"
         },
         "an_m2_universal": {
-          "icon": "he_frag_i/ap_t/"
+          "icon": "he_frag_i/ap_t/",
+          "reqModification": "aircraft_mod_1"
         },
         "an_m2_air_targets": {
-          "icon": "he_frag_i/ap_t/he_frag_i/he_frag_i/"
+          "icon": "he_frag_i/ap_t/he_frag_i/he_frag_i/",
+          "reqModification": "aircraft_mod_8"
         },
         "an_m2_ground_targets": {
-          "icon": "ap_t/ap_t/he_frag_i/ball_shell/"
+          "icon": "ap_t/ap_t/he_frag_i/ball_shell/",
+          "reqModification": "aircraft_mod_4"
         },
         "an_m2_stealth": {
-          "icon": "he_frag_i/he_frag_i/he_frag_i/ball_shell/"
+          "icon": "he_frag_i/he_frag_i/he_frag_i/ball_shell/",
+          "reqModification": "aircraft_mod_6"
         }
       }
     }

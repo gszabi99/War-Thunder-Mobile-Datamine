@@ -2,7 +2,7 @@ from "%globalsDarg/darg_library.nut" import *
 from "app" import get_base_game_version_str, get_game_version_str
 from "blkGetters" import get_local_custom_settings_blk
 from "console" import register_command
-from "dagor.workcycle" import resetTimeout
+from "dagor.workcycle" import resetTimeout, clearTimer
 from "eventbus" import eventbus_send, eventbus_subscribe, eventbus_unsubscribe
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%sqstd/platform.nut" import is_ios, is_android, is_nswitch
@@ -49,7 +49,8 @@ let {
 let IS_PLATFORM_STORE_AVAILABLE = storeId != ""
 const RATE_STARS_TOTAL = 5
 const SKIP_BATTLES_WHEN_REJECTED = 10
-const MAX_HUAWEI_REVIEW_TRIES = 15
+const MAX_HUAWEI_REVIEW_TRIES = 3
+const HUAWEI_REVIEW_RETRY_DELAY = 1
 const TIME_TO_FAIL_HUAWEI_REVIEW = 20
 const DAYS_TO_REPEAT_CANCELED_REVIEW = 7
 const DAYS_TO_UPGRADE_REVIEW = 30
@@ -207,8 +208,14 @@ function showAppReviewWithBQ() {
   sendRatingBqEvent("window", showAppBqAnswer)
 }
 
+function retryHuaweiReview() {
+  if (isHuaweiRateInProgress.get())
+    showAppReviewWithBQ()
+}
+
 function stopWatchHuaweiReview(handler) {
   eventbus_unsubscribe("app.onAppReview", handler)
+  clearTimer(retryHuaweiReview)
   isHuaweiRateInProgress.set(false)
 }
 
@@ -222,7 +229,7 @@ function huaweiAppReviewHundler(response) {
   else {
     huaweiRateTriesCount.set(huaweiRateTriesCount.get() + 1)
     if (huaweiRateTriesCount.get() < MAX_HUAWEI_REVIEW_TRIES)
-      showAppReviewWithBQ()
+      resetTimeout(HUAWEI_REVIEW_RETRY_DELAY, retryHuaweiReview)
     else
       stopWatchHuaweiReview(huaweiAppReviewHundler)
   }
@@ -233,6 +240,7 @@ function tryToShowAppReview() {
     return
 
   isHuaweiRateInProgress.set(true)
+  huaweiRateTriesCount.set(0)
   eventbus_subscribe("app.onAppReview", huaweiAppReviewHundler)
   resetTimeout(TIME_TO_FAIL_HUAWEI_REVIEW, @() isHuaweiRateInProgress.get()
     ? stopWatchHuaweiReview(huaweiAppReviewHundler)

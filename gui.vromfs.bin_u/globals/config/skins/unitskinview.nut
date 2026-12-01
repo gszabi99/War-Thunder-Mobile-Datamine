@@ -3236,7 +3236,7 @@ return {
     "l_39za_art_thailand": {
       "": "ussr_la_7",
       "standart": "ussr_la_7",
-      "upgraded": "usa_sb2u_2"
+      "upgraded": "cz_l_39za_thailand"
     },
     "la-11": {
       "": "ussr_la_11_standard"

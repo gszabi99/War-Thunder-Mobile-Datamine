@@ -39,14 +39,17 @@ function mkTargetingControlLayer() {
       return 0
     if (!evt.hit)
       return 0
-    if (processorState.get().devId != null)
-      return 0
     let { x, y } = evt
-    processorState.set(defProcessorState.__merge({
+    let canDrag = needCursorForActiveInputDevice.get() || x >= halfScreenW
+    let state = processorState.get()
+    if (state.devId != null && (state.canDrag || !canDrag))
+      return 0
+    processorState.set({
+      ...defProcessorState
       devId = evt.devId
       pointerId = evt.pointerId
       btnId = evt.btnId
-      canDrag = needCursorForActiveInputDevice.get() || x >= halfScreenW
+      canDrag
       pressTime = get_time_msec()
       tx = targetScreenX.get()
       ty = targetScreenY.get()
@@ -54,7 +57,7 @@ function mkTargetingControlLayer() {
       y0 = y
       x
       y
-    }))
+    })
     return 0 
   }
 

@@ -426,6 +426,7 @@ let skinsByTag = {
     "ar_ia_58a_pucara_zombie"
     "cz_l_39za"
     "cz_l_39za_winter"
+    "cz_l_39za_thailand"
     "ger_me262a_1_u4_halloween"
     "ger_me262a_1_u4_mummy"
     "ger_hs_129b_2_bat"

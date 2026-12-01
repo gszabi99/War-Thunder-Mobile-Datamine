@@ -31,6 +31,7 @@ let openUrl = @(baseUrl, isAlreadyAuthenticated = false, biqQueryKey = "")
 
 let guestFirebaseAccount = require_optional("android.account.guest")
 let fbAccount = require("mobile.facebook")
+let { logoutApple = @() null } = appleAccount
 let vkid = is_android ? require("android.account.vkid") : {}
 let { logStage, onlyActiveStageCb, export, finalizeStage, interruptStage} = require("mkStageBase.nut")("auth", LOGIN_STATE.LOGIN_STARTED, LOGIN_STATE.AUTHORIZED)
 
@@ -98,6 +99,9 @@ let proceedAuthByResult = {
 }
 
 function proceedAuthorizationResult(result, loginType) {
+  if (loginType == LT_APPLE && result == YU2_WRONG_LOGIN)
+    logoutApple()
+
   if (loginType != LT_GAIJIN && result == YU2_WRONG_LOGIN)
     result = YU2_FAIL
 
