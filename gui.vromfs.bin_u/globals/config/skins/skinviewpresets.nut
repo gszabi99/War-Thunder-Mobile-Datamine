@@ -133,6 +133,7 @@ let skinsByTag = {
     "fr_camo_amx_10m_acra_halloween"
     "germ_camo_leopard_2a5_pso"
     "us_camo_m1a2_abrams"
+    "ussr_t_90m_arena_m_skin_prem"
   ],
 
   [DESERT] = [
@@ -321,6 +322,7 @@ let skinsByTag = {
     "camo_blackgray_lines"
     "camo_jungle_multicolor"
     "camo_purplewhite_spots"
+    "jp_camo_south_pole_hiei"
 
     "camo_blackgreen_geometry"
     "camo_bluegray_geometry"

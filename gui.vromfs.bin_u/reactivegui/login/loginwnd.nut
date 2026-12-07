@@ -6,8 +6,7 @@ from "eventbus" import eventbus_subscribe, eventbus_send
 from "math" import round
 from "%sqstd/platform.nut" import is_nswitch, is_ios
 from "%sqstd/string.nut" import utf8ToUpper
-from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride
-from "%rGui/legal.nut" import legalByType, FORGOT_PASSWORD_URL, REGISTER_URL
+from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride, isExternalOperator
 from "%appGlobals/loginState.nut" import LT_GAIJIN, LT_GOOGLE, LT_HUAWEI, LT_APPLE, LT_FIREBASE, LT_VKID, LT_GUEST,
   LT_FACEBOOK, LT_NSWITCH, SST_MAIL, SST_UNKNOWN, availableLoginTypes, isLoginByGajin
 from "%rGui/components/buttonStyles.nut" import defButtonHeight, LOGIN_BTN
@@ -16,6 +15,7 @@ from "%rGui/components/textInput.nut" import textInput
 from "%rGui/components/urlText.nut" import urlText, urlLikeButton
 from "%rGui/controlsMenu/gpActBtn.nut" import btnBEscUp
 from "%rGui/feedback/supportWnd.nut" import openSupportTicketWndOrUrl
+from "%rGui/legal.nut" import legalByType, FORGOT_PASSWORD_URL, REGISTER_URL
 import "%rGui/options/mkOption.nut" as mkOption
 from "%rGui/options/options/langOptions.nut" import optLang
 from "%rGui/options/optionsStyle.nut" import contentWidth
@@ -502,6 +502,41 @@ let termsOfServiceUrl = urlText(loc(legalByType.tos.locId), legalByType.tos.url,
 let privacyPolicyUrl = urlText(loc(legalByType.pp.locId), legalByType.pp.url, urlOvr)
 let checkAutoLogin = @() eventbus_send("login.checkAutoStart", {})
 
+function mkMigAccUrl() {
+  if (!isExternalOperator())
+    return null
+  let migrateAccURL = getCurCircuitOverride("migrateAccURL", "")
+  if (migrateAccURL == "")
+    return null
+  let locKey = getCurrentLanguage() == "Russian" ? "migrateAccRu" : "migrateAccEn"
+  let text = getCurCircuitOverride(locKey, "")
+  let color = 0xFFFFFF00
+  let attentionUrlOvr = { ovr = { color }, childOvr  = { color } }
+  return urlText(text, migrateAccURL, attentionUrlOvr)
+}
+
+let bottomBlock = {
+  hplace = ALIGN_CENTER
+  vplace = ALIGN_BOTTOM
+  halign = ALIGN_CENTER
+  flow = FLOW_VERTICAL
+  gap = hdpx(50)
+  children = [
+    mkMigAccUrl()
+    {
+      flow = FLOW_HORIZONTAL
+      children = [
+        termsOfServiceUrl
+        {
+          rendObj = ROBJ_TEXT
+          text = loc("ui/comma")
+        }.__update(fontSmall)
+        privacyPolicyUrl
+      ]
+    }
+  ]
+}
+
 let mkLoginWnd = @() {
   key = {}
   size = FLEX
@@ -520,19 +555,7 @@ let mkLoginWnd = @() {
   children = [
     contentBlock
     supportBlock
-    {
-      hplace = ALIGN_CENTER
-      vplace = ALIGN_BOTTOM
-      flow = FLOW_HORIZONTAL
-      children = [
-        termsOfServiceUrl
-        {
-          rendObj = ROBJ_TEXT
-          text = loc("ui/comma")
-        }.__update(fontSmall)
-        privacyPolicyUrl
-      ]
-    }
+    bottomBlock
   ]
   animations = wndSwitchAnim
 }

@@ -154,6 +154,7 @@
 "yak_9_killstreak";"Yak-9";"Yak-9";"Yak-9";"Yak-9";"Yak-9";"Як-9";"Як-9";"Jak-9";"Yak-9";"Yak-9";"Jak-9";"Yak-9";"Yak-9";"Yak-9";"Yak-9";"雅\t克\t-9";"Yak-9";"雅\t克\t-9";;
 "firefly_mk5_killstreak";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR.Mk.V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"Firefly FR Mk V";"파이어플라이 FR Mk V";"萤\t火\t虫 FR Mk V";"ファイアフライ FR Mk V";"螢\t火\t蟲 FR Mk V";;
 "wyvern_s4_killstreak";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S.4";"Wyvern S4";"Wyvern S.4";"Wyvern S4";"와이번 S.4";"飞\t龙 S.4";"ワイバーン S.4";"飛\t龍 S.4";;
+"wyvern_s4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S.4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";"Wyvern S4";;
 "f4f_4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";"F4F-4";;
 "f4f_4_prem";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆F4F-4┆";"┆\tF4F-4\t┆";"┆F4F-4┆";"┆\tF4F-4\t┆";;
 "f8f1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";"F8F-1";;
@@ -1721,6 +1722,7 @@
 "us_m1a2_abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 Abrams";"M1A2 에이브람스";"M1A2 艾\t布\t拉\t姆\t斯";"M1A2 エイブラムス";"M1A2 艾\t布\t蘭";;
 "ussr_t_72b3_2011";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"Т-72Б3";"Т-72Б3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";;
 "ussr_t_72b3_2011_prem";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"Т-72Б3";"Т-72Б3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";"T-72B3";;
+"jp_battlecruiser_hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";"IJN Hiei";;
 "f-86a-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";"F-86A-5";;
 "f-86f-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";"F-86F-25";;
 "f-86f-25_prem";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆Ф-86Ф-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆F-86F-25┆";"┆\tF-86F-25\t┆";"┆F-86F-25┆";"┆\tF-86F-25\t┆";;

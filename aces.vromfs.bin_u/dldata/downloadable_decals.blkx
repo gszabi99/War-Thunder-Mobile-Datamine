@@ -2886,5 +2886,21 @@
     "lod0": "6vx4wj6yuozdgw6p4asfxyzxkujuhd5b-d5ni",
     "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
     "lod1": "mlhfj4lnwgmccxhmjbk5o4uajncoi4af-belq"
+  },
+  "ussr_number_260": {
+    "category": "ussr",
+    "aspect_ratio": 1.0,
+    "hdr0": "RERTeEFTVDREABAAAAIAAgoAAAAIAAF1cFUFAAAAAAA=",
+    "lod0": "6t7bssqiyqsanszsq7kskuodhdn4kweb-bula",
+    "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
+    "lod1": "i5zlpbecckntuxz7fumi2rautuk74qqg-r5y"
+  },
+  "wtm_yeti_decal": {
+    "category": "holidays",
+    "aspect_ratio": 1.0,
+    "hdr0": "RERTeEFTVDREABAAAAIAAgoAAAAIAAF1cFUFAAAAAAA=",
+    "lod0": "4fokh4cvlhu54pv7ytn2llplq7tsnjbq-cq6q",
+    "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
+    "lod1": "yjakdrbrowbggxudh24buhysvdnxkwhe-wqq"
   }
 }

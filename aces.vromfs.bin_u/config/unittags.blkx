@@ -65311,6 +65311,70 @@
     },
     "bullets": {}
   },
+  "jp_battlecruiser_hiei": {
+    "type": "ship",
+    "hangar_place": "ship",
+    "testFlight": "testFlight_destroyer_usa_tfs",
+    "crewTotalCount": 1900,
+    "tierGroup": 6,
+    "tags": {
+      "country_japan": true,
+      "type_battlecruiser": true,
+      "ship": true
+    },
+    "Shop": {
+      "shipCrewMax": 1360,
+      "shipCrewMin": 300,
+      "shipCrewRating": 2.35212,
+      "maxSpeed": 15.4,
+      "turningTime": 32,
+      "addTorpedoesCountPack": 4,
+      "mainWeaponCaliber": 356.0,
+      "weapons": {
+        "356mm_45_41st_year_type_naval_user_cannon": {
+          "wtype": "mainCannon",
+          "damage": 2700.0,
+          "shotFreq": 0.077,
+          "gunsCount": 8,
+          "caliber": 356.0,
+          "ammoCount": 720,
+          "isBeltAmmo": false
+        },
+        "152mm_50_type_41_naval_user_cannon": {
+          "wtype": "auxCannon",
+          "damage": 600.0,
+          "shotFreq": 0.286,
+          "gunsCount": 8,
+          "gunsTotalCount": 16,
+          "gunsMult": 0.5,
+          "caliber": 152.0,
+          "ammoCount": 2400,
+          "isBeltAmmo": false
+        },
+        "80mm_40_3rd_year_type_naval_user_cannon_aaa": {
+          "wtype": "aaa",
+          "damage": 97.0,
+          "shotFreq": 0.333,
+          "aimMaxDist": 1750.0,
+          "gunsCount": 4,
+          "caliber": 80.0,
+          "ammoCount": 2000,
+          "isBeltAmmo": false
+        },
+        "jp_533mm_type43_torpedo": {
+          "wtype": "torpedo",
+          "damage": 6000.0,
+          "shotFreq": 0.04,
+          "distToLive": 3500.0,
+          "gunsCount": 8,
+          "caliber": 533.0,
+          "ammoCount": 4,
+          "isBeltAmmo": false
+        }
+      }
+    },
+    "bullets": {}
+  },
   "ussr_t_34_1942": {
     "type": "tank",
     "hangar_place": "tank",

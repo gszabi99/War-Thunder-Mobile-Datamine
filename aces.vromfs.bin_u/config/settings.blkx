@@ -2908,6 +2908,16 @@
           }
         }
       },
+      "Samsung": {
+        "resourceHeaps": {
+          "entry": {
+            "gpuMask": "Xclipse 9",
+            "data": {
+              "allowed": false
+            }
+          }
+        }
+      },
       "default": {
         "resourceHeaps": {
           "allowed": false

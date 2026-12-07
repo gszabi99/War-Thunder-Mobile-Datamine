@@ -3,12 +3,12 @@
   "fmFile": "fm/wyvern_s4.blk",
   "useTouchTargeting": true,
   "gForceTolerationMult": 1.3,
-  "MetaPartsBlk": "gameData/FlightModels/dm/metaparts/postwar_fighter_metaparts.blk",
-  "exhaustEffectsBlk": "gameData/FlightModels/exhaustEffects/exhaustEffects_common.blk",
+  "MetaPartsBlk": "gamedata/flightModels/dm/metaparts/postwar_fighter_metaparts.blk",
+  "exhaustEffectsBlk": "gamedata/flightModels/exhaustEffects/exhaustEffects_common.blk",
   "type": "typeFighter",
   "paratrooper": "ally",
   "flapsIsAirbrakes": false,
-  "overheatBlk": "gameData/FlightModels/DM/overheat.blk",
+  "overheatBlk": "gamedata/flightModels/dm/overheat.blk",
   "damagePartsToCollisionObjectsMapBlk": "gameData/FlightModels/DM/dm_parts_to_collision_objects.blk",
   "damagePartsToFmPartsMapBlk": "gameData/FlightModels/DM/dm_parts_to_fm_parts_map.blk",
   "damagePartsToHudPartsMapBlk": "gameData/FlightModels/DM/dm_parts_to_hud_parts_map.blk",
@@ -18,7 +18,7 @@
   "damagePartsToAvionicsPartsMapBlk": "gameData/FlightModels/DM/dm_parts_to_avionics_parts_map.blk",
   "damagePartsToVisualEffectsMapBlk": "gameData/FlightModels/DM/dm_parts_to_visual_effects_map.blk",
   "damagePartsExcludeFromHoleBlk": "gameData/FlightModels/DM/dm_parts_exclude_from_hole.blk",
-  "explosion_dmBlk": "gameData/FlightModels/DM/commonExplosion.blk",
+  "explosion_dmBlk": "gamedata/flightModels/dm/commonExplosion.blk",
   "fireParamsPreset": "700kph",
   "fightAiBehaviour": "assault",
   "DamageParts": {
@@ -1768,7 +1768,7 @@
   "weapon_presets": {
     "preset": {
       "name": "wyvern_s4_killstreak_default",
-      "blk": "gameData/FlightModels/weaponPresets/wyvern_s4_killstreak_3x1000lb.blk"
+      "blk": "gamedata/flightModels/weaponPresets/wyvern_s4_killstreak_3x1000lb.blk"
     }
   },
   "WeaponSlots": {
@@ -1802,7 +1802,7 @@
           "Weapon": [
             {
               "trigger": "cannon",
-              "blk": "gameData/Weapons/cannonHispanoMkV.blk",
+              "blk": "gamedata/weapons/cannonHispanoMkV.blk",
               "emitter": "flare1",
               "flash": "flare1",
               "shell": "emtr_shellrejection1",
@@ -1812,7 +1812,7 @@
             },
             {
               "trigger": "cannon",
-              "blk": "gameData/Weapons/cannonHispanoMkV.blk",
+              "blk": "gamedata/weapons/cannonHispanoMkV.blk",
               "emitter": "flare2",
               "flash": "flare2",
               "shell": "emtr_shellrejection1",
@@ -1824,7 +1824,7 @@
             },
             {
               "trigger": "cannon",
-              "blk": "gameData/Weapons/cannonHispanoMkV.blk",
+              "blk": "gamedata/weapons/cannonHispanoMkV.blk",
               "emitter": "flare3",
               "flash": "flare3",
               "shell": "emtr_shellrejection2",
@@ -1837,7 +1837,7 @@
             },
             {
               "trigger": "cannon",
-              "blk": "gameData/Weapons/cannonHispanoMkV.blk",
+              "blk": "gamedata/weapons/cannonHispanoMkV.blk",
               "emitter": "flare4",
               "flash": "flare4",
               "shell": "emtr_shellrejection2",
@@ -1865,7 +1865,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_9",
               "bullets": 1,
               "blockingGroupId": 0
@@ -1900,7 +1900,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_9",
               "bullets": 1,
               "blockingGroupId": 0
@@ -1936,7 +1936,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_1",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -1945,7 +1945,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_9",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -1982,7 +1982,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_1",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -1991,7 +1991,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_9",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2034,7 +2034,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_11",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2069,7 +2069,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_11",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2105,7 +2105,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_3",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2114,7 +2114,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_11",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2151,7 +2151,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_3",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2160,7 +2160,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_11",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2203,7 +2203,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_13",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2238,7 +2238,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_13",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2274,7 +2274,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_5",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2283,7 +2283,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_13",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2320,7 +2320,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_5",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2329,7 +2329,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_13",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2372,7 +2372,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_15",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2407,7 +2407,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_15",
               "bullets": 1,
               "blockingGroupId": 0
@@ -2443,7 +2443,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_7",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2452,7 +2452,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_15",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2489,7 +2489,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_7",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -2498,7 +2498,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_15",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -2539,7 +2539,7 @@
             },
             "Weapon": {
               "trigger": "rockets",
-              "blk": "gameData/Weapons/rocketGuns/uk_1000lb_ap_redangel.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_1000lb_ap_redangel.blk",
               "emitter": "uk_1000lb_ap_redangel_rocket_l",
               "bullets": 1,
               "external": true,
@@ -2621,7 +2621,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
               "emitter": "bomb_500lb_2",
               "bullets": 1,
               "external": true,
@@ -2703,7 +2703,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_sap_mkII_ap.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_sap_mkII_ap.blk",
               "emitter": "bomb_500lb_2",
               "bullets": 1,
               "external": true,
@@ -2785,7 +2785,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_1000lbs_mc_mk1.blk",
+              "blk": "gamedata/weapons/bombguns/uk_1000lbs_mc_mk1.blk",
               "emitter": "bomb_1000lb_2",
               "bullets": 1,
               "external": true,
@@ -2875,7 +2875,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
               "emitter": "bomb_500lb_1",
               "bullets": 1,
               "external": true,
@@ -2891,7 +2891,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_sap_mkII_ap.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_sap_mkII_ap.blk",
               "emitter": "bomb_500lb_1",
               "bullets": 1,
               "external": true,
@@ -2907,7 +2907,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_1000lbs_mc_mk1.blk",
+              "blk": "gamedata/weapons/bombguns/uk_1000lbs_mc_mk1.blk",
               "emitter": "bomb_1000lb_1",
               "bullets": 1,
               "external": true,
@@ -2923,7 +2923,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_2000lb_ap_mkI.blk",
+              "blk": "gamedata/weapons/bombguns/uk_2000lb_ap_mkI.blk",
               "emitter": "bomb_1000lb_1",
               "bullets": 1,
               "external": true,
@@ -2939,7 +2939,7 @@
             },
             "Weapon": {
               "trigger": "torpedoes",
-              "blk": "gameData/Weapons/torpedoes/uk_mk15_torpedo.blk",
+              "blk": "gamedata/weapons/torpedoes/uk_mk15_torpedo.blk",
               "emitter": "torpedo1",
               "bullets": 1,
               "external": true
@@ -2961,7 +2961,7 @@
             },
             "Weapon": {
               "trigger": "rockets",
-              "blk": "gameData/Weapons/rocketGuns/uk_1000lb_ap_redangel.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_1000lb_ap_redangel.blk",
               "emitter": "uk_1000lb_ap_redangel_rocket_r",
               "bullets": 1,
               "external": true,
@@ -3043,7 +3043,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_mc_mk1_mk4_long_tail_bomb.blk",
               "emitter": "bomb_500lb_3",
               "bullets": 1,
               "external": true,
@@ -3125,7 +3125,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_500lb_sap_mkII_ap.blk",
+              "blk": "gamedata/weapons/bombguns/uk_500lb_sap_mkII_ap.blk",
               "emitter": "bomb_500lb_3",
               "bullets": 1,
               "external": true,
@@ -3207,7 +3207,7 @@
             },
             "Weapon": {
               "trigger": "bombs",
-              "blk": "gameData/Weapons/BombGuns/uk_1000lbs_mc_mk1.blk",
+              "blk": "gamedata/weapons/bombguns/uk_1000lbs_mc_mk1.blk",
               "emitter": "bomb_1000lb_3",
               "bullets": 1,
               "external": true,
@@ -3298,7 +3298,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_16",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3333,7 +3333,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_16",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3369,7 +3369,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_8",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3378,7 +3378,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_16",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3415,7 +3415,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_8",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3424,7 +3424,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_16",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3467,7 +3467,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_14",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3502,7 +3502,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_14",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3538,7 +3538,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_6",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3547,7 +3547,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_14",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3584,7 +3584,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_6",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3593,7 +3593,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_14",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3636,7 +3636,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_12",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3671,7 +3671,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_12",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3707,7 +3707,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_4",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3716,7 +3716,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_12",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3753,7 +3753,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_4",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3762,7 +3762,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_12",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3805,7 +3805,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a_default.blk",
               "emitter": "rocket_60lb_10",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3840,7 +3840,7 @@
               "trigger": "rockets",
               "external": true,
               "separate": true,
-              "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a_default.blk",
+              "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a_default.blk",
               "emitter": "rocket_60lb_10",
               "bullets": 1,
               "blockingGroupId": 0
@@ -3876,7 +3876,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4b.blk",
                 "emitter": "rocket_60lb_2",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3885,7 +3885,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_25lb_ap_mk1_4a.blk",
                 "emitter": "rocket_60lb_10",
                 "bullets": 1,
                 "blockedByGroupId": 0
@@ -3922,7 +3922,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4b.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4b.blk",
                 "emitter": "rocket_60lb_2",
                 "bullets": 1,
                 "blockingGroupId": 0
@@ -3931,7 +3931,7 @@
                 "trigger": "rockets",
                 "external": true,
                 "separate": true,
-                "blk": "gameData/Weapons/rocketGuns/uk_rp3_4a.blk",
+                "blk": "gamedata/weapons/rocketGuns/uk_rp3_4a.blk",
                 "emitter": "rocket_60lb_10",
                 "bullets": 1,
                 "blockedByGroupId": 0

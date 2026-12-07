@@ -1,6 +1,7 @@
 from "%globalsDarg/darg_library.nut" import *
 from "eventbus" import eventbus_send
-from "%sqstd/platform.nut" import is_ios, is_nswitch
+from "dagor.system" import DBGLEVEL
+from "%sqstd/platform.nut" import is_nswitch
 from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/underscore.nut" import arrayByRows
 from "%appGlobals/clientState/clientState.nut" import isInMenu
@@ -58,7 +59,7 @@ let needShowCrossPromoWithWT = Computed(@() can_link_to_gaijin_account.get() && 
 let canChangeAccount = Computed(@() isInMenu.get() && !is_nswitch)
 
 let canRemoveClan = Computed(@() hasClanPermission(CLAN_REMOVE, clanGrades.get(), myClanGrade.get()))
-let canUsePromoCodes = !is_ios && !is_nswitch
+let canUsePromoCodes = DBGLEVEL > 0
 
 const avatarSize = hdpx(200)
 const levelBlockSize = hdpx(60)

@@ -23,6 +23,7 @@ from "%appGlobals/pServer/bqClient.nut" import sendCustomBqEvent
 from "%appGlobals/pServer/pServerJwt.nut" import decodeJwtAndHandleErrors
 from "%appGlobals/squadState.nut" import isInSquad
 from "%rGui/battleData/battleData.nut" import wasBattleDataApplied
+from "%rGui/login/appEnvBq.nut" import appEnv
 from "%rGui/matching/queuesClient.nut" import lastQueueStatsJwt
 from "%rGui/matchingRooms/sessionLobby.nut" import lastRoom
 from "battleResult.nut" import battleResult
@@ -151,6 +152,9 @@ function onFrameTimes(evt, _eid, _comp) {
     emulatorInputFlags = get_emulator_input_flags()
     emulatedInputCount = get_emulated_input_count()
     regularInputCount = get_regular_input_count()
+    installSrc = appEnv.get()?.src
+    sdkCount = appEnv.get()?.sdkCount
+    memDirtyKb = appEnv.get()?.memDirtyKb
     batteryDrainPercentage = drainPercentage
     batteryDrainmAh = drainmAh
     thermalState = get_thermal_state()

@@ -2673,6 +2673,9 @@ return {
     "jp_battlecruiser_amagi": {
       "": "camo_darkblue_waves"
     },
+    "jp_battlecruiser_hiei": {
+      "": "jp_camo_south_pole_hiei"
+    },
     "jp_battlecruiser_kongo": {
       "": "camo_redgreen_spots"
     },
@@ -5930,7 +5933,8 @@ return {
       "": "ussr_t_90a_event"
     },
     "ussr_t_90m_arena_m": {
-      "": "ussr_camo_deform"
+      "": "ussr_camo_deform",
+      "upgraded": "ussr_t_90m_arena_m_skin_prem"
     },
     "ussr_type_65_aa": {
       "": "ussr_camo_forest_01",
