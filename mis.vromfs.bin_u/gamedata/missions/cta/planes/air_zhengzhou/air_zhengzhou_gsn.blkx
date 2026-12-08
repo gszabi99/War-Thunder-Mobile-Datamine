@@ -377,6 +377,26 @@
             "speed": 20.0
           }
         ],
+        "unitSetIndication": [
+          {
+            "set": true,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
+            "target": "t1_quest_units_squad",
+            "target_marking": 0,
+            "team": "B"
+          },
+          {
+            "set": true,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
+            "target": "t2_quest_units_squad",
+            "target_marking": 0,
+            "team": "A"
+          }
+        ],
         "unitSetProperties": [
           {
             "object_marking": 0,
@@ -535,45 +555,6 @@
           "killOutOfBattleArea": false,
           "area": "battlearea"
         }
-      },
-      "else_actions": {}
-    },
-    "set_indicators": {
-      "is_enabled": true,
-      "comments": "",
-      "props": {
-        "actionsType": "PERFORM_ONE_BY_ONE",
-        "conditionsType": "ALL",
-        "enableAfterComplete": true
-      },
-      "events": {
-        "initMission": {}
-      },
-      "conditions": {},
-      "actions": {
-        "wait": {
-          "time": 10.0
-        },
-        "unitSetIndication": [
-          {
-            "set": true,
-            "target_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
-            "target": "t1_quest_units_squad",
-            "team": "B"
-          },
-          {
-            "set": true,
-            "target_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
-            "target": "t2_quest_units_squad",
-            "team": "A"
-          }
-        ]
       },
       "else_actions": {}
     },

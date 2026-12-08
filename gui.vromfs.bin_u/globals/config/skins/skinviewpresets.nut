@@ -133,6 +133,7 @@ let skinsByTag = {
     "fr_camo_amx_10m_acra_halloween"
     "germ_camo_leopard_2a5_pso"
     "us_camo_m1a2_abrams"
+    "in_camo_summer_four_color"
     "ussr_t_90m_arena_m_skin_prem"
   ],
 
@@ -263,6 +264,7 @@ let skinsByTag = {
     "sw_camo_space_strv_122"
     "cn_camo_space_ztz_96a_prot"
     "ussr_camo_polar_t_72b3_2011"
+    "uk_camo_polar_arjun_mk1"
   ],
 
   [NAVAL] = [
@@ -525,6 +527,7 @@ let skinsByTag = {
     "uk_typhoon_mk1a"
     "uk_typhoon_mk1a_camo"
     "uk_vampire_fb5_raf"
+    "uk_wyvern_s4_terra_nova"
     "usa_a_20g_25_usaaf"
     "usa_am_1_mauler_prem"
     "usa_am_1_mauler"

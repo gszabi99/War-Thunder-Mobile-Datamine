@@ -436,8 +436,10 @@
             "targetChangeProb": 0.25
           }
         ],
-        "__unitSetIndication": [
+        "unitSetIndication": [
           {
+            "indicatorOpacity": 0.9,
+            "blinksCount": 15,
             "set": true,
             "target_marking": 0,
             "object_var_name": "",
@@ -447,6 +449,8 @@
             "team": "B"
           },
           {
+            "indicatorOpacity": 0.9,
+            "blinksCount": 15,
             "set": true,
             "target_marking": 0,
             "object_var_name": "",

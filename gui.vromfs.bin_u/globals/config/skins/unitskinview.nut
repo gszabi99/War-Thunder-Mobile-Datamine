@@ -3916,6 +3916,10 @@ return {
       "": "ann_2_camo",
       "forest": "uk_camo_middle_deep_bronze_greens"
     },
+    "uk_arjun_mk1": {
+      "": "uk_camo_polar_arjun_mk1",
+      "forest": "in_camo_summer_four_color"
+    },
     "uk_armored_car_mk_2_aa": {
       "": "uk_camo_light_stone_slate_grey",
       "forest": "uk_camo_very_dark_drab"
@@ -6111,7 +6115,8 @@ return {
       "": "germ_fw_190a_5_u14_yellow_1"
     },
     "wyvern_s4": {
-      "": "uk_seafury_fb11"
+      "": "uk_wyvern_s4_terra_nova",
+      "camo": "uk_seafury_fb11"
     },
     "xf5f": {
       "": "usa_tbd_1_1938"

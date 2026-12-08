@@ -119965,6 +119965,78 @@
       }
     }
   },
+  "uk_arjun_mk1": {
+    "type": "tank",
+    "hangar_place": "tank",
+    "testFlight": "testFlight_ERA_tft",
+    "operatorCountry": "country_india",
+    "tags": {
+      "country_britain": true,
+      "tank": true,
+      "type_medium_tank": true
+    },
+    "Shop": {
+      "mainWeaponCaliber": 120.0,
+      "armorThicknessFront": [
+        0.6,
+        0.05,
+        0.35
+      ],
+      "armorThicknessSide": [
+        0.15,
+        0.0,
+        0.85
+      ],
+      "crew": 4,
+      "mass": 58500.0,
+      "maxSpeedForward": 19.4984,
+      "maxSpeedBackward": 8.90336,
+      "powerToWeightRatio": 23.9316,
+      "weapons": {
+        "120mm_arjun_mk1_user_cannon": {
+          "wtype": "mainCannon",
+          "caliber": 120.0,
+          "armorPower": 395.0,
+          "reloadTime": 5.9988,
+          "gunnerTurretRotationSpeed": 40.0,
+          "isBeltAmmo": false
+        },
+        "7_62mm_FN_MAG60_40_user_machinegun": {
+          "wtype": "machinegun",
+          "caliber": 7.62,
+          "armorPower": 6.5,
+          "reloadTime": 0.1,
+          "gunnerTurretRotationSpeed": 5.5,
+          "isBeltAmmo": true
+        },
+        "12_7mm_NSV_t_80_user_cannon": {
+          "wtype": "machinegun",
+          "caliber": 12.7,
+          "armorPower": 17.75,
+          "reloadTime": 0.0857192,
+          "gunnerTurretRotationSpeed": 90.0,
+          "isBeltAmmo": true
+        }
+      }
+    },
+    "bullets": {
+      "120mm_arjun_mk1_user_cannon": {
+        "120mm_arjun_mk2_APDSFS": {
+          "icon": "hud_ammo_apfsds"
+        },
+        "120mm_arjun_HESH": {
+          "isHE": true,
+          "icon": "hud_ammo_he"
+        },
+        "default": {
+          "icon": "hud_ammo_apfsds"
+        },
+        "120mm_arjun_pcb_HE": {
+          "icon": "hud_ammo_ap1_he1"
+        }
+      }
+    }
+  },
   "us_bulldog": {
     "type": "walker",
     "hangar_place": "walker",

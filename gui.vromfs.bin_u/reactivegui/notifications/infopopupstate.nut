@@ -2,8 +2,11 @@ from "%globalsDarg/darg_library.nut" import *
 from "auth_wt" import getCountryCode
 from "blkGetters" import get_local_custom_settings_blk
 from "console" import register_command
+from "dagor.localize" import doesLocTextExist
+from "dagor.system" import DBGLEVEL
 from "dagor.workcycle" import deferOnce
 from "eventbus" import eventbus_send
+import "%appGlobals/config/infoPopupPresentation.nut" as getInfoPopupPresentation
 from "%appGlobals/loginState.nut" import isOnlineSettingsAvailable
 from "%appGlobals/pServer/campaign.nut" import campConfigs, curCampaign, firstLoginTime
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
@@ -48,6 +51,9 @@ function updatePopupToShow() {
   local popup = null
   foreach (p in infoPopupsCfg.get()) {
     let { id, timeRange, profileCreateTime, maxShowCount = 1, minTimeBetweenShowsSec = 0, locations = [] } = p
+
+    if (DBGLEVEL <= 0 && !doesLocTextExist(getInfoPopupPresentation(id).locId)) 
+      continue
     if (locations.len() > 0 && !locations.contains(countryCode))
       continue
 

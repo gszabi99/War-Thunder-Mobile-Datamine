@@ -488,6 +488,30 @@
             }
           }
         ],
+        "unitSetIndication": [
+          {
+            "indicatorOpacity": 0.9,
+            "blinksCount": 15,
+            "set": true,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
+            "target": "t1_quest_units_squad",
+            "team": "B"
+          },
+          {
+            "indicatorOpacity": 0.9,
+            "blinksCount": 15,
+            "set": true,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
+            "target": "t2_quest_units_squad",
+            "team": "A"
+          }
+        ],
         "unitSetProperties": [
           {
             "object_marking": 0,
@@ -551,49 +575,6 @@
         "wait": {
           "time": 1.0
         }
-      },
-      "else_actions": {}
-    },
-    "set_indicators": {
-      "is_enabled": true,
-      "comments": "",
-      "props": {
-        "actionsType": "PERFORM_ONE_BY_ONE",
-        "conditionsType": "ALL",
-        "enableAfterComplete": true
-      },
-      "events": {
-        "initMission": {}
-      },
-      "conditions": {},
-      "actions": {
-        "wait": {
-          "time": 10.0
-        },
-        "unitSetIndication": [
-          {
-            "indicatorOpacity": 0.9,
-            "blinksCount": 15,
-            "set": true,
-            "target_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
-            "target": "t1_quest_units_squad",
-            "team": "B"
-          },
-          {
-            "indicatorOpacity": 0.9,
-            "blinksCount": 15,
-            "set": true,
-            "target_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
-            "target": "t2_quest_units_squad",
-            "team": "A"
-          }
-        ]
       },
       "else_actions": {}
     },

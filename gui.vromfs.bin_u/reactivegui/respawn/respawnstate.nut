@@ -34,6 +34,7 @@ from "%rGui/unitMods/unseenBullets.nut" import seenShells, SEEN_SHELLS
 from "%rGui/weaponry/bulletsCalc.nut" import getDefaultBulletsForSpawn
 from "%rGui/weaponry/loadUnitBullets.nut" import loadUnitBulletsChoice
 
+let { isRespawnLimitReached = @() false } = require("guiRespawn")
 
 let logR = log_with_prefix("[RESPAWN] ")
 
@@ -43,6 +44,7 @@ let isRespawnAttached = Watched(false)
 let readySlotsMask = Watched(0)
 let spareSlotsMask = Watched(0)
 let disabledSlotsMask = Watched(0)
+let isOutOfRespawns = Watched(false)
 let playerSelectedSlotIdx = mkWatched(persist, "playerSelectedSlotIdx", -1)
 let spawnUnitName = mkWatched(persist, "spawnUnitName", null)
 let selSlotContentGenId = Watched(0)
@@ -148,6 +150,8 @@ function markShellsSeenInBattle(unitName, idsExt) {
 }
 
 let hasAvailableSlot = Computed(function() {
+  if (isOutOfRespawns.get())
+    return false
   let { useSpawnScore = false } = hudCustomRules.get()
   if (!useSpawnScore)
     return respawnsLeft.get() != 0 && respawnSlots.get().findvalue(@(s) s.canSpawn) != null
@@ -333,6 +337,7 @@ function updateMasks() {
   readySlotsMask.set(getWasReadySlotsMask())
   spareSlotsMask.set(getSpareSlotsMask())
   disabledSlotsMask.set(getDisabledSlotsMask())
+  isOutOfRespawns.set(isRespawnLimitReached())
 }
 function onEnterRespawn() {
   updateMasks()
@@ -348,7 +353,7 @@ if (isInRespawn.get())
 
 isInRespawn.subscribe(function(v) {
   if (v && !hasAvailableSlot.get())
-    logR($"On init respawn screen slots not available. respawns_left = {respawnsLeft.get()}, hasUnitToSpawn = {respawnUnitInfo.get() != null}")
+    logR($"On init respawn screen slots not available. respawns_left = {respawnsLeft.get()}, isOutOfRespawns = {isOutOfRespawns.get()}, hasUnitToSpawn = {respawnUnitInfo.get() != null}")
 })
 
 
