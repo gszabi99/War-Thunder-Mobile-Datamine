@@ -44,17 +44,29 @@ let XmbContainer = @(ovr = {}) {
   wrap = false
 }.__update(ovr)
 
-return dargBaseLib.__merge(
-  log
-  screenUnits
-  fontsStyle
-  require("daRg")
-  require("frp")
-  require("%sqstd/functools.nut")
-{
+
+
+
+
+
+
+let roundForUi = @(value, precision = 0.0001) value >= 0
+  ? (value + 0.5 + precision).tointeger()
+  : (value - 0.5 - precision).tointeger()
+
+return {
+  ...dargBaseLib
+  ...log
+  ...screenUnits
+  ...fontsStyle
+  ...require("daRg")
+  ...require("frp")
+  ...require("%sqstd/functools.nut")
+
   max
   min
   clamp
+  roundForUi
   loc
   getSubArray
   getSubTable
@@ -86,4 +98,4 @@ return dargBaseLib.__merge(
   TOUCH_MINOR = -1
 
   XmbContainer
-})
+}

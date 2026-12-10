@@ -104,7 +104,7 @@ function isReady(rewardInfo, myPlace, totalPlaces) {
   return myPlace <= 0 ? false
     : progress == -1 ? true
     : rType == "tillPlaces" ? progress >= myPlace
-    : rType == "tillPercent" && totalPlaces > 0 ? progress >= 100.0 * (myPlace - 1) / totalPlaces
+    : rType == "tillPercent" && totalPlaces > 0 ? myPlace <= max(1, totalPlaces * progress.tointeger() / 100)
     : false
 }
 

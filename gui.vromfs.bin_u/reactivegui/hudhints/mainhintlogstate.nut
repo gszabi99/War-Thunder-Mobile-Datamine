@@ -147,7 +147,7 @@ function showScore(score, scoreReason) {
 }
 
 register_es("on_zone_damage_message",
-  { [EventZoneDamageMessage] = @(evt, _eid, _comp) showScore(evt.score, evt.scoreReason) },
+  { [EventZoneDamageMessage] = @(evt, _eid, _comp) showScore(evt.score, evt?.scoreReason ?? (evt?.isAirfield ? "airfield" : "zone")) },
   { comps_rq = [["server_player__userId", TYPE_UINT64]] })
 
 

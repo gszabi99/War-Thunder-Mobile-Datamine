@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/string.nut" import utf8ToUpper
+from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 import "%appGlobals/pServer/servProfile.nut" as servProfile
 from "%rGui/battlePass/bpCardsStyle.nut" import bpCardStyle, bpCardPadding, bpCardGap, bpCardFooterHeight,
   bpCardHeight, bpCardMargin
@@ -7,7 +8,7 @@ from "%rGui/components/spinner.nut" import mkSpinnerHideBlock
 from "%rGui/components/textButton.nut" import textButtonBattle
 from "%rGui/rewards/rewardPlateComp.nut" import mkRewardPlate, mkRewardPlateVip, mkRewardReceivedMark
 from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_MEDIUM
-from "%rGui/rewards/rewardViewInfo.nut" import isSingleViewInfoRewardEmpty
+from "%rGui/rewards/rewardViewInfo.nut" import isSingleViewInfoRewardEmpty, isUnitViewInfo
 from "%rGui/style/gradients.nut" import mkColoredGradientY
 from "%rGui/style/stdAnimations.nut" import mkPressTransitionScale
 
@@ -55,6 +56,8 @@ let lockedMark = {
   margin = hdpx(10)
 }
 
+let lockedUnitMark = @() { ...lockedMark(), hplace = ALIGN_CENTER, vplace = ALIGN_CENTER }
+
 let canReceiveMark = @(isBpRewardsInProgress) mkSpinnerHideBlock(isBpRewardsInProgress,
   textButtonBattle(
     utf8ToUpper(loc("btn/receive")),
@@ -82,6 +85,7 @@ let freeMark = {
 function cardContent(stageInfo, stateFlags, isRewardsInProgress, addChild = null) {
   let { canReceive, viewInfo, isPaid, isReceived, isVip = false } = stageInfo
   let isEmptyReward = Computed(@() viewInfo != null && isSingleViewInfoRewardEmpty(viewInfo, servProfile.get()))
+  let isUnitReward = Computed(@() isUnitViewInfo(viewInfo, serverConfigs.get()))
   let mkPlate = @(style) viewInfo == null ? emptySlot
     : isVip ? mkRewardPlateVip(viewInfo, style)
     : mkRewardPlate(viewInfo, style)
@@ -90,7 +94,7 @@ function cardContent(stageInfo, stateFlags, isRewardsInProgress, addChild = null
   let receivedMark = mkRewardReceivedMark(REWARD_STYLE_MEDIUM)
   let canReceiveMarkContent = canReceive ? canReceiveMark(isRewardsInProgress) : null
   return @() {
-    watch = [stateFlags, isEmptyReward]
+    watch = [stateFlags, isEmptyReward, isUnitReward]
     children = {
       flow = FLOW_VERTICAL
       gap = bpCardGap
@@ -107,6 +111,7 @@ function cardContent(stageInfo, stateFlags, isRewardsInProgress, addChild = null
             addChild
             isReceived || isEmptyReward.get() ? receivedMark
               : canReceive ? null
+              : isUnitReward.get() ? lockedUnitMark
               : lockedMark
           ]
         }

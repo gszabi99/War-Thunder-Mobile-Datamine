@@ -44,6 +44,7 @@ const PROGRESS_CLAN_USER_JOIN_REQUESTS = "ClanUserJoinRequestsInProgress"
 const PROGRESS_CLAN_WAR = "ClanWarInProgress"
 const PROGRESS_CLAN_WAR_INFO = "ClanWarInfoInProgress"
 const PROGRESS_CLAN_WAR_ACTIVITY = "ClanWarActivityInProgress"
+const PROGRESS_CLAN_WAR_REWARD_INFO = "ClanWarRewardInfoInProgress"
 const PROGRESS_CLAN_JOIN_RESPONSE = "ClanRequestResponseInProgress"
 const PROGRESS_CLAN_CHANGE_MEMBER = "ClanChangeMemberInProgress"
 const PROGRESS_CLAN_LOGS = "ClanLogsInProgress"
@@ -306,6 +307,7 @@ return {
   clanWarRequestInProgress = mkProgress(PROGRESS_CLAN_WAR)
   clanWarInfoRequestInProgress = mkMultiProgress(PROGRESS_CLAN_WAR_INFO)
   clanWarActivityInProgress = mkMultiProgress(PROGRESS_CLAN_WAR_ACTIVITY)
+  clanWarRewardInfoInProgress = mkProgress(PROGRESS_CLAN_WAR_REWARD_INFO)
   clanRequestResponseInProgress = mkMultiProgress(PROGRESS_CLAN_JOIN_RESPONSE)
   clanChangeMemberInProgress = mkMultiProgress(PROGRESS_CLAN_CHANGE_MEMBER)
   clanLogsInProgress = mkProgress(PROGRESS_CLAN_LOGS)
@@ -1249,6 +1251,13 @@ return {
     method = "receive_clan_war_reward"
     params = { clanWarId, seasonIdx }
     progressId = PROGRESS_CLAN_WAR
+    progressValue = true
+  }, cb)
+
+  get_clan_war_reward_info = @(clanWarId, seasonIdx, cb = null) request({
+    method = "get_clan_war_reward_info"
+    params = { clanWarId, seasonIdx }
+    progressId = PROGRESS_CLAN_WAR_REWARD_INFO
     progressValue = true
   }, cb)
 

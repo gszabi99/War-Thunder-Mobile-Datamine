@@ -74,7 +74,7 @@ let mkLockedReward = @(lockOvr) {
 }
 
 let lockedReward = mkLockedReward({ hplace = ALIGN_RIGHT, margin = hdpx(7) })
-let lockedUnitReward = mkLockedReward({ hplace = ALIGN_CENTER, vplace = ALIGN_CENTER, pos = [0, -hdpx(12)] })
+let lockedUnitReward = mkLockedReward({ hplace = ALIGN_CENTER, vplace = ALIGN_CENTER })
 
 let mkLockedRewardByType = @(r) @() {
   watch = serverConfigs

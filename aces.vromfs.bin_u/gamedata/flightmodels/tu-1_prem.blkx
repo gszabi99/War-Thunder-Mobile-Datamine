@@ -2450,7 +2450,7 @@
             },
             "Weapon": {
               "trigger": "torpedoes",
-              "blk": "gameData/Weapons/torpedoes/ussr_450mm_45_36nu_1939_torpedo.blk",
+              "blk": "gamedata/weapons/torpedoes/ussr_450mm_45_36nu_1939_torpedo_air.blk",
               "emitter": "torpedo1",
               "bullets": 1,
               "flapsRange": [
@@ -2588,7 +2588,7 @@
             },
             "Weapon": {
               "trigger": "torpedoes",
-              "blk": "gameData/Weapons/torpedoes/ussr_450mm_45_36nu_1939_torpedo.blk",
+              "blk": "gamedata/weapons/torpedoes/ussr_450mm_45_36nu_1939_torpedo_air.blk",
               "emitter": "torpedo2",
               "bullets": 1,
               "flapsRange": [

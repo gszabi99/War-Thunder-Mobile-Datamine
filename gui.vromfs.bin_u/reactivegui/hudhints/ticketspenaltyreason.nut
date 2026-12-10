@@ -78,11 +78,6 @@ let reasonIconConfig = {
   [TeamTicketsPenaltyReason.unknown] = null,
 }
 
-let airshipIconConfig = {
-  icon = "ui/gameuiskin#objective_zeppelin.svg",
-  iconOutline = "ui/gameuiskin#objective_zeppelin_outline.svg",
-}
-
 let stateAlly = require("%sqstd/mkEventLogState.nut")({
   persistId = "penaltyLogStateAlly"
   maxActiveEvents = maxPenaltyLogEvents
@@ -103,18 +98,16 @@ function clearEvents() {
 isInBattle.subscribe(@(_) clearEvents())
 
 function onMpTeamTicketsPenalty(v) {
-  if (v.reason == 0 || v.penalty == 0)
+  if (v.reason == TeamTicketsPenaltyReason.unknown || v.penalty == 0 || missionProgressType.get() == "airship")
     return
   local shouldShowIcon = true
   let isLocal = v.team == localTeam.get()
   let state = isLocal ? stateAlly : stateEnemy
-  let isAirshipDied = v.reason == TeamTicketsPenaltyReason.airport_died && missionProgressType.get() == "airship"
-  if (v.reason == 5 && !isAirshipDied) {
+  if (v.reason == TeamTicketsPenaltyReason.airport_died) {
     anim_start($"{isLocal ? "localTeam" : "enemyTeam"}AirportDamaged")
-    shouldShowIcon = !state.curEvents.get().findvalue(@(e) e.reason == 5)
+    shouldShowIcon = !state.curEvents.get().findvalue(@(e) e.reason == TeamTicketsPenaltyReason.airport_died)
   }
-  let iconConfig = isAirshipDied ? airshipIconConfig
-    : (reasonIconConfig?[v.reason][isLocal ? "ally" : "enemy"] ?? reasonIconConfig?[v.reason] ?? {})
+  let iconConfig = reasonIconConfig?[v.reason][isLocal ? "ally" : "enemy"] ?? reasonIconConfig?[v.reason] ?? {}
   state.addEvent({
     reason = v.reason,
     text = $"{v.penalty}",

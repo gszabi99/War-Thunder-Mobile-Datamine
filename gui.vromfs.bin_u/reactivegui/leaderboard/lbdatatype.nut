@@ -23,10 +23,12 @@ let resultLocIds = {
 }
 let defResulLocId = resultLocIds[RESULT_LOSE]
 
+let roundForUiStr = @(v) roundForUi(v).tostring()
+
 let types = {
   NUM               = { getTextImpl = @(v) v.tointeger().tostring() }
   PLACE             = { getTextImpl = @(v) (v + 1).tostring() }
-  RATING            = { getTextImpl = @(v) (0.01 * v + 0.5).tointeger() }
+  RATING            = { getTextImpl = @(v) roundForUiStr(0.01 * v) }
   WIN_TEXT          = { getTextImpl = @(v) loc(resultLocIds?[v] ?? defResulLocId) }
   TEXT              = {}
 
@@ -34,8 +36,10 @@ let types = {
     getNotAvailableText = @(value) value != null ? null : ""
   }
 
-  FC_RATING         = { getTextImpl = @(v) (v + 0.5).tointeger(),
-    getNotAvailableText = @(value) value == null || value < 0 ? loc("leaderboards/forming") : null }
+  FC_RATING         = {
+    getTextImpl = roundForUiStr,
+    getNotAvailableText = @(value) value == null || value < 0 ? loc("leaderboards/forming") : null
+  }
   FC_TODAY_BONUS    = { getTextImpl = @(_) "-" } 
 }.map(makeType)
 

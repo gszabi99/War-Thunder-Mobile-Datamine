@@ -10,7 +10,7 @@ from "%appGlobals/pServer/bqClient.nut" import sendErrorLocIdBqEvent
 from "%appGlobals/pServer/profileSeasons.nut" import curSeasons, seasonTimeRange
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler, select_clan_war_campaign,
   clan_get_clan_war, clanWarRequestInProgress, receive_clan_war_reward, clanWarInfoRequestInProgress,
-  callHandler
+  callHandler, get_clan_war_reward_info, clanWarRewardInfoInProgress
 import "%appGlobals/pServer/servProfile.nut" as servProfile
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
@@ -100,7 +100,9 @@ function updateClanWarAvailability() {
   let campaignChoiceTime = resultsReadyTime ?? (start - (warCfg?.firstBreakDays ?? 0) * TIME_DAY_IN_SECONDS)
   let campaignChoiceEndTime = clanWarCampaignChoiceEndTime.get()
   let entry = servProfile.get()?.clanWars[warId]?[prevIdx.tostring()]
-  let hasReward = entry != null && entry?.clanId == currentClanId.get() && !entry?.isRewardReceived
+  let isRewardClan = currentClanId.get() == NO_CLAN_ID ? ((entry?.clanId ?? NO_CLAN_ID) != NO_CLAN_ID)
+    : (entry?.clanId == currentClanId.get())
+  let hasReward = isRewardClan && !entry?.isRewardReceived
   let now = getServerTime()
   let isResultReady = resultsReadyTime != null && resultsReadyTime <= now
   isClanWarCampaignChoiceReady.set(campaignChoiceTime <= now && now < campaignChoiceEndTime)
@@ -326,6 +328,50 @@ function receiveClanReward() {
   receive_clan_war_reward(curClanWarId.get(), seasonIdx)
 }
 
+let lastClanWarRewardInfo = mkWatched(persist, "lastClanWarRewardInfo", null)
+let hasLastClanWarReward = Computed(@() hasUnclaimedClanWarReward.get() && currentClanId.get() == NO_CLAN_ID)
+let lastClanWarSeasonIdx = Computed(@() (curClanWarSeason.get()?.idx ?? 0) - 1)
+let lastClanWarReward = Computed(function() {
+  let info = lastClanWarRewardInfo.get()
+  if (info?.warId != curClanWarId.get() || info?.seasonIdx != lastClanWarSeasonIdx.get())
+    return null
+  let { campaign, leagueNo, place } = info
+  return { campaign, league = leaguesOrder?[leagueNo].name, place }
+})
+
+function requestLastClanWarReward() {
+  let warId = curClanWarId.get()
+  let seasonIdx = lastClanWarSeasonIdx.get()
+  get_clan_war_reward_info(warId, seasonIdx, { id = "get_clan_war_reward_info", warId, seasonIdx })
+}
+
+let isLastClanWarRewardReqActive = Computed(@() clanWarRewardInfoInProgress.get() != null)
+let lastClanWarRewardRefresh = mkAutoRefresh("lastClanWarReward",
+  Computed(@() hasLastClanWarReward.get() && lastClanWarReward.get() == null),
+  isLastClanWarRewardReqActive, isReadyToConnect, WAR_INFO_LIFETIME_MS, requestLastClanWarReward)
+let canRetryLastClanWarReward = lastClanWarRewardRefresh.canRetry
+let isLastClanWarRewardLoading = Computed(@() hasLastClanWarReward.get() && lastClanWarReward.get() == null
+  && canRetryLastClanWarReward.get())
+
+isLastClanWarRewardReqActive.subscribe(function(isActive) {
+  if (!isActive && isLastClanWarRewardLoading.get())
+    lastClanWarRewardRefresh.setError()
+})
+
+registerHandler("get_clan_war_reward_info", function(res, ctx) {
+  if (res?.error != null) {
+    lastClanWarRewardRefresh.setError()
+    return
+  }
+  let { campaign = null, leagueNo = -1, place = null } = res
+  lastClanWarRewardInfo.set({ warId = ctx.warId, seasonIdx = ctx.seasonIdx, campaign, leagueNo, place })
+})
+
+isLoggedIn.subscribe(function(_) {
+  lastClanWarRewardInfo.set(null)
+  lastClanWarRewardRefresh.reset()
+})
+
 return {
   LEAGUE_REWARD_SCENE_ID
   curClanWarId
@@ -362,6 +408,11 @@ return {
 
   hasUnclaimedClanWarReward
   receiveClanReward
+  hasLastClanWarReward
+  lastClanWarReward
+  isLastClanWarRewardLoading
+  startLastClanWarRewardRefresh = lastClanWarRewardRefresh.startRefresh
+  stopLastClanWarRewardRefresh = lastClanWarRewardRefresh.stopRefresh
   myClanWarPlace
   isClanWarCampaignChoiceReady
   isPrevClanWarResultReady

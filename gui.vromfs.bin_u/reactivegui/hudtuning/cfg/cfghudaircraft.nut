@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%appGlobals/activeControls.nut" import isGamepad
+from "%appGlobals/clientState/missionState.nut" import missionProgressType
 from "%rGui/components/movementArrows.nut" import moveArrowsAirView
 from "%rGui/hud/actionBar/actionBarState.nut" import curActionBarTypes
 from "%rGui/hud/airMap.nut" import airMapEditView, airMap
@@ -36,6 +37,7 @@ from "%rGui/hudTuning/hudTuningState.nut" import shouldShowRadar, shouldShowAirT
 import "%rGui/hudTuning/squareBtnEditView.nut" as mkSquareBtnEditView
 from "%rGui/missionState.nut" import raceForceCannotShoot, notGtRace
 from "%rGui/radar/radar.nut" import radarHudCtor, radarHudEditView
+from "%rGui/respawn/respawnState.nut" import isUseSpawnScore
 from "%rGui/rocketAim/aamSeekerControl.nut" import getAamShortcutId, isAamLocked
 
 
@@ -47,6 +49,9 @@ let returnToShipShortcutIds = {
 }
 
 let hasMyScores = Computed(@() scoreBoardCfgByType?[scoreBoardType.get()].addMyScores)
+let isAirshipMission = Computed(@() missionProgressType.get() == "airship")
+let hasSpawnScore = Computed(@() isUseSpawnScore.get() && !isAirshipMission.get())
+let hasAirshipSpawnScore = Computed(@() isUseSpawnScore.get() && isAirshipMission.get())
 let isMoveStickVisible = Computed(@() !isGamepad.get())
 
 return cfgHudCommon.__merge(initHudTuningCfg({
@@ -375,4 +380,15 @@ return cfgHudCommon.__merge(initHudTuningCfg({
   }
 
   chatLogAndKillLog = cfgHudCommon.chatLogAndKillLog.__merge({ defTransform = mkLTPos([hdpx(220), hdpx(320)]) })
+
+  spawnScore = cfgHudCommon.spawnScore.__merge({
+    isVisibleInBattle = hasSpawnScore
+    isVisibleInEditor = hasSpawnScore
+  })
+
+  airshipSpawnScore = cfgHudCommon.spawnScore.__merge({
+    defTransform = mkLTPos([saSize[0] / 2 + hdpx(436), hdpx(28)])
+    isVisibleInBattle = hasAirshipSpawnScore
+    isVisibleInEditor = hasAirshipSpawnScore
+  })
 }))

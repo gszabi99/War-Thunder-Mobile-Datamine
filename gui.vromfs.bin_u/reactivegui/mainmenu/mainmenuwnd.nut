@@ -25,6 +25,7 @@ from "%rGui/clans/clanQuestsState.nut" import hasClanQuestsUnseen
 from "%rGui/clans/clanState.nut" import openClanSearch, hasRequiredLvl, isClanBtnClicked, setClanBtnClicked,
   clanMinCampaignLevel
 from "%rGui/clans/clanSubmissionsState.nut" import hasClanSubmissions, hasUnseenClanSubmissions
+from "%rGui/clans/clanWarState.nut" import hasLastClanWarReward
 from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID, isInitialClanInfoFetching
 from "%rGui/components/buttonStyles.nut" import defButtonHeight
 from "%rGui/components/imageButton.nut" import framedGradientImageBtn
@@ -219,7 +220,8 @@ let btnShop = @() translucentButton("ui/gameuiskin#icon_shop.svg",
   { iconMul = 0.8, key = "shop_btn" }) 
 
 let clanUnseenPriority = Computed(@()
-  (hasUnseenClanSubmissions.get() || hasClanQuestsUnseen.get() || !isClanBtnClicked.get()) ? UNSEEN_HIGH
+  (hasUnseenClanSubmissions.get() || hasClanQuestsUnseen.get() || hasLastClanWarReward.get()
+      || !isClanBtnClicked.get()) ? UNSEEN_HIGH
     : (hasClanSubmissions.get() || hasClanChatUnseen.get()) ? UNSEEN_LOW
     : SEEN)
 

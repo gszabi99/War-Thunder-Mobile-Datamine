@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%appGlobals/rewardType.nut" import *
+from "%appGlobals/config/battleModPresentation.nut" import getBattleModPresentation
 from "%appGlobals/config/countryPresentation.nut" import sortCountries
 from "%appGlobals/config/rewardStatsPresentation.nut" import hasStatsImage
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
@@ -350,12 +351,15 @@ function [pure, nodiscard] getBlueprintSpentStages(id, profile, configs) {
 let getBlueprintBarColor = @[pure, nodiscard](isUpgradeStage)
   isUpgradeStage ? upgradeBlueprintBarColor : blueprintBarColor
 
+let isUnitImageReward = @[pure, nodiscard](rType, id) rType in unitRewardTypes
+  || (rType == G_BATTLE_MOD && getBattleModPresentation(id).viewType == "eventUnit")
+
 function [pure, nodiscard] isUnitViewInfo(r, configs) {
-  if (r?.rType in unitRewardTypes)
-    return true
-  if (r?.rType != G_PRIZE_TICKET)
-    return false
-  return null != configs?.prizeTicketsCfg[r.id].variants.findvalue(@(v) v.top()?.gType in unitRewardTypes)
+  let rType = r?.rType
+  if (rType == G_PRIZE_TICKET)
+    return null != configs?.prizeTicketsCfg[r.id].variants
+      .findvalue(@(v) isUnitImageReward(v.top()?.gType, v.top()?.id))
+  return isUnitImageReward(rType, r?.id)
 }
 
 let isEmptyByRType = {

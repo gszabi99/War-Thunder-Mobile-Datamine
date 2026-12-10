@@ -10,12 +10,13 @@ from "%rGui/components/playerPlaceIcon.nut" import playerPlaceIconSize, mkPlaceI
 import "%rGui/debriefing/mkAnimatedCountText.nut" as mkAnimatedCountText
 import "%rGui/debriefing/mkPlayersByTeam.nut" as mkPlayersByTeam
 from "%rGui/style/gradients.nut" import gradRadial
+from "%rGui/style/stdColors.nut" import textColor, goodTextColor2, badTextColor2
+from "%rGui/textFormatByLang.nut" import decimalFormat
 
 
 const statIncreaseAnimTimeMsec = 500
 const iconSize = hdpxi(35)
 const rowHeight = hdpx(35)
-const specialRowHeight = hdpx(65)
 let iconInlineSize = fontTiny.fontSize
 const endHeaderLineAnim = 1.0
 const offsetTime = 0.1
@@ -63,6 +64,36 @@ function playerPlaceCtor(_uid, place, _printVal, startTime) {
   }
 }
 
+isCounterActive.subscribe(@(v) v ? startSound("coin_counter") : stopSound("coin_counter"))
+
+function setCounterActive(uid, isActive) {
+  if (isActive != (uid in activeCounters.get()))
+    activeCounters.mutate(function(v) {
+      if (isActive)
+        v[uid] <- true
+      else
+        v.$rawdelete(uid)
+    })
+}
+
+let animCountBaseComp = {
+  size = FLEX
+  rendObj = ROBJ_TEXT
+  halign = ALIGN_RIGHT
+  color = textColor
+}.__update(fontTinyAccented)
+
+let mkAnimatedCount = @(uid, value, printVal, startTime, baseComp = animCountBaseComp)
+  mkAnimatedCountText(uid, value, printVal, startTime, statIncreaseAnimTimeMsec, setCounterActive, baseComp)
+
+let mkFcDiffCount = @(uid, value, printVal, startTime) mkAnimatedCount(uid, value, printVal, startTime,
+  {
+    ...animCountBaseComp,
+    color = value > 0 ? goodTextColor2
+      : value < 0 ? badTextColor2
+      : textColor
+  })
+
 let labelLbCommon = colon.concat(loc("lb/bestBattles"), loc("lb/overall_rating"))
 let labelLbShips = colon.concat(loc("lb/bestBattles"), loc(campaignPresentations.ships.unitsLocId))
 let labelLbTanks = colon.concat(loc("lb/bestBattles"), loc(campaignPresentations.tanks.unitsLocId))
@@ -75,7 +106,14 @@ let isFFA = @(debrData) !!((debrData?.gameType ?? 0) & (GT_FFA_DEATHMATCH | GT_F
 let isBattleRoyale = @(debrData) !!((debrData?.gameType ?? 0) & GT_FFA)
 let isRace = @(debrData) !!((debrData?.gameType ?? 0) & GT_RACE)
 let getPlayerPlaceLabel = @(debrData) loc(isFFA(debrData) ? "multiplayer/place" : "debriefing/PlayerPlace")
-let hasUserstatMode = @(debrData, mode) debrData?.userstatModes.contains(mode) ?? false
+let isFcBattle = @(debrData) (debrData?.fightClubResult.id ?? "") != ""
+let hasUserstatMode = @(debrData, mode) !isFcBattle(debrData) && (debrData?.userstatModes.contains(mode) ?? false)
+
+let getFcRatingDiff = @(debrData) !isFcBattle(debrData) ? null
+  : roundForUi(
+      (debrData?.fightClubResult.log ?? []).reduce(@(res, l) res + (l?.diff ?? 0.0), 0.0)
+        * (debrData?.fightClub.todayMul ?? 1.0)
+    ).tointeger()
 
 let rowTotalScore =
   { locId = "debriefing/totalscore", getVal = @(debrData, _) (100 * (debrData?.reward.dmgScoreBonus ?? 0)).tointeger() }
@@ -96,12 +134,16 @@ let rowLbAir = { getLoc = @(_) labelLbAir, getVal = @(debrData, _) hasUserstatMo
 let rowLbCommon = { getLoc = @(_) labelLbCommon, getVal = @(debrData, _) hasUserstatMode(debrData, "battle_common")
   ? getValIfPositive(debrData?.userstat.toAdd.wp_rating, toLbRating)
   : null }
+let rowFcDiff = { locId = "lb/fightClubRating", getVal = @(debrData, _) getFcRatingDiff(debrData),
+  printVal = @(v) v > 0 ? $"+{decimalFormat(v)}" : decimalFormat(v),
+  valueCtor = mkFcDiffCount }
 
 let statsByCamp = {
   ships = [
     { locId = "debriefing/damageDealt", getVal = @(debrData, _) debrData?.reward.damage.tointeger() ?? 0 }
     { locId = "debriefing/NavalKills", getVal = @(_, player) player?.navalKills ?? 0 }
     rowLifeTime
+    rowFcDiff
     rowLbShips
     rowLbCommon
     rowPlace
@@ -112,6 +154,7 @@ let statsByCamp = {
     { locId = "debriefing/AirKills", getVal = @(_, player) getValIfPositive(player?.kills) }
     { locId = "debriefing/Captures", getVal = @(debrData, player) isFFA(debrData) ? null : (player?.captures ?? 0) }
     rowLifeTime
+    rowFcDiff
     rowLbTanks
     rowLbCommon
     rowPlace
@@ -122,6 +165,7 @@ let statsByCamp = {
     { locId = "debriefing/GroundKills", getVal = @(_, player) getValIfPositive(player?.groundKills) }
     { locId = "debriefing/Damage", getVal = @(_, player) getValIfPositive(player?.damageZone), printVal = damageZoneTons }
     rowLifeTime
+    rowFcDiff
     rowLbAir
     rowLbCommon
     rowPlace
@@ -140,32 +184,10 @@ let statsByCampSingle = {
   ],
 }
 
-isCounterActive.subscribe(@(v) v ? startSound("coin_counter") : stopSound("coin_counter"))
-
-function setCounterActive(uid, isActive) {
-  if (isActive != (uid in activeCounters.get()))
-    activeCounters.mutate(function(v) {
-      if (isActive)
-        v[uid] <- true
-      else
-        v.$rawdelete(uid)
-    })
-}
-
-let animCountBaseComp = {
-    size = FLEX
-    rendObj = ROBJ_TEXT
-    halign = ALIGN_RIGHT
-    color = 0xFFFFFFFF
-}.__update(fontTinyAccented)
-
-let mkAnimatedCount = @(uid, value, printVal, startTime, baseComp = animCountBaseComp)
-  mkAnimatedCountText(uid, value, printVal, startTime, statIncreaseAnimTimeMsec, setCounterActive, baseComp)
-
 let mkText = @(text) {
   size = const [hdpx(620), SIZE_TO_CONTENT]
   rendObj = ROBJ_TEXT
-  color = 0xFFFFFFFF
+  color = textColor
   text
 }.__update(fontTinyAccented)
 
@@ -177,14 +199,14 @@ let mkInlineIcon = @(children) {
 }
 
 let mkStat = @(uid, text, value, startTime, printVal, valueCtor) {
-  size = [FLEX, valueCtor ? specialRowHeight : rowHeight]
+  size = [FLEX, valueCtor ? SIZE_TO_CONTENT : rowHeight]
   flow = FLOW_HORIZONTAL
   valign = ALIGN_CENTER
   children = [
     {
       rendObj = ROBJ_TEXT
       text
-      color = 0xFFFFFFFF
+      color = textColor
       hplace = ALIGN_LEFT
     }.__update(fontTinyAccented),
     {size = FLEX},

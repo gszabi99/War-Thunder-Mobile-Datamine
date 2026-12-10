@@ -1,5 +1,4 @@
 from "%globalsDarg/darg_library.nut" import *
-from "math" import round
 from "%rGui/fightClub/fcBattleState.nut" import fcState
 from "%rGui/hudHints/hintCtors.nut" import registerHintCreator, mkGradientBlock, defBgColor
 from "%rGui/style/stdColors.nut" import goodTextColor2, badTextColor2
@@ -17,7 +16,7 @@ let fcIcon = {
 
 registerHintCreator(HINT_TYPE, function(data, _) {
   let { diff = 0.0, name = "???" } = data
-  let diffFinal = Computed(@() round((fcState.get()?.fc_todayMul ?? 1.0) * diff).tointeger())
+  let diffFinal = Computed(@() roundForUi((fcState.get()?.fc_todayMul ?? 1.0) * diff))
   let content = {
     key = HINT_TYPE
     size = const [FLEX, hdpx(50)]

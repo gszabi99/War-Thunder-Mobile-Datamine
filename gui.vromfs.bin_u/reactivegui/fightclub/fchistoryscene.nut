@@ -238,7 +238,7 @@ let fcHistoryHeader = withGcChat(@() {
   children = [
     headerText(loc("lb/current_rating"))
     starIcon
-    headerText(((curFc.get()?.rating ?? 0) + 0.5).tointeger())
+    headerText(roundForUi((curFc.get()?.rating ?? 0)))
   ]
 })
 

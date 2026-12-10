@@ -3246,6 +3246,7 @@ return {
     },
     "l_39za": {
       "": "cz_l_39za_winter",
+      "new_year": "usa_f8f1b_bearcat",
       "standart": "cz_l_39za"
     },
     "l_39za_art_thailand": {

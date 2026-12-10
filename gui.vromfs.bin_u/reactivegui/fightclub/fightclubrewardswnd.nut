@@ -1,6 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
 from "math" import pow
-from "types" import String
 from "dagor.workcycle" import setInterval, clearTimer
 from "%sqstd/string.nut" import utf8ToUpper
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
@@ -55,8 +54,6 @@ let fcLbRewards = Computed(function() {
   return lbRewards.get()?[statMode].filter(@(v) v.table == lbTable) ?? []
 })
 let rewardsLen = Computed(@() fcLbRewards.get().len())
-let maxReachedRewardIdx = Computed(@() fcLbRewards.get().findindex(@(v)
-  isReady(v, lbMyPlace.get(), lbTotalPlaces.get())) ?? -1)
 
 let ratingIcon = {
   size = ratingBlockSize
@@ -102,6 +99,15 @@ let mkText = @(text) {
   ...textStyle
 }
 
+function mkRatingValue(category, value, mul) {
+  let notAvailableText = category.dataType.getNotAvailableText(value)
+  return notAvailableText != null ? mkText(notAvailableText)
+    : [
+        ratingIcon
+        mkText(category.dataType.getText(value * mul))
+      ]
+}
+
 function mkRewardRatingToReach(idx) {
   let place = Computed(function() {
     let rewards = fcLbRewards.get()
@@ -120,13 +126,10 @@ function mkRewardRatingToReach(idx) {
 
   return function() {
     let category = curLbCfg.get()?.sortBy
-    local pointsData = curLbCfg.get() == null ? null : getPlacePoints(reqPoints.get(), place.get(), curLbCfg.get())
-    if (pointsData != null && category != null) {
-      let value = category.getValue(pointsData.rowData)
-      pointsData = category.dataType.getText(value != null ? value * displayedFcRatingLbMul.get() : value) ?? 0
-    }
+    let pointsData = curLbCfg.get() == null ? null : getPlacePoints(reqPoints.get(), place.get(), curLbCfg.get())
+    let isWaitingData = lbTotalPlaces.get() < 0 || isRequestInProgress.get()?[place.get()]
     return {
-      watch = [place, reqPoints, isRequestInProgress, curLbCfg, displayedFcRatingLbMul]
+      watch = [place, reqPoints, isRequestInProgress, curLbCfg, displayedFcRatingLbMul, lbTotalPlaces]
       key = tryRequestPoints
       size = [SIZE_TO_CONTENT, ratingBlockSize]
       flow = FLOW_HORIZONTAL
@@ -139,13 +142,10 @@ function mkRewardRatingToReach(idx) {
         setInterval(REFRESH_PERIOD, tryRequestPointsNoArg)
       }
       onDetach = @() clearTimer(tryRequestPointsNoArg)
-      children = place.get() == 0 ? null
-        : isRequestInProgress.get()?[place.get()] || pointsData == null ? spinner
-        : pointsData instanceof String ? mkText(pointsData)
-        : [
-            ratingIcon
-            mkText(pointsData)
-          ]
+      children = place.get() == 0 || category == null ? null
+        : isWaitingData ? spinner
+        : pointsData == null ? null
+        : mkRatingValue(category, category.getValue(pointsData.rowData), displayedFcRatingLbMul.get())
     }
   }
 }
@@ -184,15 +184,16 @@ let fightClubRewardsWnd = {
           flow = FLOW_HORIZONTAL
           children = array(rewardsLen.get()).map(function(_, i) {
             let revIdx = rewardsLen.get() - i - 1
+            let isReached = Computed(@() isReady(fcLbRewards.get()[revIdx], lbMyPlace.get(), lbTotalPlaces.get()) ?? -1)
             return {
               size = FLEX
               children = [
                 @() {
-                  watch = maxReachedRewardIdx
+                  watch = isReached
                   size = FLEX
                   rendObj = ROBJ_IMAGE
                   image = simpleVerGrad
-                  color = revIdx == maxReachedRewardIdx.get() ? selectColor : commonColor
+                  color = isReached.get() ? selectColor : commonColor
                 }
                 {
                   size = FLEX
@@ -296,7 +297,7 @@ let fightClubRewardsWnd = {
                             children = [
                               mkText(loc("lb/current_rating"))
                               starIcon
-                              mkText((rating + 0.5).tointeger())
+                              mkText(roundForUi(rating))
                             ]
                           }
                       {
@@ -306,7 +307,7 @@ let fightClubRewardsWnd = {
                         children = [
                           mkText(loc("lb/max_rating"))
                           ratingIcon
-                          mkText((ratingBest + 0.5).tointeger())
+                          mkText(roundForUi(ratingBest))
                         ]
                       }
                     ].filter(@(v) v != null)
@@ -366,12 +367,12 @@ function mkInfoText() {
   })
   return function() {
     let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
-    let bonus = ((dailyRatingMul - 1) * 100 + 0.5).tointeger()
+    let bonus = roundForUi((dailyRatingMul - 1) * 100)
     return msgBoxText(
       "\n\n".concat(
         loc("msg/fightClubInfo",
           {
-            increaseOnlyBeforeRating = colorize(userlogTextColor, (increaseOnlyBeforeRating * todayMul.get()).tointeger())
+            increaseOnlyBeforeRating = colorize(userlogTextColor, roundForUi(increaseOnlyBeforeRating * todayMul.get()))
             dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
             dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
           }),
