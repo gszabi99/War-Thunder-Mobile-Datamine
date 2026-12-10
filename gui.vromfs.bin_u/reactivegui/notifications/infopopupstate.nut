@@ -6,12 +6,15 @@ from "dagor.localize" import doesLocTextExist
 from "dagor.system" import DBGLEVEL
 from "dagor.workcycle" import deferOnce
 from "eventbus" import eventbus_send
+from "types" import Integer
 import "%appGlobals/config/infoPopupPresentation.nut" as getInfoPopupPresentation
+from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride
 from "%appGlobals/loginState.nut" import isOnlineSettingsAvailable
-from "%appGlobals/pServer/campaign.nut" import campConfigs, curCampaign, firstLoginTime
+from "%appGlobals/pServer/campaign.nut" import campConfigs, curCampaign, firstLoginTime, subscriptions
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
 from "%appGlobals/userstats/serverTime.nut" import getServerTime, isServerTimeValid
-from "types" import Integer
+from "%rGui/shop/platformGoods.nut" import platformGoods
+from "%rGui/state/profilePremium.nut" import subsTypeId
 
 
 const SAVE_ID = "infoPopups"
@@ -37,6 +40,24 @@ function getSavedShowCount(savedPopup, timeRange) {
   return (lastShowTime > 0 && isTimeInRange(timeRange, lastShowTime, REPEAT_SHOW_TIME_SPREAD)) ? savedPopup.count : 0
 }
 
+function isFitConditions(condition, subsTypeIdV, subscriptionsV, platformGoodsV) {
+  let { subscriptionType = null, subscriptionPlatform = null, platformShopCurrency = null } = condition
+  if (subscriptionType != null && subscriptionType != subsTypeIdV)
+      return false
+  if (subscriptionPlatform != null) {
+    let guid = campConfigs.get()?.subscriptionsCfg[subsTypeIdV].purchaseGuids?[subscriptionPlatform].guid
+    if ((subscriptionsV?[subsTypeIdV].guids[guid] ?? 0) <= 0)
+      return false
+  }
+  if (platformShopCurrency != null) {
+    let currencyId = platformGoodsV
+      .findvalue(@(g) (g?.priceExt.price ?? 0) > 0)?.priceExt.currencyId
+    if (platformShopCurrency != currencyId)
+      return false
+  }
+  return true
+}
+
 function updatePopupToShow() {
   if (!isServerTimeValid.get() || !isOnlineSettingsAvailable.get()) {
     popupToShow.set(null)
@@ -47,14 +68,23 @@ function updatePopupToShow() {
   let showed = get_local_custom_settings_blk()?[SAVE_ID]
 
   let countryCode = getCountryCode()
+  let publisher = getCurCircuitOverride("publisher", "gaijin")
   local timeToUpdate = 0
   local popup = null
   foreach (p in infoPopupsCfg.get()) {
-    let { id, timeRange, profileCreateTime, maxShowCount = 1, minTimeBetweenShowsSec = 0, locations = [] } = p
+    let { id, timeRange, profileCreateTime, maxShowCount = 1, minTimeBetweenShowsSec = 0,
+      locations = [], publishers = [], conditions = [] } = p
 
     if (DBGLEVEL <= 0 && !doesLocTextExist(getInfoPopupPresentation(id).locId)) 
       continue
     if (locations.len() > 0 && !locations.contains(countryCode))
+      continue
+    if (publishers.len() > 0 && !publishers.contains(publisher))
+      continue
+
+    if (conditions.len()
+        && null == conditions.findvalue(@(c)
+          isFitConditions(c, subsTypeId.get(), subscriptions.get(), platformGoods.get())))
       continue
 
     let savedPopup = getSavedPopup(showed, id)
@@ -87,7 +117,8 @@ popupToShow.whiteListMutatorClosure(updatePopupToShow)
 
 updatePopupToShow()
 let deferedUpdate = @(_) deferOnce(updatePopupToShow)
-foreach (w in [infoPopupsCfg, isServerTimeValid, isOnlineSettingsAvailable, curCampaign, firstLoginTime])
+foreach (w in [infoPopupsCfg, isServerTimeValid, isOnlineSettingsAvailable, curCampaign,
+    firstLoginTime, subsTypeId, subscriptions, platformGoods])
   w.subscribe(deferedUpdate)
 
 function markCurPopupSeen() {

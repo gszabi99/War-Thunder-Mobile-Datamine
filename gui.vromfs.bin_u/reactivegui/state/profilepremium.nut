@@ -15,6 +15,7 @@ let havePremium = Computed(@() havePremiumDeprecated.get() || hasPremiumSubs.get
 let vipBonuses = Computed(@() hasVip.get() ? serverConfigs.get()?.gameProfile.vipBonuses : null)
 let isSubsWasActive = Computed(@() (subscriptions.get()?.vip.history.len() ?? 0) > 0
   || (subscriptions.get()?.premium.history.len() ?? 0) > 0)
+let subsTypeId = Computed(@() hasVip.get() ? "vip" : hasPrem.get() ? "premium" : "")
 
 let nextUpdate = Watched({ time = 0 }) 
 
@@ -80,4 +81,5 @@ return {
   hasPrem
   hasVip
   vipBonuses
+  subsTypeId
 }

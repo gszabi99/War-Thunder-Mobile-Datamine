@@ -102,7 +102,7 @@
           "killOutOfBattleArea": true,
           "area": "battle_area"
         },
-        "missionMarkAsRespawnPoint": [
+        "__missionMarkAsRespawnPoint": [
           {
             "loc_name": "",
             "spawnEffect": false,
@@ -156,6 +156,50 @@
               500.0,
               -500.0
             ]
+          }
+        ],
+        "missionMarkAsRespawnPoint": [
+          {
+            "loc_name": "",
+            "spawnEffect": false,
+            "radius": -1.0,
+            "target": "t1_fighters_spawn",
+            "team": "A",
+            "spawnArrangeTo": "center",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": true
+          },
+          {
+            "loc_name": "",
+            "spawnEffect": false,
+            "radius": -1.0,
+            "target": "t2_fighters_spawn",
+            "team": "B",
+            "spawnArrangeTo": "center",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": true
           }
         ],
         "unitSetRoute": [
@@ -2348,9 +2392,9 @@
         "name": "t1_zeppelin_01",
         "tm": [
           [
-            -0.769875,
+            -0.997912,
             0.0,
-            0.638195
+            -0.0645853
           ],
           [
             0.0,
@@ -2358,14 +2402,14 @@
             0.0
           ],
           [
-            -0.638195,
+            0.0645853,
             0.0,
-            -0.769875
+            -0.997912
           ],
           [
-            3183.0,
+            2768.0,
             1500.0,
-            3193.7
+            2904.75
           ]
         ],
         "unit_class": "us_zeppelin_104_blue",
@@ -2397,9 +2441,9 @@
             0.1,
             0.1
           ],
+          "showAirshipHP": true,
           "uniqueName": "",
-          "attack_type": "dont_aim",
-          "showAirshipHP": true
+          "attack_type": "dont_aim"
         },
         "way": {}
       },
@@ -2407,9 +2451,9 @@
         "name": "t2_zeppelin_01",
         "tm": [
           [
-            0.819152,
+            0.997912,
             0.0,
-            -0.573576
+            0.0645853
           ],
           [
             0.0,
@@ -2417,14 +2461,14 @@
             0.0
           ],
           [
-            0.573576,
+            -0.0645853,
             0.0,
-            0.819152
+            0.997912
           ],
           [
-            -3234.75,
+            -2768.0,
             1500.0,
-            -3120.3
+            -2904.75
           ]
         ],
         "unit_class": "us_zeppelin_104_green",
@@ -2456,9 +2500,9 @@
             0.1,
             0.1
           ],
+          "showAirshipHP": true,
           "uniqueName": "",
-          "attack_type": "dont_aim",
-          "showAirshipHP": true
+          "attack_type": "dont_aim"
         },
         "way": {}
       }
@@ -2489,15 +2533,16 @@
           0.0
         ]
       ],
+      "objLayer": 3,
       "props": {}
     },
     "t1_fighters_spawn": {
       "type": "Sphere",
       "tm": [
         [
-          -152.475,
+          -178.877,
           0.0,
-          -258.363
+          -240.838
         ],
         [
           0.0,
@@ -2505,14 +2550,14 @@
           0.0
         ],
         [
-          258.363,
+          240.838,
           0.0,
-          -152.475
+          -178.877
         ],
         [
-          2093.33,
-          1000.0,
-          4465.26
+          2761.6,
+          1700.0,
+          3680.65
         ]
       ],
       "props": {}
@@ -2521,9 +2566,9 @@
       "type": "Sphere",
       "tm": [
         [
-          281.064,
+          178.877,
           0.0,
-          104.896
+          240.838
         ],
         [
           0.0,
@@ -2531,14 +2576,14 @@
           0.0
         ],
         [
-          -104.896,
+          -240.838,
           0.0,
-          281.064
+          178.877
         ],
         [
-          -4686.35,
-          1000.0,
-          -1747.8
+          -2761.6,
+          1700.0,
+          -3680.65
         ]
       ],
       "props": {}
@@ -2563,7 +2608,7 @@
         ],
         [
           0.0,
-          2000.0,
+          1500.0,
           0.0
         ]
       ],
@@ -2593,11 +2638,26 @@
           0.0
         ]
       ],
-      "objLayer": 0,
+      "objLayer": 3,
       "props": {}
     }
   },
-  "objLayers": {},
+  "objLayers": {
+    "layer": [
+      {
+        "enabled": true
+      },
+      {
+        "enabled": true
+      },
+      {
+        "enabled": true
+      },
+      {
+        "enabled": false
+      }
+    ]
+  },
   "wayPoints": {
     "way_points_01": {
       "closed_waypoints": false,
@@ -2623,9 +2683,9 @@
               1.0
             ],
             [
-              3198.0,
+              2735.25,
               1500.0,
-              3203.2
+              2902.15
             ]
           ],
           "props": {
@@ -2654,9 +2714,9 @@
               1.0
             ],
             [
-              1914.95,
+              2277.1,
               1500.0,
-              3695.9
+              2876.45
             ]
           ],
           "props": {
@@ -2685,9 +2745,9 @@
               1.0
             ],
             [
-              601.4,
+              1917.25,
               1500.0,
-              3870.55
+              2778.5
             ]
           ],
           "props": {
@@ -2716,9 +2776,9 @@
               1.0
             ],
             [
-              -721.65,
+              1569.85,
               1500.0,
-              3674.75
+              2550.45
             ]
           ],
           "props": {
@@ -2747,9 +2807,9 @@
               1.0
             ],
             [
-              -1801.1,
+              1295.4,
               1500.0,
-              3174.5
+              2404.2
             ]
           ],
           "props": {
@@ -2778,9 +2838,9 @@
               1.0
             ],
             [
-              -2473.2,
+              1051.34,
               1500.0,
-              2655.1
+              2337.05
             ]
           ],
           "props": {
@@ -2809,9 +2869,9 @@
               1.0
             ],
             [
-              -2950.1,
+              790.568,
               1500.0,
-              1972.05
+              2299.11
             ]
           ],
           "props": {
@@ -2819,6 +2879,279 @@
             "moveType": "MOVETO_STRAIGHT",
             "tas": false,
             "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_08": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              568.029,
+              1500.0,
+              2196.64
+            ]
+          ],
+          "props": {
+            "speed": 300.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_09": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              332.429,
+              1500.0,
+              1974.09
+            ]
+          ],
+          "props": {
+            "speed": 51.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_10": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              227.128,
+              1500.0,
+              1704.59
+            ]
+          ],
+          "props": {
+            "speed": 48.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_11": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              243.069,
+              1500.0,
+              1448.06
+            ]
+          ],
+          "props": {
+            "speed": 43.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_12": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              363.564,
+              1500.0,
+              1224.09
+            ]
+          ],
+          "props": {
+            "speed": 38.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_13": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              643.822,
+              1500.0,
+              934.103
+            ]
+          ],
+          "props": {
+            "speed": 31.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_01_wp_14": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              940.323,
+              1500.0,
+              706.224
+            ]
+          ],
+          "props": {
+            "speed": 23.0,
+            "moveType": "MOVETO_STRAIGHT"
+          }
+        },
+        "way_points_01_wp_15": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1098.81,
+              1500.0,
+              536.677
+            ]
+          ],
+          "props": {
+            "speed": 16.0,
+            "moveType": "MOVETO_STRAIGHT"
+          }
+        },
+        "way_points_01_wp_16": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1168.07,
+              1500.0,
+              340.336
+            ]
+          ],
+          "props": {
+            "speed": 5.0,
+            "moveType": "MOVETO_STRAIGHT"
           }
         }
       }
@@ -2847,9 +3180,9 @@
               1.0
             ],
             [
-              -3219.55,
+              -2735.25,
               1500.0,
-              -3130.9
+              -2902.15
             ]
           ],
           "props": {
@@ -2878,9 +3211,9 @@
               1.0
             ],
             [
-              -1997.55,
+              -2277.1,
               1500.0,
-              -3945.6
+              -2876.45
             ]
           ],
           "props": {
@@ -2909,9 +3242,9 @@
               1.0
             ],
             [
-              -635.15,
+              -1917.25,
               1500.0,
-              -4131.65
+              -2778.5
             ]
           ],
           "props": {
@@ -2940,9 +3273,9 @@
               1.0
             ],
             [
-              685.4,
+              -1569.85,
               1500.0,
-              -3872.4
+              -2550.45
             ]
           ],
           "props": {
@@ -2971,9 +3304,9 @@
               1.0
             ],
             [
-              1732.3,
+              -1295.4,
               1500.0,
-              -3309.3
+              -2404.2
             ]
           ],
           "props": {
@@ -3002,9 +3335,9 @@
               1.0
             ],
             [
-              2467.5,
+              -1051.34,
               1500.0,
-              -2696.6
+              -2337.05
             ]
           ],
           "props": {
@@ -3033,9 +3366,9 @@
               1.0
             ],
             [
-              2969.75,
+              -790.568,
               1500.0,
-              -1972.35
+              -2299.11
             ]
           ],
           "props": {
@@ -3043,6 +3376,279 @@
             "moveType": "MOVETO_STRAIGHT",
             "tas": false,
             "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_08": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -568.029,
+              1500.0,
+              -2196.64
+            ]
+          ],
+          "props": {
+            "speed": 300.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_09": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -332.429,
+              1500.0,
+              -1974.09
+            ]
+          ],
+          "props": {
+            "speed": 51.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_10": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -227.128,
+              1500.0,
+              -1704.59
+            ]
+          ],
+          "props": {
+            "speed": 48.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_11": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -243.069,
+              1500.0,
+              -1448.06
+            ]
+          ],
+          "props": {
+            "speed": 43.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_12": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -363.564,
+              1500.0,
+              -1224.09
+            ]
+          ],
+          "props": {
+            "speed": 38.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_13": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -643.822,
+              1500.0,
+              -934.103
+            ]
+          ],
+          "props": {
+            "speed": 31.0,
+            "moveType": "MOVETO_STRAIGHT",
+            "tas": false,
+            "canUsePathFinder": false
+          }
+        },
+        "way_points_02_wp_14": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -940.323,
+              1500.0,
+              -706.224
+            ]
+          ],
+          "props": {
+            "speed": 23.0,
+            "moveType": "MOVETO_STRAIGHT"
+          }
+        },
+        "way_points_02_wp_15": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -1098.81,
+              1500.0,
+              -536.677
+            ]
+          ],
+          "props": {
+            "speed": 16.0,
+            "moveType": "MOVETO_STRAIGHT"
+          }
+        },
+        "way_points_02_wp_16": {
+          "type": "normal",
+          "tm": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              -1168.07,
+              1500.0,
+              -340.336
+            ]
+          ],
+          "props": {
+            "speed": 5.0,
+            "moveType": "MOVETO_STRAIGHT"
           }
         }
       }

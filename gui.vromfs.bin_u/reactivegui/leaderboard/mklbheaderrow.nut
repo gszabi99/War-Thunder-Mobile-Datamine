@@ -68,7 +68,6 @@ let mkLbHeaderRow = @(categories, styleByCategory = {}) categories.map(function(
   let hintCtor = @() hintLocId != ""
     ? {
         flow = FLOW_HORIZONTAL
-        halign = ALIGN_RIGHT
         content = "\n".concat(loc(locId), loc(hintLocId))
       }
     : {
