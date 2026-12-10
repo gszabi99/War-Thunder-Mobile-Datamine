@@ -297,7 +297,11 @@ let chooseCampaign = @() {
   ]
 }
 
-let mkTextBlock = @(text) mkClanWarTextBlock(text, { padding = const [blockGap, 0] })
+let mkTextBlock = @(text) {
+  size = FLEX_H
+  padding = const [blockGap, 0]
+  children = mkClanWarTextBlock(text)
+}
 
 let clanWarProgress = {
   size = FLEX_H

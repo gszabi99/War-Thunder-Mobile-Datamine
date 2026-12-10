@@ -56,7 +56,7 @@ let lockedMark = {
   margin = hdpx(10)
 }
 
-let lockedUnitMark = @() { ...lockedMark(), hplace = ALIGN_CENTER, vplace = ALIGN_CENTER }
+let lockedUnitMark = @() { ...lockedMark, hplace = ALIGN_CENTER, vplace = ALIGN_CENTER }
 
 let canReceiveMark = @(isBpRewardsInProgress) mkSpinnerHideBlock(isBpRewardsInProgress,
   textButtonBattle(

@@ -237,6 +237,116 @@ Are you sure you want to leave the squad?";"클랜 편대를 만들기 위해선
 "clanWar/pointsBattlesLeft";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Осталось боёв за очки клана: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";"Battles for clan points left: {left}/{total}";;
 "clanWar/toClanBattle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"В клановый бой";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";"To clan battle";;
 "clanWar/clanActivity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Активность клана";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";"Clan activity";;
+"clanWars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Клановые войны";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";"Clan wars";;
+"clanWar/activityInfo";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Тренировка и клановая война чередуются {days=каждый/каждые/каждые} {daysColored} {days=день/дня/дней}.
+Минимальное число участников клана для клановой войны — {minClanMembersColored}.
+За период можно выйти в клановый бой до {battlesColored} {battles=раза/раз/раз}.
+Каждая победа в клановом бою вознаграждает {winPointsColored} {winPoints=очко/очка/очков}, а поражение {battlePointsColored} {battlePoints=очко/очка/очков}.
+В период тренировки очки дают золото в количестве {breakGoldPerPointColored} {breakGoldPerPoint=золота/золота/золота} за {activityPointsColored} {activityPoints=очко/очка/очков} активности.
+Во время клановой войны кланы соревнуются в лигах по суммарным очкам, заработанным каждым кланом за период войны.
+По итогам клановой войны все члены клана, принявшие в ней участие, получают награды в зависимости от места клана в рейтинге лиги.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Training and clan wars alternate every {daysColored} {days=day/days}.
+The minimum clan size to join a clan war is {minClanMembersColored}.
+You can enter up to {battlesColored} clan {battles=battle/battles} per period.
+A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss earns {battlePointsColored} {battlePoints=point/points}.
+Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
+During a clan war, clans compete in leagues based on the total points they earn during the war.
+At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";;
 "clanWar/myActivity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Ваша активность";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";"Your activity";;
 "clanWar/myActivityToday";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Ваша активность сегодня";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";"Your activity today";;
 "clanWar/clanWins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Победы клана";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";"Clan wins";;

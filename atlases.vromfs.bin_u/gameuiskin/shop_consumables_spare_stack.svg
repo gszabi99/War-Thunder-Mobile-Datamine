@@ -63,18 +63,3 @@
 </linearGradient>
 </defs>
 </svg>
-="#F9F2A2"/>
-<stop offset="1" stop-color="#FDF6BA"/>
-</linearGradient>
-<linearGradient id="paint5_linear_4577_46445" x1="6.44884" y1="25.8865" x2="6.44884" y2="-5.17108e-05" gradientUnits="userSpaceOnUse">
-<stop stop-color="#966F21"/>
-<stop offset="0.57" stop-color="#F9F2A2"/>
-<stop offset="1" stop-color="#FDF6BA"/>
-</linearGradient>
-<linearGradient id="paint6_linear_4577_46445" x1="7.12548" y1="25.8853" x2="7.12548" y2="-0.00126609" gradientUnits="userSpaceOnUse">
-<stop stop-color="#966F21"/>
-<stop offset="0.57" stop-color="#F9F2A2"/>
-<stop offset="1" stop-color="#FDF6BA"/>
-</linearGradient>
-</defs>
-</svg>

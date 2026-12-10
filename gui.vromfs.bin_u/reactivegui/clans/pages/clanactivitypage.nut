@@ -1,12 +1,13 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/frp.nut" import subscribeAndInit
 from "%sqstd/string.nut" import utf8ToUpper
+from "%sqstd/time.nut" import TIME_DAY_IN_SECONDS
 from "%appGlobals/config/clanLeaguePresentation.nut" import leagues
 from "%rGui/clans/clanState.nut" import clanSceneTabId
 from "%rGui/clans/clanWarActivityState.nut" import activityLeague, curActivity, myActivity, isActivityLoading,
   isActivityLoadFailed, startClanWarActivityRefresh, stopClanWarActivityRefresh
 from "%rGui/clans/clanWarBattle.nut" import startClanWarBattle
-from "%rGui/clans/clanWarState.nut" import curClanWarSeason, isClanWarActive, clanWarTimerEndTime, curClanWarInfo,
+from "%rGui/clans/clanWarState.nut" import curClanWarCfg, curClanWarSeason, isClanWarActive, clanWarTimerEndTime, curClanWarInfo,
   isClanWarLoading, isWarInfoLoadFailed, canJoinClanWar, isClanWarCampaignChoiceReady, activityCampaign,
   clanWarBattlesLimit, clanWarBattlesLeft, hasNoClanWarGroup
 from "%rGui/clans/components/clanComps.nut" import separator, divider, clanScrollBarStyle, mkClanWarTextBlock,
@@ -16,6 +17,8 @@ from "%rGui/clans/components/clanMembersSection.nut" import mkMemberAvatar, mkMe
   mkHeaderActionsRow, mkSortedMembers, memberSortingCfg
 from "%rGui/clans/currentClanState.nut" import currentClan
 from "%rGui/components/buttonStyles.nut" import defButtonMinWidth
+from "%rGui/components/infoButton.nut" import infoEllipseButton
+from "%rGui/components/modalWindows.nut" import addModalWindowWithHeader, removeModalWindow
 from "%rGui/components/playerPlaceIcon.nut" import playerPlaceIconSize
 from "%rGui/components/scrollbar.nut" import makeVertScroll
 from "%rGui/components/spinner.nut" import mkSpinner
@@ -26,7 +29,7 @@ from "%rGui/gameModes/gameModeState.nut" import randomBattleMode
 from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonWithSquadManagement
 from "%rGui/mpStatistics/viewProfile.nut" import viewProfile
 from "%rGui/style/gamercardStyle.nut" import gamercardHeight
-from "%rGui/style/stdColors.nut" import rowBgEvenColor, rowBgOddColor
+from "%rGui/style/stdColors.nut" import rowBgEvenColor, rowBgOddColor, userlogTextColor
 from "%rGui/textFormatByLang.nut" import decimalFormat
 
 
@@ -41,6 +44,7 @@ const memberRowHeight = hdpx(90)
 const columnGap = hdpx(10)
 
 const CMS_POINTS = "points"
+const CLAN_ACTIVITY_INFO_WND_UID = "clanActivityInfoWnd"
 
 let sortingBy = mkWatched(persist, "sortingBy", CMS_POINTS)
 let isSortAscending = mkWatched(persist, "isSortAscending", false)
@@ -69,6 +73,47 @@ let mkText = @(text, ovr = {}) {
 let toClanBattleText = utf8ToUpper(loc("clanWar/toClanBattle"))
 let toClanBattleButton = mkToBattleButtonWithSquadManagement(startClanWarBattle, null, {}, toClanBattleText)
 
+function openClanActivityInfoWnd() {
+  let cfg = curClanWarCfg.get()
+  let season = curClanWarSeason.get()
+  if (cfg == null || season == null)
+    return
+
+  let locParams = {
+    days = (season.end - season.start + 1) / TIME_DAY_IN_SECONDS
+    battles = cfg.battlesLimit
+    winPoints = cfg.winPoints
+    battlePoints = cfg.battlePoints
+    minClanMembers = cfg.minClanMembers
+    breakGoldPerPoint = cfg.breakGoldPerPoint
+    activityPoints = 1
+  }.reduce(function(params, value, key) {
+      params[key] <- value
+      params[$"{key}Colored"] <- colorize(userlogTextColor, value)
+      return params
+    }, {})
+
+  addModalWindowWithHeader(CLAN_ACTIVITY_INFO_WND_UID,
+    loc("clanWars"),
+    mkClanWarTextBlock(loc("clanWar/activityInfo", locParams),
+      {
+        size = const [hdpx(1100), SIZE_TO_CONTENT]
+        padding = const [hdpx(40), hdpx(80), hdpx(80), hdpx(80)]
+        halign = ALIGN_LEFT
+        ...fontSmallShaded
+      })
+  )
+}
+
+curClanWarCfg.subscribe(@(cfg) cfg == null ? removeModalWindow(CLAN_ACTIVITY_INFO_WND_UID) : null)
+
+let clanActivityInfoButton = @() {
+  watch = curClanWarCfg
+  vplace = ALIGN_CENTER
+  children = curClanWarCfg.get() == null ? null
+    : infoEllipseButton(openClanActivityInfoWnd, { vplace = ALIGN_CENTER })
+}
+
 function clanBattleBlock() {
   let isActive = isClanWarActive.get()
   let left = clanWarBattlesLeft.get()
@@ -84,8 +129,16 @@ function clanBattleBlock() {
           { left, total = clanWarBattlesLimit.get() }),
         { size = [defButtonMinWidth, SIZE_TO_CONTENT], rendObj = ROBJ_TEXTAREA, behavior = Behaviors.TextArea,
           halign = ALIGN_CENTER })
-      left > 0 && randomBattleMode.get() != null && !hasNoClanWarGroup.get() ? toClanBattleButton
-        : textButtonInactive(toClanBattleText, startClanWarBattle)
+      {
+        flow = FLOW_HORIZONTAL
+        valign = ALIGN_CENTER
+        gap = hdpx(20)
+        children = [
+          clanActivityInfoButton
+          left > 0 && randomBattleMode.get() != null && !hasNoClanWarGroup.get() ? toClanBattleButton
+            : textButtonInactive(toClanBattleText, startClanWarBattle)
+        ]
+      }
     ]
   }
 }
@@ -99,14 +152,18 @@ let mkNoLeagueLeaderHeader = @(isChoiceReady) {
   onClick = @() clanSceneTabId.set("clanWar")
   children = [
     noLeagueImage()
-    mkClanWarTextBlock(loc(isChoiceReady ? "clanWar/campaignSelection" : "clanWar/waitNextWar"))
+    mkClanWarTextBlock(
+      loc(isChoiceReady ? "clanWar/campaignSelection" : "clanWar/waitNextWar"),
+      { halign = ALIGN_LEFT })
   ]
 }
 
 function mkNoCampaignHeader(isNeverSelected, canJoin, isChoiceReady) {
   if (canJoin && (isNeverSelected || isChoiceReady))
     return mkNoLeagueLeaderHeader(isChoiceReady)
-  return mkClanWarTextBlock(loc(isChoiceReady ? "clanWar/leaderNotSelectCampaign" : "clanWar/waitNextWar"))
+  return mkClanWarTextBlock(
+    loc(isChoiceReady ? "clanWar/leaderNotSelectCampaign" : "clanWar/waitNextWar"),
+    { halign = ALIGN_LEFT })
 }
 
 function leagueHeader() {
@@ -124,9 +181,11 @@ function leagueHeader() {
     gap = blockGap * 2
     children = isClanWarLoading.get() ? mkSpinner(hdpx(100))
       : isWarInfoLoadFailed.get() ? mkClanWarTextBlock(getLoadFailedText())
-      : curClanWarSeason.get() == null ? mkClanWarTextBlock(loc("clanWar/waitNextWar"))
-      : leagueEntry == null || campaign == null
-        ? mkNoCampaignHeader(isLeagueNeverSelected.get(), canJoinClanWar.get(), isClanWarCampaignChoiceReady.get())
+      : curClanWarSeason.get() == null ? [mkClanWarTextBlock(loc("clanWar/waitNextWar")), clanActivityInfoButton]
+      : leagueEntry == null || campaign == null ? [
+          mkNoCampaignHeader(isLeagueNeverSelected.get(), canJoinClanWar.get(), isClanWarCampaignChoiceReady.get())
+          clanActivityInfoButton
+        ]
       : [
           mkLeagueImage(league, campaign)
           {

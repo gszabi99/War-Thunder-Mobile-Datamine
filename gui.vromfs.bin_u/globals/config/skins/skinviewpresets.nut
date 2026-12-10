@@ -434,6 +434,7 @@ let skinsByTag = {
     "cz_l_39za"
     "cz_l_39za_winter"
     "cz_l_39za_thailand"
+    "cz_l_39za_new_year"
     "ger_me262a_1_u4_halloween"
     "ger_me262a_1_u4_mummy"
     "ger_hs_129b_2_bat"

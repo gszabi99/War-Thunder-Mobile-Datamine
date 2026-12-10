@@ -103,25 +103,3 @@
 </linearGradient>
 </defs>
 </svg>
-erSpaceOnUse">
-<stop stop-color="#9BABDD"/>
-<stop offset="1" stop-color="#3852A4"/>
-</linearGradient>
-<linearGradient id="paint16_linear_4750_45248" x1="13.2056" y1="20.6699" x2="13.572" y2="19.8302" gradientUnits="userSpaceOnUse">
-<stop stop-color="#F5F7FF"/>
-<stop offset="1" stop-color="#BACBFF"/>
-</linearGradient>
-<linearGradient id="paint17_linear_4750_45248" x1="15.1682" y1="20.342" x2="12.6934" y2="21.6101" gradientUnits="userSpaceOnUse">
-<stop stop-color="#5B75CD"/>
-<stop offset="1" stop-color="#AAB8E5"/>
-</linearGradient>
-<linearGradient id="paint18_linear_4750_45248" x1="12.2479" y1="21.4798" x2="14.2539" y2="24.6694" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#AEB8D9"/>
-</linearGradient>
-<linearGradient id="paint19_linear_4750_45248" x1="13.9307" y1="24.6921" x2="11.5328" y2="21.6563" gradientUnits="userSpaceOnUse">
-<stop stop-color="#263368"/>
-<stop offset="1" stop-color="#7C8DC7"/>
-</linearGradient>
-</defs>
-</svg>

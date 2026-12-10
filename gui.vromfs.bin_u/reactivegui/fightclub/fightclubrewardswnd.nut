@@ -368,16 +368,20 @@ function mkInfoText() {
   return function() {
     let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
     let bonus = roundForUi((dailyRatingMul - 1) * 100)
-    return msgBoxText(
-      "\n\n".concat(
-        loc("msg/fightClubInfo",
-          {
-            increaseOnlyBeforeRating = colorize(userlogTextColor, roundForUi(increaseOnlyBeforeRating * todayMul.get()))
-            dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
-            dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
-          }),
-        loc("lb/seasonRewards/desc"))
-      { watch = [curFcCfg, todayMul], size = FLEX_H, padding = bigSpace })
+    return {
+      size = FLEX_H
+      padding = bigSpace
+      children = msgBoxText(
+        "\n\n".concat(
+          loc("msg/fightClubInfo",
+            {
+              increaseOnlyBeforeRating = colorize(userlogTextColor, roundForUi(increaseOnlyBeforeRating * todayMul.get()))
+              dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
+              dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
+            }),
+          loc("lb/seasonRewards/desc"))
+        { watch = [curFcCfg, todayMul], size = FLEX_H })
+    }
   }
 }
 
