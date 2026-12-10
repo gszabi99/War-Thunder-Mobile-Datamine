@@ -50,9 +50,9 @@ let bpRewards = @() {
 }
 
 return {
-  isAvailable = Computed(@() curBpId.get() != null)
-  bg = Computed(@() getBpHelpWndPresentation(curBpId.get()))
-  content = @() mkHelpContent([
+  isHelpAvailable = Computed(@() curBpId.get() != null)
+  helpBg = Computed(@() getBpHelpWndPresentation(curBpId.get()))
+  helpContent = @() mkHelpContent([
       { title = loc("battlePass/getWarCredits"), content = bpCurrency }
       { title = loc("battlePass/openCatalogPages"), content = bpPages }
       { title = loc("collection/claimRewards"), content = bpRewards }

@@ -9,7 +9,7 @@ from "%rGui/style/stdColors.nut" import premiumTextColor
 const bonusTinySize = hdpxi(28)
 
 let mkBonusCtor = @(fontStyle, iconSize) function bonusCtor(bonus, currencyId, isPremium, hasSlots) {
-  let battleReward = round_by_value(bonus, 0.1)
+  let battleReward = round_by_value(bonus, 0.01)
   if (battleReward == 0)
     return null
   let images = [mkCurrencyImage(currencyId, iconSize)]

@@ -8,6 +8,8 @@ from "hitCamera" import HIT_CAMERA_START, HIT_CAMERA_FINISH, DM_HIT_RESULT_NONE,
 from "hudMessages" import HUD_MSG_STREAK_EX
 from "mission" import get_mission_time
 from "%sqstd/rand.nut" import chooseRandom
+from "%appGlobals/profileStates.nut" import myUserId
+from "%rGui/hudHints/mainHintLogState.nut" import addEvent
 
 
 const DEFAULT_FREQUENCY = 10
@@ -103,6 +105,23 @@ let testsCfg = {
       wp = 100
       exp = 200
     })
+  }
+  fcRating = {
+    possibility = approximateIntervalSec(0.5)
+    function show() {
+      let isKill = rnd_float(0, 2) > 1
+      let isEarly = rnd_float(0, 2) > 1
+      return addEvent({
+        id = $"rating_{myUserId.get()}"
+        hType = "fcRating"
+        userId = myUserId.get()
+        name = "EnemyName"
+        diff = rnd_float(0, isKill ? 100 : -100)
+        action = "".concat(isKill ? "kill" : "death", isEarly ? ".earlyLeave" : "")
+        ttl = 5
+        needInCutscene = true
+      })
+    }
   }
 }
 

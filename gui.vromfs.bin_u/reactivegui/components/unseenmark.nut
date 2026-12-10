@@ -1,4 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
+from "math" import round
 from "%rGui/style/gradients.nut" import gradRadial
 from "%rGui/unseenPriority.nut" import UNSEEN_LOW, UNSEEN_NORMAL, UNSEEN_HIGH
 
@@ -114,6 +115,12 @@ let lowPriorityUnseenMark = unseenMark.__merge({
   fillColor = lowPriorityFillColor
 })
 
+
+let mkLowPriorityUnseenMark = @(scale) lowPriorityUnseenMark.__merge({
+  size = [scaleEven(unseenSize[0], scale), scaleEven(unseenSize[1], scale)]
+  borderWidth = max(1, round(hdpx(1) * scale).tointeger())
+})
+
 let markByPriority = {
   [UNSEEN_LOW] = lowPriorityUnseenMark,
   [UNSEEN_NORMAL] = unseenMark,
@@ -135,6 +142,7 @@ return {
   unseenMark
   unseenSize
   lowPriorityUnseenMark
+  mkLowPriorityUnseenMark
   mkUnseenMark
   mkPriorityUnseenMarkWatch
   priorityUnseenMarkFeature

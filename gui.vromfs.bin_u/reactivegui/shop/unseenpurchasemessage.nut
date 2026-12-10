@@ -13,6 +13,7 @@ from "%appGlobals/config/collectionPresentation.nut" import getCollectionPresent
 import "%appGlobals/config/currencyGoodsPresentation.nut" as getCurrencyGoodsPresentation
 from "%appGlobals/config/currencyPresentation.nut" import getCurrencyBigIcon
 from "%appGlobals/config/lootboxPresentation.nut" import getLootboxName
+from "%appGlobals/config/medalsPresentation.nut" import getMedalPresentation
 from "%appGlobals/config/passPresentation.nut" import getPointsPresentation
 from "%appGlobals/config/skinPresentation.nut" import getSkinPresentation
 from "%appGlobals/currenciesState.nut" import orderByCurrency
@@ -228,9 +229,10 @@ let stackData = Computed(function() {
     piece = []
     piece_dbl = []
     bpPoints = []
+    medal = []
   } = stacksSorted
   let rewardIcons = [].extend(lootbox, currency, premium, item, decorator, booster, skin, blueprint, prizeTicket,
-    decal, piece, piece_dbl, bpPoints)
+    decal, piece, piece_dbl, bpPoints, medal)
   let unitPlates = [].extend(unitUpgrade, unit)
 
   local lastIdx = -1
@@ -891,6 +893,10 @@ let rewardCtors = {
   bpPoints = {
     mkIcon = @(rewardInfo) mkRewardIcon(rewardInfo.startDelay, $"{getPointsPresentation(rewardInfo.count).img}", 1.43, 1.4)
     mkText = @(rewardInfo) mkRewardLabel(rewardInfo.startDelay, decimalFormat(rewardInfo.count))
+  }
+  medal = {
+    mkIcon = @(rewardInfo) mkRewardIcon(rewardInfo.startDelay, $"ui/gameuiskin#{getMedalPresentation(rewardInfo.id).image}")
+    mkText = @(rewardInfo) mkRewardLabel(rewardInfo.startDelay, loc("reward/medal"))
   }
 }
 

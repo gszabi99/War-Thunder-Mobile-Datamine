@@ -62,6 +62,7 @@ function updateByMissionDesc() {
   let rules = {
     ctfFlagPreset = misBlk?.customRules.ctfFlagPreset ?? ""
     missionProgressType = misBlk?.missionProgressType ?? ""
+    hideWeaponPresets = misBlk?.customRules.hideWeaponPresets ?? false
     useKillStreaks = misBlk?.useKillStreaks ?? false
     allowSpare = misBlk?.allowSpare ?? true
     isUnlimRespawn = misBlk?.multiRespawn && misBlk?.maxRespawns == -1

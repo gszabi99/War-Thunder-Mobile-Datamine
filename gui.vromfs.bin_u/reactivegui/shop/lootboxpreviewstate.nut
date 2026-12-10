@@ -4,7 +4,8 @@ from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%rGui/rewards/rewardViewInfo.nut" import isRewardEmpty
 
 
-let previewLootboxId = mkWatched(persist, "previewLootboxId", null)
+let previewLootboxParams = mkWatched(persist, "previewLootboxParams", null)
+let previewLootboxId = Computed(@() previewLootboxParams.get()?.id)
 let previewLootbox = Computed(@() serverConfigs.get()?.lootboxesCfg?[previewLootboxId.get()])
 let eventWndLootboxId = mkWatched(persist, "eventWndLootboxId", null)
 let eventWndLootbox = Computed(@() serverConfigs.get()?.lootboxesCfg?[eventWndLootboxId.get()])
@@ -29,12 +30,13 @@ let isLootboxPreviewOpen = Computed(@() previewLootboxId.get() != null)
 let isEventWndLootboxOpen = Computed(@() eventWndLootboxId.get() != null)
 
 return {
-  openLootboxPreview = @(id) previewLootboxId.set(id)
-  closeLootboxPreview = @() previewLootboxId.set(null)
+  openLootboxPreview = @(id, bg = null) previewLootboxParams.set({ id, bg })
+  closeLootboxPreview = @() previewLootboxParams.set(null)
   openEventWndLootbox = @(id) eventWndLootboxId.set(id)
   closeEventWndLootbox = @() eventWndLootboxId.set(null)
   previewLootboxId
   previewLootbox
+  previewLootboxBg = Computed(@() previewLootboxParams.get()?.bg)
   eventWndLootbox
 
   getStepsToNextFixed

@@ -118,4 +118,4 @@ requiredSquadAddons.subscribe(function(v) {
     setReady(false)
 })
 
-return setReady
+return { setReady, showChangeCampaignMsg }

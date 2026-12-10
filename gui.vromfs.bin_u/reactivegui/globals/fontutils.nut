@@ -59,7 +59,25 @@ function getFontToFitWidth(textOrTextareaComp, maxWidthPx, orderedFontsList) {
 
 
 
-function [pure, nodiscard] getFontToFitHeight(maxHeightPx, orderedFontsList) {
+
+
+function getFontToFitTextareaHeight(limitedWidthTextareaComp, maxHeightPx, orderedFontsList) {
+  for (local i = orderedFontsList.len() - 1; i >= 0; i--)
+    if (i == 0 || calc_comp_size(limitedWidthTextareaComp.__merge(orderedFontsList[i]))[1] <= maxHeightPx) {
+      return  orderedFontsList[i]
+    }
+  return {}
+}
+
+
+
+
+
+
+
+
+
+function [pure, nodiscard] getFontToFitLineHeight(maxHeightPx, orderedFontsList) {
   let listLen = orderedFontsList.len()
   local res = orderedFontsList[listLen - 1]
   for (local i = 0; i < listLen; i++)
@@ -74,5 +92,6 @@ return {
   getTextScaleToFitWidth
   getFontSizeToFitWidth
   getFontToFitWidth
-  getFontToFitHeight
+  getFontToFitTextareaHeight
+  getFontToFitLineHeight
 }

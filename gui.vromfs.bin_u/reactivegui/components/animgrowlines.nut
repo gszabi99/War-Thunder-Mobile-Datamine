@@ -4,6 +4,7 @@ from "%sqstd/math.nut" import sqrt, lerp
 from "%rGui/style/stdColors.nut" import selectColor
 from "%rGui/tutorial/tutorialWnd/tutorialWndDefStyle.nut" import mkCutBg
 
+let growLineWidth = hdpx(4)
 
 function mkAnimGrowLines(cfg, ovr = {}) {
   let { start, end, drawers } = cfg
@@ -14,7 +15,7 @@ function mkAnimGrowLines(cfg, ovr = {}) {
     key = cfg
     size = FLEX
     rendObj = ROBJ_VECTOR_CANVAS
-    lineWidth = hdpx(4)
+    lineWidth = growLineWidth
     color = selectColor
     commands
     behavior = Behaviors.RtPropUpdate
@@ -80,7 +81,7 @@ let mkLinesVectorCommands = @(lineSteps, size = const [sw(100), sh(100)])
 let mkStaticLines = @(lineSteps, ovr = {}) {
   size = FLEX
   rendObj = ROBJ_VECTOR_CANVAS
-  lineWidth = hdpx(4)
+  lineWidth = growLineWidth
   color = selectColor
   commands = mkLinesVectorCommands(lineSteps)
 }.__update(ovr)
@@ -261,6 +262,7 @@ let mkAnimGrowLinesFromRectToWnd = @(tgtRect, wndAABBW, wndPos, wnd) [
 ]
 
 return {
+  growLineWidth
   mkAnimGrowLines
   mkAGLinesCfgOrdered
   mkStaticLines

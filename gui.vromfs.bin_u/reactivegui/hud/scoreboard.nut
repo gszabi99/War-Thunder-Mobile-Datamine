@@ -17,6 +17,7 @@ from "%globalsDarg/fontScale.nut" import prettyScaleForSmallNumberCharVariants
 from "%globalsDarg/screenMath.nut" import scaleArr
 from "%rGui/components/playerPlaceIcon.nut" import mkPlaceIcon
 from "%rGui/controls/shortcutSimpleComps.nut" import mkGamepadShortcutImage, mkGamepadHotkey
+from "%rGui/hud/airshipHpState.nut" import localTeamAirships, enemyTeamAirships
 from "%rGui/hud/missionScoreState.nut" import missionScoresTable, isCTFProgressType
 from "%rGui/hud/missionVariableState.nut" import mkMissionVar
 from "%rGui/hud/myScores.nut" import mkImageWithCount
@@ -111,6 +112,8 @@ let scoreParamsByTeam = {
     baseImage = "base_ally"
     bases = localTeamBasesToShow
     baseCount = Computed(@() localTeamBasesToShow.get().len())
+    airshipBases = localTeamAirships
+    airshipCount = Computed(@() localTeamAirships.get().len())
     penaltyLog = ticketPenaltyReasonAllyLogPlace
     iconScoreTable = localTeamIconScoreTable
   }
@@ -124,6 +127,8 @@ let scoreParamsByTeam = {
     baseImage = "base_enemy"
     bases = enemyTeamBasesToShow
     baseCount = Computed(@() enemyTeamBasesToShow.get().len())
+    airshipBases = enemyTeamAirships
+    airshipCount = Computed(@() enemyTeamAirships.get().len())
     penaltyLog = ticketPenaltyReasonEnemyLogPlace
     iconScoreTable = enemyTeamIconScoreTable
   }
@@ -247,8 +252,8 @@ isInBattle.subscribe(function(v) {
   battleBasesRaw.set([])
 })
 
-function mkBasesIndicators(scoreParams, basesBlockHeight, iconSize) {
-  let { bases, baseCount, baseImage, fillColor, fillDisabledColor, halign } = scoreParams
+function mkBasesIndicators(scoreParams, bases, baseCount, basesBlockHeight, iconSize, onAttach) {
+  let { baseImage, fillColor, fillDisabledColor, halign } = scoreParams
   let baseProgressIcon = Picture($"ui/gameuiskin#circular_progress_1.svg:{basesBlockHeight}:{basesBlockHeight}:P")
   return @() {
     watch = baseCount
@@ -258,10 +263,10 @@ function mkBasesIndicators(scoreParams, basesBlockHeight, iconSize) {
     flow = FLOW_HORIZONTAL
     gap = hdpx(10)
     halign
-    onAttach = updateBZones
+    onAttach
     children = array(baseCount.get()).map(function(_, i) {
       let b = Computed(@(prev) isEqual(bases.get()?[i], prev) ? prev : bases.get()?[i])
-      return @() {
+      return @() b.get() == null ? { watch = b } : {
         watch = b
         size = basesBlockHeight
         rendObj = ROBJ_VECTOR_CANVAS
@@ -287,7 +292,7 @@ function mkBasesIndicators(scoreParams, basesBlockHeight, iconSize) {
             size = iconSize
             rendObj = ROBJ_IMAGE
             keepAspect = true
-            image = Picture($"ui/gameuiskin#{b.get().isAirfield ? "airport" : baseImage}.svg:{iconSize}:{iconSize}:P")
+            image = Picture($"ui/gameuiskin#{b.get()?.image ?? (b.get().isAirfield ? "airport" : baseImage)}.svg:{iconSize}:{iconSize}:P")
             color = b.get().zoneIntegrity > 0 ? fillColor : fillDisabledColor
           },
         ]
@@ -315,8 +320,11 @@ let getScoreBarAttentionAnimations = @(trigger) [
   }
 ]
 
-function mkLinearScoreBarWithScore(teamName, scale) {
-  let { score, fillColor, image, halign, prevScore, penaltyLog } = scoreParamsByTeam[teamName]
+function mkLinearScoreBarWithScore(teamName, scale, isAirship = false) {
+  let scoreParams = scoreParamsByTeam[teamName]
+  let { score, fillColor, image, halign, prevScore, penaltyLog } = scoreParams
+  let bases = isAirship ? scoreParams.airshipBases : scoreParams.bases
+  let baseCount = isAirship ? scoreParams.airshipCount : scoreParams.baseCount
   let progress = Computed(@() scoreLimit.get() == 0 ? 0 : clamp(score.get().tofloat() / scoreLimit.get(), 0.0, 1.0))
   let padding = max(round(scoreBarPadding * scale).tointeger(), 1)
   let paddingInc = hdpxi(scale)
@@ -373,7 +381,7 @@ function mkLinearScoreBarWithScore(teamName, scale) {
         halign
         children = penaltyLog
       }
-      mkBasesIndicators(scoreParamsByTeam[teamName], basesBlockHeight, iconSize)
+      mkBasesIndicators(scoreParams, bases, baseCount, basesBlockHeight, iconSize, isAirship ? null : updateBZones)
     ]
   })
 }
@@ -393,8 +401,11 @@ function shortcutImg(scale) {
 let barCtors = {
   split = mkSplitScoreBar,
   airGS = mkLinearScoreBarWithScore,
+  airship = @(teamName, scale) mkLinearScoreBarWithScore(teamName, scale, true),
   CTF = mkIconScoreBar
 }
+
+const AIR_GS_LIKE_TYPES = { airGS = true, airship = true }
 
 let scoreBoardBase = {
   key = "score_board"
@@ -489,7 +500,7 @@ let mkScoreBoard = @(scale) function() {
       canShowMpStats.get() ? shortcutImg(scale) : null
       {
         flow = FLOW_HORIZONTAL
-        gap = missionProgressType.get() == "airGS" ? -hdpx(round(5 * scale).tointeger())
+        gap = missionProgressType.get() in AIR_GS_LIKE_TYPES ? -hdpx(round(5 * scale).tointeger())
           : missionProgressType.get() == "CTF" ? (scoreBarIconGap * scale).tointeger()
           : gapToTimer(tSize[0])
         children = [

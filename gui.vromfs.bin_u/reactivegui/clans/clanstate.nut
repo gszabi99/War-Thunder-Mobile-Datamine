@@ -18,7 +18,7 @@ from "%appGlobals/pServer/bqClient.nut" import sendErrorLocIdBqEvent
 from "%appGlobals/pServer/campaign.nut" import bestCampLevel
 from "%appGlobals/pServer/clanServConfigs.nut" import clanServerConfigs
 from "%appGlobals/pServer/pServerApi.nut" import clan_lookup, clan_create, clan_update, send_join_request,
-  clansInProgress, registerHandler, get_clan_info, clanInfoInProgress, clan_leave, clan_remove,
+  clansInProgress, registerHandler, get_clan_info, clanInfoInProgress, clan_leave,
   clan_change_grade, clan_kick_user, clanChangeMemberInProgress, callHandler, clansLookupInProgress, clan_transfer_ownership
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/permissions.nut" import allow_clans
@@ -28,11 +28,12 @@ from "%appGlobals/userstats/serverTime.nut" import getServerTime, isServerTimeVa
 from "%appGlobals/clanConsts.nut" import GRADE_LEADER, GRADE_FOUNDER
 from "%rGui/account/resetProfileDetector.nut" import subscribeResetProfile
 from "%rGui/clans/clanCfg.nut" import LANGUAGE, MEMBERS, LOCATION, TYPE, AVAILABILITY
-from "%rGui/clans/clanPermissions.nut" import CLAN_KICK_MEMBER, CLAN_CHANGE_GRADE, hasClanPermission
+from "%rGui/clans/clanPermissions.nut" import CLAN_CHANGE_GRADE, hasClanPermission, assignableClanGrades, canKickClanGrade
 from "%rGui/clans/clanPublicInfo.nut" import updateClanPublicInfo
-from "%rGui/clans/currentClanState.nut" import forceRefreshCurrentClan, resetCurrentClanInfo, currentClan, currentClanId,
-  NO_CLAN_ID, shouldUpdateUserRequests
+from "%rGui/clans/currentClanState.nut" import forceRefreshCurrentClan, forceRefreshCurrentClanEvenInBattle,
+  resetCurrentClanInfo, currentClan, currentClanId, myClanGrade, NO_CLAN_ID, shouldUpdateUserRequests
 from "%rGui/clans/filterClanState.nut" import clanFilterComp, resetFilter
+from "%rGui/components/msgBox.nut" import openMsgBox, msgBoxText
 from "types" import String, Table
 
 
@@ -48,14 +49,18 @@ const CLAN_CACHE_TTL = 60
 const maxResult = 50
 const defClanMinLvl = 5
 
-let foundedClans = Watched([])
-let searchClanName = Watched("")
+let foundedClans = mkWatched(persist, "foundedClans", [])
+let clansHasMore = mkWatched(persist, "clansHasMore", false) 
+let foundedClansPage = mkWatched(persist, "foundedClansPage", 0)
+let foundedClansFilterStr = mkWatched(persist, "foundedClansFilterStr", "") 
+let searchClanName = mkWatched(persist, "searchClanName", "")
 let searchClanNameCleared = Computed(@() clearExcessiveWhitespace(searchClanName.get()))
-let isClanSearchOpen = Watched(false)
-let isClanFiltersOpen = Watched(false)
-let isClanEditorOpen = Watched(false)
-let isClanInfoOpen = Watched(false)
-let curViewedClanId = Watched(null)
+let isClanSearchOpen = mkWatched(persist, "isClanSearchOpen", false)
+let isClanFiltersOpen = mkWatched(persist, "isClanFiltersOpen", false)
+let isClanEditorOpen = mkWatched(persist, "isClanEditorOpen", false)
+let isClanInfoOpen = mkWatched(persist, "isClanInfoOpen", false)
+let clanSceneTabId = mkWatched(persist, "clanSceneTabId", null)
+let curViewedClanId = mkWatched(persist, "curViewedClanId", null)
 let onKickActions = []
 let clanMinCampaignLevel = Computed(@() serverConfigs.get()?.gameProfile.clanMinCampaignLevel ?? defClanMinLvl)
 let hasRequiredLvl = Computed(@() clanMinCampaignLevel.get() <= bestCampLevel.get())
@@ -86,8 +91,10 @@ let isClanCreateOpen = hardPersistWatched("isClanCreateOpen", false)
 let clanInfoCache = hardPersistWatched("clanInfoCache", {})
 
 let errorsToShow = ["USER_ALREADY_HAVE_CLAN", "FIELD_REQUIRED", "CLAN_IS_FULL", "CLAN_IS_DELETED",
-  "CLAN_LEVEL_REQUIRED", "KICK_INACTIVE_DAYS_NOT_REACHED"].totable()
+  "CLAN_LEVEL_REQUIRED", "KICK_INACTIVE_DAYS_NOT_REACHED", "SEASON_LOCKED", "NOT_ENOUGH_CLAN_MEMBERS"].totable()
 let allowedValidationFields = ["name", "description", "message"].totable()
+
+let getClanErrorId = @(err) err instanceof String ? err : err?.message
 
 function shouldShowErrorToPlayer(err) {
   if (err instanceof Table && "message" in err) {
@@ -123,18 +130,17 @@ function getClanLookupFilters() {
   return res
 }
 
-function refreshClanInfo() {
+function refreshClanInfo(isAfterLeave = false) {
   let clanId = curViewedClanId.get()
   if (clanId)
-    get_clan_info(clanId, { id = "on_viewed_clan_info", clanId })
+    get_clan_info(clanId, { id = "on_viewed_clan_info", clanId, isAfterLeave })
 }
 
 function handleClanError(res) {
   if (res?.error == null || res?.error == "")
     return false
 
-  let errId = res.error instanceof String ? res.error
-    : res.error?.message
+  let errId = getClanErrorId(res.error)
   let locId = errId ? $"error/{errId}"
     : "clans/error/unknown"
   let text = errId != "CLAN_LEVEL_REQUIRED" ? loc(locId)
@@ -180,28 +186,16 @@ isServerTimeValid.subscribe(@(_) updateFounderKickable())
 
 let memberGrade = @[pure, nodiscard](clan, userid) (clan?.users ?? []).findvalue(@(u) u.userId == userid.tointeger())?.gradeStr
 
-function [pure, nodiscard] canKickMember(gradesCfg, myGrade, clan, targetUserId, canKickFounder) {
-  let targetGrade = memberGrade(clan, targetUserId)
-  return (canKickFounder || targetGrade != GRADE_FOUNDER)
-    && hasClanPermission(CLAN_KICK_MEMBER, gradesCfg, myGrade, targetGrade)
-}
-let canChangeMemberGrade = @[pure, nodiscard](gradesCfg, myGrade, clan, targetUserId) hasClanPermission(CLAN_CHANGE_GRADE,
-  gradesCfg, myGrade, memberGrade(clan, targetUserId))
+let canKickMember = @[pure, nodiscard](gradesCfg, myGrade, clan, targetUserId, canKickFounder)
+  canKickClanGrade(gradesCfg, myGrade, memberGrade(clan, targetUserId), canKickFounder)
 
-function [pure, nodiscard] assignableGrades(gradesCfg, myGrade, clan, targetUserId) {
-  if (!canChangeMemberGrade(gradesCfg, myGrade, clan, targetUserId))
-    return []
-  let myOrder = gradesCfg?[myGrade].order ?? -1
-  let res = []
-  foreach (name, cfg in gradesCfg) {
-    let order = cfg?.order ?? -1
-    if ((order >= 0 && order < myOrder && !cfg?.unique)
-        || (myGrade == GRADE_LEADER && name == GRADE_LEADER))
-      res.append({ name = name, order = order })
-  }
-  res.sort(@(a, b) b.order <=> a.order)
-  return res.map(@(g) g.name)
+function [pure, nodiscard] canChangeMemberGrade(gradesCfg, myGrade, clan, targetUserId) {
+  let targetGrade = memberGrade(clan, targetUserId)
+  return targetGrade != null && hasClanPermission(CLAN_CHANGE_GRADE, gradesCfg, myGrade, targetGrade)
 }
+
+let assignableGrades = @[pure, nodiscard](gradesCfg, myGrade, clan, targetUserId)
+  canChangeMemberGrade(gradesCfg, myGrade, clan, targetUserId) ? assignableClanGrades(gradesCfg, myGrade) : []
 
 function canManageMember(gradesCfg, myGrade, clan, targetUserId) {
   if (clan?.clanId == null || clan.clanId != currentClanId.get() || targetUserId == myUserId.get()
@@ -251,7 +245,12 @@ function putClanInfoToCache(clanId, data) {
   return true
 }
 
-let viewedClan = Computed(@() clanInfoCache.get()?[curViewedClanId.get()].data)
+let viewedClan = Computed(function() {
+  let clanId = curViewedClanId.get()
+  let myClan = currentClan.get()
+
+  return myClan?.clanId == clanId ? myClan : clanInfoCache.get()?[clanId].data
+})
 
 let clanCreateEconomy = Computed(@() clanServerConfigs.get()?.economy.clanCreate)
 
@@ -288,12 +287,19 @@ function closeClanInfo() {
 registerHandler("on_viewed_clan_info", function(res, context) {
   let { clanId } = context
   if (res?.error != null) {
+    let isClanDeleted = getClanErrorId(res.error) == "CLAN_IS_DELETED"
+    if (isClanDeleted && clanId in clanInfoCache.get())
+      clanInfoCache.mutate(@(v) v.$rawdelete(clanId))
     if (curViewedClanId.get() != clanId)
       return
 
-    handleClanError(res)
-    if (viewedClan.get() == null)
+    if (isClanDeleted || viewedClan.get() == null) {
       closeClanInfo()
+      if (context?.isAfterLeave)
+        return
+    }
+
+    handleClanError(res)
     return
   }
 
@@ -326,6 +332,13 @@ let getClanDisplayName = memoize(@(name) isNamePassing(name) ? name : $"Clan_{cr
 let getClanHexId = memoize(@(id) format("#%X", id))
 let getClanIdFromHex = memoize(hexStringToInt)
 
+function resetClanSearchResults() {
+  foundedClans.set([])
+  clansHasMore.set(false)
+  foundedClansPage.set(0)
+  foundedClansFilterStr.set("")
+}
+
 function lookupClans() {
   if (!allow_clans.get())
     return
@@ -341,15 +354,15 @@ function lookupClans() {
   }
   let filters = getClanLookupFilters()
   let filterStr = object_to_json_string(filters)
-  if (filterStr in clansLookupInProgress.get())
+  if (clansLookupInProgress.get())
     return
 
-  foundedClans.set([])
+  resetClanSearchResults()
   clan_lookup(
     filters,
     -1,
     maxResult,
-    { id = CLAN_SEARCH_ID, filterStr}
+    { id = CLAN_SEARCH_ID, filterStr }
   )
 }
 
@@ -372,10 +385,51 @@ registerHandler("open_clan_from_search", function(res, context) {
 })
 
 registerHandler(CLAN_SEARCH_ID, function(res, ctx) {
+  if (ctx.filterStr != object_to_json_string(getClanLookupFilters())) {
+    if (isClanSearchOpen.get())
+      lookupClans()
+    return
+  }
   if (handleClanError(res))
     return
-  if (ctx.filterStr == object_to_json_string(getClanLookupFilters()))
-    foundedClans.set(res?.results ?? [])
+  let results = res?.results ?? []
+  foundedClansFilterStr.set(ctx.filterStr)
+  clansHasMore.set(results.len() >= maxResult)
+  foundedClans.set(results)
+})
+
+let getLastClanId = @(list) list.len() > 0 ? list[list.len() - 1]?._id : null
+
+function lookupMoreClans() {
+  if (!allow_clans.get() || !clansHasMore.get())
+    return
+  let list = foundedClans.get()
+  let afterId = getLastClanId(list)
+  if (afterId == null)
+    return
+  let filters = getClanLookupFilters()
+  let filterStr = object_to_json_string(filters)
+  if (filterStr != foundedClansFilterStr.get() || clansLookupInProgress.get())
+    return
+  clan_lookup(filters, afterId, maxResult, { id = "onClanLookupMore", filterStr, afterId })
+}
+
+registerHandler("onClanLookupMore", function(res, ctx) {
+  if (ctx.filterStr != object_to_json_string(getClanLookupFilters()) || ctx.filterStr != foundedClansFilterStr.get()) {
+    if (isClanSearchOpen.get())
+      lookupClans()
+    return
+  }
+  let list = foundedClans.get()
+  if (getLastClanId(list) != ctx.afterId)
+    return
+  if (handleClanError(res)) {
+    clansHasMore.set(false)
+    return
+  }
+  let results = res?.results ?? []
+  clansHasMore.set(results.len() >= maxResult)
+  foundedClans.set([...list, ...results])
 })
 
 function createClan(privacyType, data, onSuccess) {
@@ -421,7 +475,7 @@ function sendJoinRequest(clanId, message = "", onSuccess = null) {
 }
 
 registerHandler(CLAN_SEND_JOIN_REQUEST, function(res, ctx) {
-  forceRefreshCurrentClan()
+  forceRefreshCurrentClanEvenInBattle()
   if (handleClanError(res))
     return
   if (ctx?.onSuccess != null)
@@ -429,46 +483,61 @@ registerHandler(CLAN_SEND_JOIN_REQUEST, function(res, ctx) {
   shouldUpdateUserRequests.set(true)
 })
 
-function leaveClan(clanId) {
-  if (!allow_clans.get() || clansInProgress.get())
-    return
-
-  clan_leave(clanId, { id = "clan_leave" })
-}
-
-registerHandler("clan_leave", function(res) {
+registerHandler("clan_leave", function(res, context) {
   if (handleClanError(res))
     return
 
   resetCurrentClanInfo()
   forceRefreshCurrentClan()
+  refreshClanInfo(curViewedClanId.get() == context?.clanId)
 })
 
-function removeClan(clanId) {
-  if (!allow_clans.get() || clansInProgress.get())
+function confirmLeaveClan() {
+  let clanId = currentClanId.get()
+  if (clanId == NO_CLAN_ID || clansInProgress.get())
     return
 
-  clan_remove(clanId, { id = "clan_remove" })
+  openMsgBox({
+    uid = "confirmLeaveClan"
+    text = function() {
+      let isLeader = myClanGrade.get() == GRADE_LEADER
+      let confirmText = loc(isLeader ? "clans/leaveRequest/confirmLeader" : "clans/leaveRequest/confirm")
+      let clan = currentClan.get()
+      let willDisband = isLeader && clan?.clanId == clanId && clan?.users?.len() == 1
+      let text = willDisband ? $"{confirmText}\n{loc("clans/leaveRequest/disbandWarning")}" : confirmText
+      return msgBoxText(text, { watch = [myClanGrade, currentClan] })
+    }
+    buttons = [
+      { id = "cancel", isCancel = true, styleId = "PRIMARY" }
+      {
+        text = loc("clans/leaveBtn")
+        function cb() {
+          if (clanId != currentClanId.get() || !allow_clans.get() || clansInProgress.get())
+            return
+          clan_leave(clanId, { id = "clan_leave", clanId })
+        }
+      }
+    ]
+  })
 }
 
-registerHandler("clan_remove", function(res) {
-  if (handleClanError(res))
-    return
-  closeClanEditor()
-  resetCurrentClanInfo()
-  forceRefreshCurrentClan()
-})
-
-function changeMemberGrade(targetUserId, gradeName) {
+function changeMemberGrade(targetUserId, gradeName, onGradeChanged) {
   if (targetUserId in clanChangeMemberInProgress.get())
     return
+  let clanId = currentClanId.get()
+  let context = { id = "on_clan_change_grade", clanId, onGradeChanged }
   if (gradeName != GRADE_LEADER)
-    clan_change_grade(currentClanId.get(), targetUserId, gradeName, { id = "on_clan_change_grade" })
+    clan_change_grade(clanId, targetUserId, gradeName, context)
   else
-    clan_transfer_ownership(currentClanId.get(), targetUserId, { id = "on_clan_change_grade" })
+    clan_transfer_ownership(clanId, targetUserId, context)
 }
 
-registerHandler("on_clan_change_grade", handleClanError)
+registerHandler("on_clan_change_grade", function(res, context) {
+  if (handleClanError(res) || context?.clanId != currentClanId.get())
+    return
+  forceRefreshCurrentClan()
+  context?.onGradeChanged()
+})
 
 function kickMember(userId) {
   if (userId in clanChangeMemberInProgress.get())
@@ -502,7 +571,7 @@ function closeClanFilters() {
 
 function resetFilters() {
   searchClanName.set("")
-  foundedClans.set([])
+  resetClanSearchResults()
   resetFilter()
 }
 
@@ -529,6 +598,9 @@ return {
   clanMinCampaignLevel
   hasRequiredLvl
   foundedClans
+  clansHasMore
+  foundedClansPage
+  lookupMoreClans
   isClanSearchOpen
   isClanBtnClicked
   setClanBtnClicked
@@ -553,9 +625,9 @@ return {
   createClan
   updateClan
   handleClanError
+  getClanErrorId
   sendJoinRequest
-  leaveClan
-  removeClan
+  confirmLeaveClan
   getClanNameError
   getClanDisplayName
   getClanHexId
@@ -564,6 +636,7 @@ return {
   isClanInfoOpen
   openClanInfo
   closeClanInfo
+  clanSceneTabId
 
   memberGrade
   assignableGrades

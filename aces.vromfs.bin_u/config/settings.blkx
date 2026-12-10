@@ -316,6 +316,10 @@
     "pkg_sound_caribean": {
       "hq": false,
       "modelsPatch": false
+    },
+    "pkg_sound_toon": {
+      "hq": false,
+      "modelsPatch": false
     }
   },
   "ui": {
@@ -451,7 +455,7 @@
     "taaSigmaScaleMin": 0.5,
     "taaSigmaScaleMinTank": 1.5,
     "taaSigmaScaleMax": 2.5,
-    "taaSigmaScaleMaxHangar": 7.5,
+    "taaSigmaScaleMaxHangar": 2.0,
     "taaSigmaScaleHdrMultiplier": 4.0,
     "taaMotionScale": 2500.0,
     "shouldRenderLerxVapor": true,
@@ -1536,6 +1540,14 @@
       ],
       "graphics": {
         "grassLandmeshHeightCheck": true
+      }
+    },
+    "broken_compaction": {
+      "gpu": "Adreno (TM) 740",
+      "graphics": {
+        "raytraced_shadows": {
+          "blasCompaction": false
+        }
       }
     }
   },

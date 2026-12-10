@@ -871,6 +871,7 @@
     "airfieldLineMinLength": 12.0,
     "specialIcons": {
       "iconWalker": "def_walker_radar.svg:12:10:K",
+      "iconZeppelin": "objective_zeppelin.svg:24:18:K",
       "iconNYtree": "icon_hud_base_new_year.svg:72:72:K"
     },
     "tankHudIcons": {

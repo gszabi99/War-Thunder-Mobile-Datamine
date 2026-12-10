@@ -90,7 +90,6 @@ contactsRegisterHandler("cln_get_leaderboard_json", function(result, requestData
     refreshLbData()
     return
   }
-
   curLbErrName.set(result?.result.error)
 
   let isSuccess = result?.result.success ?? true

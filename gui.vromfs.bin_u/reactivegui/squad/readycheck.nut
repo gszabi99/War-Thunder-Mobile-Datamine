@@ -9,11 +9,12 @@ from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/msgBox.nut" import openMsgBox, closeMsgBox
 from "%rGui/debriefing/debriefingState.nut" import isDebriefingAnimFinished
 from "%rGui/gameModes/gameModeState.nut" import randomBattleMode
-from "%rGui/queue/penaltyComps.nut" import battleBtnCampaign, penaltyTimerIcon
+from "%rGui/queue/blockerComps.nut" import blockersIndicator
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 import "%rGui/shop/missingPremiumAccWnd.nut" as showNoPremMessageIfNeed
 import "%rGui/shop/offerMissingUnitItemsMessage.nut" as offerMissingUnitItemsMessage
-import "%rGui/squad/setReady.nut" as setReady
+from "%rGui/squad/setReady.nut" import setReady
 
 
 const MSG_UID = "readyCheck"
@@ -67,9 +68,12 @@ function showReadyCheck() {
     text = loc("squad/readyCheckMsg")
     buttons = [
       { text = loc("status/squad_not_ready"), isCancel = true, cb = onSquadNotReady }
-      { text = loc("status/squad_ready"), styleId = "PRIMARY", isDefault = true, addChild = penaltyTimerIcon()
+      { text = loc("status/squad_ready"), styleId = "PRIMARY", isDefault = true,
+        addChild = blockersIndicator(randomBattleMode.get()?.mission_decl.reqGameVersion)
         function cb() {
-          if (tryOpenQueuePenaltyWnd(battleBtnCampaign.get(), randomBattleMode.get(), cbReadyCheckId, onSquadNotReady))
+          if (tryOpenQueueGameVersionWnd(randomBattleMode.get()?.campaign, randomBattleMode.get())
+                || tryOpenQueuePenaltyWnd(randomBattleMode.get()?.campaign, randomBattleMode.get(), cbReadyCheckId,
+                      onSquadNotReady))
             return
           onSquadReady()
         }

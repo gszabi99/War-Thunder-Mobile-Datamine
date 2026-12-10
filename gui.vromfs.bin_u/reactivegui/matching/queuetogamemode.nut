@@ -22,6 +22,7 @@ from "%appGlobals/updater/addonsState.nut" import hasAddons, unitSizes
 from "%appGlobals/updater/campaignAddons.nut" import localizeUnitsResources
 from "%appGlobals/updater/gameModeAddons.nut" import getModeAddonsInfo, getModeAddonsDbgString, allBattleUnits,
   missingUnitResourcesByRank, allUnitsRanks, maxReleasedUnitRanks
+from "%rGui/clans/clanWarBattle.nut" import getClanWarSquadError
 from "%rGui/matchingRooms/sessionReconnect.nut" import checkReconnect, needCheckReconnectOnGoToBattle
 from "%rGui/matching/matchingApi.nut" import matchingRegisterHandler
 from "matchingOnline.nut" import showMatchingConnectProgress
@@ -38,7 +39,7 @@ function msgBoxWithFalse(params) {
   return false
 }
 
-function isSquadReadyWithMsgbox(mode, allReqAddons) {
+function isSquadReadyWithMsgbox(mode, allReqAddons, queueContext) {
   let { minSquadSize = 1, only_override_units = false, gameModeId } = mode
   if (!isInSquad.get()) {
     if (minSquadSize > 1)
@@ -113,7 +114,7 @@ function isSquadReadyWithMsgbox(mode, allReqAddons) {
           }
           { text = loc("mainmenu/toBattle/short")
             eventId = "incMaxSquadRankDiffAndQueue"
-            context = { diff = rankMax - rankMin, modeId = gameModeId }
+            context = { diff = rankMax - rankMin, modeId = gameModeId, queueContext }
             styleId = "BATTLE"
             isDefault = true
           }
@@ -151,11 +152,17 @@ function isSquadReadyWithMsgbox(mode, allReqAddons) {
   return true
 }
 
-function queueToGameModeImpl(mode) {
+function queueToGameModeImpl(mode, queueContext) {
   if (isInQueue.get())
     return
   if (onlineBattleBlockCurrencyId.get() != null) {
     eventbus_send("showNegativeBalanceWarning", {})
+    return
+  }
+  let clanWarBattle = queueContext?.clanWarBattle
+  let clanWarSquadError = clanWarBattle == null ? null : getClanWarSquadError(clanWarBattle)
+  if (clanWarSquadError != null) {
+    openFMsgBox({ text = clanWarSquadError })
     return
   }
 
@@ -174,7 +181,7 @@ function queueToGameModeImpl(mode) {
     maxReleasedUnitRanksV = maxReleasedUnitRanks.get(),
     unitSizesV = unitSizes.get(),
   })
-  if (!isSquadReadyWithMsgbox(mode, allReqAddons))
+  if (!isSquadReadyWithMsgbox(mode, allReqAddons, queueContext))
     return
 
   if (addonsToDownload.len() + unitsToDownload.len() > 0 && !canBattleWithoutAddons.get()) {
@@ -202,7 +209,8 @@ function queueToGameModeImpl(mode) {
         { id = "cancel", isCancel = true }
         { text = loc("msgbox/btn_download")
           eventId = "downloadAddonsForQueue"
-          context = { addons = addonsToDownload, units = unitsToDownload, modeId = mode.gameModeId, modeName = mode.name }
+          context = { addons = addonsToDownload, units = unitsToDownload, modeId = mode.gameModeId, modeName = mode.name,
+            queueContext }
           styleId = "PRIMARY"
           isDefault = true
         }
@@ -220,16 +228,17 @@ function queueToGameModeImpl(mode) {
     let campToSet = campaignsList.get().findvalue(@(c) c == campaign || getCampaignPresentation(c).campaign == campaign)
       ?? campaign
     setCampaign(campToSet)
-    resetTimeout(0.1, @() eventbus_send("queueToGameMode", { modeId = mode.gameModeId }))
+    resetTimeout(0.1, @() eventbus_send("queueToGameMode", { modeId = mode.gameModeId, queueContext }))
     return
   }
 
   
   
-  joinQueue(modeList.len() <= 1 ? { mode = mode.name } : { game_modes_list = modeList.map(@(m) m.gameModeId) })
+  joinQueue(modeList.len() <= 1 ? { mode = mode.name } : { game_modes_list = modeList.map(@(m) m.gameModeId) },
+    queueContext)
 }
 
-function queueModeOnRandomUnit(mode) {
+function queueModeOnRandomUnit(mode, queueContext) {
   let mmRanges = mode?.matchmaking.mmRanges
   if (!mmRanges) {
     openFMsgBox({ text = "could not get current mode mRank ranges" })
@@ -249,13 +258,13 @@ function queueModeOnRandomUnit(mode) {
   if (errString != "")
     logerr($"On choose unit {unitName}: {errString}")
 
-  setTimeout(1.0, @() queueToGameModeImpl(mode)) 
+  setTimeout(1.0, @() queueToGameModeImpl(mode, queueContext)) 
 }
 
-function tryQueueToGameMode(modeId) {
+function tryQueueToGameMode(modeId, queueContext) {
   if (!isMatchingOnline.get()) {
     showMatchingConnectProgress()
-    startBattleDelayed.mutate(@(v) v.modeId = modeId)
+    startBattleDelayed.set({ modeId, queueContext })
     return
   }
 
@@ -266,22 +275,22 @@ function tryQueueToGameMode(modeId) {
   }
 
   if (mode?.needStartOnRandomUnit ?? false)
-    queueModeOnRandomUnit(mode)
+    queueModeOnRandomUnit(mode, queueContext)
   else
-    queueToGameModeImpl(mode)
+    queueToGameModeImpl(mode, queueContext)
 }
 
-function queueToGameMode(modeId) {
+function queueToGameMode(modeId, queueContext = null) {
   if (isMatchingOnline.get() && needCheckReconnectOnGoToBattle.get()) {
-    checkReconnect({ id = "queueOnFailReconnect", modeId })
+    checkReconnect({ id = "queueOnFailReconnect", modeId, queueContext })
     return
   }
-  tryQueueToGameMode(modeId)
+  tryQueueToGameMode(modeId, queueContext)
 }
 
-matchingRegisterHandler("queueOnFailReconnect", @(_, context) tryQueueToGameMode(context.modeId))
+matchingRegisterHandler("queueOnFailReconnect", @(_, context) tryQueueToGameMode(context.modeId, context?.queueContext))
 
-function queueToGameModeAfterAddons(modeId) {
+function queueToGameModeAfterAddons(modeId, queueContext) {
   let mode = allGameModes.get()?[modeId]
   if (mode == null)
     return 
@@ -295,7 +304,7 @@ function queueToGameModeAfterAddons(modeId) {
     unitSizesV = unitSizes.get(),
   })
   if (addonsToDownload.len() + unitsToDownload.len() == 0)
-    queueToGameMode(modeId)
+    queueToGameMode(modeId, queueContext)
   else {
     log("[ADDONS] failed to load addons at queueToGameMode (", allBattleUnits.get(), "): ", addonsToDownload, unitsToDownload)
     sendErrorLocIdBqEvent("msg/unableToUpadateAddons")
@@ -304,18 +313,18 @@ function queueToGameModeAfterAddons(modeId) {
 }
 
 function requeueToDelayedMode() {
-  let { modeId } = startBattleDelayed.get()
+  let { modeId, queueContext = null } = startBattleDelayed.get()
   if (modeId == null)
     return
-  startBattleDelayed.mutate(@(v) v.modeId = null)
-  queueToGameMode(modeId)
+  startBattleDelayed.set({ modeId = null })
+  queueToGameMode(modeId, queueContext)
 }
 
 isMatchingOnline.subscribe(@(v) v ? requeueToDelayedMode() : null)
 isLoggedIn.subscribe(@(v) v ? null : startBattleDelayed.mutate(@(s) s.$rawset("modeId", null)))
 
-eventbus_subscribe("queueToGameMode", @(msg) queueToGameMode(msg.modeId))
-eventbus_subscribe("queueToGameModeAfterAddons", @(msg) queueToGameModeAfterAddons(msg.modeId))
+eventbus_subscribe("queueToGameMode", @(msg) queueToGameMode(msg.modeId, msg?.queueContext))
+eventbus_subscribe("queueToGameModeAfterAddons", @(msg) queueToGameModeAfterAddons(msg.modeId, msg?.queueContext))
 
 function sendBqIfNeed(p) {
   let { bqEvent = null, bqData = {} } = p
@@ -327,7 +336,8 @@ subscribeFMsgBtns({
   function downloadAddonsForQueue(p) {
     sendBqIfNeed(p)
     eventbus_send("openDownloadAddonsWnd",
-      { addons = p.addons, units = p?.units ?? [], successEventId = "queueToGameModeAfterAddons", context = { modeId = p.modeId },
+      { addons = p.addons, units = p?.units ?? [], successEventId = "queueToGameModeAfterAddons",
+        context = { modeId = p.modeId, queueContext = p?.queueContext },
         bqSource = "applyDownloadAddonsForQueue", bqParams = { paramStr1 = p.modeName }
       })
   }
@@ -337,7 +347,7 @@ subscribeFMsgBtns({
   }
   function incMaxSquadRankDiffAndQueue(p) {
     maxSquadRankDiff.set(p.diff)
-    queueToGameMode(p.modeId)
+    queueToGameMode(p.modeId, p?.queueContext)
   }
 })
 

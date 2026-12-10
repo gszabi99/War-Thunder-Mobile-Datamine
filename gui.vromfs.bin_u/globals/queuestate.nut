@@ -12,6 +12,7 @@ let queueStates = {
   QS_JOINING = 6
   QS_IN_QUEUE = 7
   QS_LEAVING = 8
+  QS_CHECK_GAME_VERSION = 9
 }
 let { QS_NOT_IN_QUEUE } = queueStates
 

@@ -2,10 +2,12 @@ from "%globalsDarg/darg_library.nut" import *
 from "console" import register_command
 from "math" import round
 from "string" import format
+from "eventbus" import eventbus_send
 from "%sqstd/math.nut" import round_by_value
 from "%sqstd/platform.nut" import is_pc
 from "%globalScripts/systemConfig.nut" import getSystemConfigOption, setSystemConfigOption
-from "%appGlobals/safeArea.nut" import debugSafeAreaW, SAFEAREA_DEFAULT, SAFEAREA_W_DYNAMICISLAND, SAFEAREA_W_PIXEL9
+from "%appGlobals/safeArea.nut" import debugSafeAreaW, debugSafeAreaShow,
+  SAFEAREA_DEFAULT, SAFEAREA_W_DYNAMICISLAND, SAFEAREA_W_PIXEL9
 import "%rGui/debugTools/applyRendererSettingsChange.nut" as applyRendererSettingsChange
 from "types" import Integer
 
@@ -221,6 +223,15 @@ function cmdUseFullListForPrevAndNext() {
 }
 
 if (IS_ENABLED) {
+  debugSafeAreaShow.subscribe(function(v) {
+    if (!v)
+      return
+    let curResolution = getCurResolution()
+    let { w, h } = parseResolution(curResolution)
+    let { saW = null } = screenResolutionsListFull.findvalue(@(r) r.w == w && r.h == h && r.saW != null)
+    debugSafeAreaW.set(saW)
+    eventbus_send("reloadDargVM", { msg = "debug safe area changed" })
+  })
   register_command(cmdChange, "ui.debug.window_resolution.change")
   register_command(@() cmdChangeToPrevNext(true),  "ui.debug.window_resolution.change_to_next")
   register_command(@() cmdChangeToPrevNext(false), "ui.debug.window_resolution.change_to_prev")

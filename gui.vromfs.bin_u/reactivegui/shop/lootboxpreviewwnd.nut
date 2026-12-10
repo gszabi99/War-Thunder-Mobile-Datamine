@@ -10,7 +10,7 @@ from "%rGui/components/scrollArrows.nut" import mkScrollArrow, scrollArrowImageV
 from "%rGui/navState.nut" import registerScene, setSceneBg, setSceneBgFallback
 from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_TINY_SMALL_GAP, REWARD_STYLE_SMALL, REWARD_STYLE_MEDIUM
 from "%rGui/shop/lootboxPreviewContent.nut" import getLootboxRewardsAutoLast, lootboxImageWithTimer, mkReward
-from "%rGui/shop/lootboxPreviewState.nut" import previewLootbox, isLootboxPreviewOpen, closeLootboxPreview
+from "%rGui/shop/lootboxPreviewState.nut" import previewLootbox, isLootboxPreviewOpen, closeLootboxPreview, previewLootboxBg
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim
 
 
@@ -23,7 +23,11 @@ let infoFont = fontSmallShaded
 let infoTextHeight = calc_str_box("A", infoFont)[1]
 
 const defaultBgImage = "ui/images/event_bg.avif"
-let bgImage = keepref(Computed(@() getLootboxPreviewBg(previewLootbox.get()?.name) ?? { bg = defaultBgImage}))
+let bgImage = keepref(Computed(function() {
+  let bg = previewLootboxBg.get()
+  return bg ? { bg }
+    : getLootboxPreviewBg(previewLootbox.get()?.name)
+}))
 
 let pannableArea = verticalPannableAreaCtor(rewardsMaxHeight + rewardsGradientSize[0] + rewardsGradientSize[1],
   rewardsGradientSize)

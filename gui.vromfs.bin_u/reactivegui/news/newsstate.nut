@@ -15,6 +15,7 @@ import "utf8" as utf8
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%sqstd/platform.nut" import platformId
 from "%globalScripts/dataBlockExt.nut" import setBlkValueByPath, getBlkValueByPath
+from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride
 from "%appGlobals/loginState.nut" import isLoggedIn, isOnlineSettingsAvailable
 from "%appGlobals/pServer/campaign.nut" import sharedStats
 from "%rGui/language.nut" import wtmobLngId
@@ -38,8 +39,12 @@ let shortLang = wtmobLngId
 let newsPlatform = platformId == "android" ? "android" : "ios"
 let cfgId = get_cur_circuit_name().indexof("production") != null || get_cur_circuit_name().indexof("stable") != null
   ? "wtm_production" : "wtm_test"
-let getFeedUrl = $"https://newsfeed.gap.gaijin.net/api/patchnotes/{cfgId}/{shortLang}/?platform={newsPlatform}"
-let getArticleUrl = @(id) $"https://newsfeed.gap.gaijin.net/api/patchnotes/{cfgId}/{shortLang}/{id}/?platform={newsPlatform}"
+let getFeedUrl = getCurCircuitOverride("getNewsFeedUrl",
+    "https://newsfeed.gap.gaijin.net/api/patchnotes/{cfgId}/{shortLang}/?platform={newsPlatform}") 
+  .subst({ shortLang, newsPlatform, cfgId })
+let getArticleUrl = @(id) getCurCircuitOverride("getNewsArticleUrl",
+    "https://newsfeed.gap.gaijin.net/api/patchnotes/{cfgId}/{shortLang}/{id}/?platform={newsPlatform}") 
+  .subst({ id, shortLang, newsPlatform, cfgId })
 
 let receivedArticles = hardPersistWatched("news.receivedArticles", {})
 let newsfeed = hardPersistWatched("news.newsfeed", [])

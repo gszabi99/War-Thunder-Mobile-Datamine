@@ -91,13 +91,13 @@ function tabData(tab, idx) {
 
 
 function tabDataSelectedText(tab, idx, curTabIdx, ovr = {}) {
-  let { id = idx, locId  = "", image = null, isVisible = null } = tab
+  let { id = idx, locId  = "", image = null } = tab
   let { height = tabHeight } = ovr
   let imageChild = mkTabImageChild(image)
   let textChild = mkTabTextChild(locId)
   return {
+    ...tab
     id
-    isVisible
     isAutoWidth = true
     content = {
       size = [SIZE_TO_CONTENT, height]
@@ -118,13 +118,13 @@ function mkTab(data, curTabIdx) {
   let stateFlags = Watched(0)
   let isActive = Computed(@() curTabIdx.get() == data.id || (stateFlags.get() & S_ACTIVE) != 0)
   let isHover = Computed(@() stateFlags.get() & S_HOVER)
-
+  let { setValue = @(v) curTabIdx.set(v) } = data
   return {
     size = data.isAutoWidth ? SIZE_TO_CONTENT : FLEX_H
     behavior = Behaviors.Button
     onElemState = @(v) stateFlags.set(v)
     clickableInfo = loc("mainmenu/btnSelect")
-    onClick = @() curTabIdx.set(data.id)
+    onClick = @() setValue(data.id)
     sound = { click = "choose" }
     children = mkTabContent(data.content, isActive, isHover, data.isAutoWidth ? { size = SIZE_TO_CONTENT } : {})
   }

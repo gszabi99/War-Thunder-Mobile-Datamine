@@ -1,6 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%appGlobals/clientState/initialState.nut" import projectId
-from "%appGlobals/clientState/clientState.nut" import isInBattle
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler, get_user_join_requests, clanUserJoinRequestsInProgress
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%rGui/clans/clanState.nut" import handleClanError
@@ -11,7 +10,6 @@ const CLAN_USER_JOIN_REQUESTS = "clan_user_join_requests"
 
 let userClanJoinRequests = hardPersistWatched("userClanRequests", null)
 let shouldFetchRequests = keepref(Computed(@() needUpdateUserRequests.get()
-  && !isInBattle.get()
   && !clanUserJoinRequestsInProgress.get()
 ))
 

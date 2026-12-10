@@ -1,5 +1,5 @@
-from "%globalsDarg/darg_library.nut" import *
 from "wt.behaviors" import HangarCameraControl
+from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/string.nut" import utf8ToUpper
 from "%darg/helpers/bitmap.nut" import mkBitmapPictureLazy
 from "%appGlobals/config/bulletsPresentation.nut" import getBulletImage, getBulletTypeIcon
@@ -43,8 +43,10 @@ from "%rGui/unitMods/unitModsConst.nut" import tabW, blocksGap, blocksPadding, b
 from "%rGui/unitMods/unitModsScroll.nut" import catsHeight
 from "%rGui/unitMods/unitModsState.nut" import modsCategories, curModCategoryId, curMod, isUnitModsOpen,
   closeUnitModsWnd, modsSorted, mods, unit, enableCurUnitMod, disableCurUnitMod, isCurModPurchased, isCurModEnabled,
-  isCurModLocked, curBulletId, curBulletCategoryId, getModCost, curUnitModCostCfg, iconCfg, isOwn, isUnitModAttached
+  isCurModLocked, curBulletId, curBulletCategoryId, getModCost, curUnitModCostCfg, iconCfg, isOwn, setUnitModAttached,
+  curWeaponryEffects
 from "%rGui/unitMods/unitModsWndTabs.nut" import mkModsCategories
+import "%rGui/unitMods/weaponryEffects.nut" as getWeaponryEffectsText
 from "%rGui/weaponry/weaponsVisual.nut" import getAmmoNameText, getAmmoTypeText, getAmmoAdviceText,
   getAmmoTypeShortText, getAmmoNameShortText
 
@@ -305,6 +307,19 @@ function mkBulletsInfo(bullet, unitInfo) {
   }
 }
 
+function weaponryEffectsInfo() {
+  let text = getWeaponryEffectsText(curWeaponryEffects.get())
+  return text == null ? { watch = curWeaponryEffects }
+    : {
+        watch = curWeaponryEffects
+        size = FLEX_H
+        rendObj = ROBJ_TEXTAREA
+        behavior = Behaviors.TextArea
+        text
+        ...fontTiny
+      }
+}
+
 function mkModsInfo(mod, unitInfo) {
   let { name = null, reqLevel = 0 } = mod
   let children = [
@@ -332,6 +347,9 @@ function mkModsInfo(mod, unitInfo) {
   ]
   if ((unitInfo?.level ?? 0) < reqLevel && !unitInfo?.isUpgraded && !unitInfo?.isPremium)
     children.append(mkStatRow(loc("mod/reqLevel", { level = reqLevel })))
+
+  children.append(weaponryEffectsInfo)
+
   return {
     size = FLEX_H
     flow = FLOW_VERTICAL
@@ -423,13 +441,13 @@ let unitModsWnd = {
   behavior = HangarCameraControl
   touchMarginPriority = TOUCH_BACKGROUND
   function onAttach() {
-    isUnitModAttached.set(true)
+    setUnitModAttached(true)
     if (choiceCount.get() > 0)
       curBulletCategoryId.set(0)
     else
       curModCategoryId.set(modsCategories.get()?[0])
   }
-  onDetach = @() isUnitModAttached.set(false)
+  onDetach = @() setUnitModAttached(false)
   flow = FLOW_VERTICAL
   children = [
     @() {

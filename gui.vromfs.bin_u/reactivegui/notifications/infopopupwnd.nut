@@ -4,10 +4,11 @@ from "dagor.workcycle" import resetTimeout
 from "%sqstd/string.nut" import utf8ToUpper
 from "%appGlobals/clientState/clientState.nut" import isOutOfBattleAndResults
 import "%appGlobals/config/infoPopupPresentation.nut" as getInfoPopupPresentation
+from "%rGui/globals/fontUtils.nut" import getFontToFitTextareaHeight
 from "%rGui/components/modalWindows.nut" import removeModalWindow, addModalWindow
-from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderWithClose
+from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderWithClose, wndHeaderHeight
 from "%rGui/components/msgBox.nut" import msgBoxText
-from "%rGui/components/textButton.nut" import textButtonPrimary
+from "%rGui/components/textButton.nut" import textButtonPrimary, buttonStyles
 from "%rGui/controlsMenu/gpActBtn.nut" import EMPTY_ACTION
 from "%rGui/gameModes/gameModeState.nut" import isRandomBattleNewbie
 from "%rGui/mainMenu/mainMenuState.nut" import isInMenuNoModals
@@ -57,6 +58,10 @@ function mkContent(popup) {
   if (calc_comp_size(descBox)[0] >= (contentWidth * (2.0 / 3.0)))
     descBox = msgBoxText(desc, { size = const [contentWidth, SIZE_TO_CONTENT], halign = ALIGN_LEFT }
       .__update(fontTinyAccented))
+  let imgWithGapH = image == null ? 0 : (hdpxi(imageSize[1]) + gap)
+  let descBoxMaxH = saSize[1] - wndHeaderHeight - buttonStyles.defButtonHeight - (gap * 3) - imgWithGapH
+  descBox.__update(getFontToFitTextareaHeight(descBox, descBoxMaxH,
+    [ fontVeryVeryTiny, fontVeryVeryTinyAccented, fontVeryTinyAccented, fontTinyAccented ]))
   return {
     size = FLEX_H
     padding = gap

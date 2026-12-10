@@ -2980,6 +2980,50 @@
           "to": "l_39za_pylon_c*"
         }
       ]
+    },
+    "new_year": {
+      "replace_tex": [
+        {
+          "from": "l_39za_c*",
+          "to": "l_39za_christmas_c*"
+        },
+        {
+          "from": "l_39za_n*",
+          "to": "l_39za_christmas_n*"
+        },
+        {
+          "from": "l_39za_gsh_23_c*",
+          "to": "l_39za_gsh_23_christmas_c*"
+        },
+        {
+          "from": "l_39za_gsh_23_n*",
+          "to": "l_39za_gsh_23_christmas_n*"
+        },
+        {
+          "from": "l_39za_pylon_c*",
+          "to": "l_39za_pylon_christmas_c*"
+        },
+        {
+          "from": "l_39za_pylon_n*",
+          "to": "l_39za_pylon_christmas_n*"
+        },
+        {
+          "from": "cz_ub_16_57ump_73_c*",
+          "to": "cz_ub_16_57ump_73_christmas_c*"
+        },
+        {
+          "from": "cz_ub_16_57ump_73_n*",
+          "to": "cz_ub_16_57ump_73_christmas_n*"
+        },
+        {
+          "from": "pk3_gunpod_c*",
+          "to": "pk3_gunpod_christmas_c*"
+        },
+        {
+          "from": "l_39za_pylon_n*",
+          "to": "pk3_gunpod_christmas_n*"
+        }
+      ]
     }
   }
 }

@@ -24,5 +24,11 @@
     "inherit": "explosion"
   },
   "pressure": {},
-  "harmless": {}
+  "harmless": {},
+  "explosionGun": {
+    "inherit": "explosion"
+  },
+  "explosionBomb": {
+    "inherit": "explosion"
+  }
 }

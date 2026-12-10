@@ -16,7 +16,7 @@ from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/msgBox.nut" import openMsgBox, closeMsgBox
 from "%rGui/debriefing/debriefingState.nut" import isDebriefingAnimFinished
 import "%rGui/gameModes/getGameModeLocName.nut" as getGameModeLocName
-import "%rGui/squad/setReady.nut" as setReady
+from "%rGui/squad/setReady.nut" import setReady
 from "%rGui/style/stdColors.nut" import markTextColor
 from "%rGui/updater/updaterState.nut" import openDownloadAddonsWnd
 

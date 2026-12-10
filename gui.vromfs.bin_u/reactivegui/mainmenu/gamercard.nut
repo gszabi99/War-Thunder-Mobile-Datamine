@@ -12,7 +12,7 @@ from "%appGlobals/rewardType.nut" import G_CURRENCY
 from "%appGlobals/unitPresentation.nut" import getUnitName
 from "%appGlobals/userstats/serverTimeDay.nut" import serverTimeDay, dayOffset
 from "%rGui/components/backButton.nut" import backButton
-from "%rGui/components/currencyStyles.nut" import gamercardGap, gcSeparator
+from "%rGui/components/currencyStyles.nut" import gamercardGap, gcSeparator, gcSeparatorWithGap
 from "%rGui/components/gradientDefComps.nut" import doubleSideGradient
 from "%rGui/components/levelBlockPkg.nut" import mkLevelBg, mkProgressLevelBg, playerExpColor, rotateCompensate,
   levelProgressBarWidth
@@ -372,6 +372,17 @@ let mkCurrenciesBtns = @(currencies, noActionCurrencies = {}, ovr = {}, needChat
 
 let gamercardBalanceBtns = mkCurrenciesBtns([WP, GOLD])
 
+let withGcChat = @(content) @() {
+  watch = isInSquadChat
+  flow = FLOW_HORIZONTAL
+  valign = ALIGN_CENTER
+  gap = gcSeparatorWithGap
+  children = [
+    isInSquadChat.get() ? squadChatBtn : null
+    content
+  ]
+}
+
 return {
   levelBlock
   mkLeftBlock
@@ -380,4 +391,5 @@ return {
   mkGamercardUnitCampaign
   gamercardBalanceBtns
   mkCurrenciesBtns
+  withGcChat
 }

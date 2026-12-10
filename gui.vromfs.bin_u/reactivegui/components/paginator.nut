@@ -8,6 +8,11 @@ const defPageColor = 0xFFC0C0C0
 const paginatorHeight = evenPx(60)
 const curPageGap = hdpx(20)
 const pageListGap = hdpx(5)
+const pageSlotWidth = hdpx(60)
+
+let mkPageListWidth = @(slots) slots * pageSlotWidth + (slots - 1) * pageListGap
+let minPageListWidth = mkPageListWidth(7) 
+let minPageListWidthNoLast = mkPageListWidth(5) 
 
 let transitions = [{ prop = AnimProp.scale, duration = 0.2, easing = InOutQuad }]
 
@@ -26,6 +31,7 @@ let underline = @(color) {
 
 let pageContainer = @(children, ovr) {
   size = [SIZE_TO_CONTENT, paginatorHeight]
+  minWidth = pageSlotWidth
   padding = [0, hdpx(10)]
   valign = ALIGN_CENTER
   halign = ALIGN_CENTER
@@ -104,6 +110,17 @@ let mkPaginatorRow = @(watch, children, ovr, height = paginatorHeight) {
   ...ovr
 }
 
+function mkPageListRow(watch, curPage, last, pages, listWidth, ovr) {
+  let cur = curPage.get()
+  return mkPaginatorRow(watch,
+    [
+      prevBtn(@() curPage.set(cur - 1), cur > 0)
+      mkPaginatorRow(null, pages, { minWidth = listWidth, halign = ALIGN_CENTER })
+      nextBtn(@() curPage.set(cur + 1), cur < last)
+    ],
+    ovr)
+}
+
 
 let mkPaginator = @(curPage, lastPage, myPage = Watched(-1), ovr = {}) function() {
   let watch = [curPage, lastPage, myPage]
@@ -115,19 +132,19 @@ let mkPaginator = @(curPage, lastPage, myPage = Watched(-1), ovr = {}) function(
   let last = lastPage.get() >= 0 ? lastPage.get() : max(cur, 1) + 1
   let isMyPageListed = my <= last
 
-  let children = [prevBtn(@() curPage.set(cur - 1), cur > 0)]
+  let pages = []
   for (local i = 0; i <= last; i++) {
     let page = i
     let onClick = @() curPage.set(page)
     if (i == cur)
-      children.append(mkCurPage(i + 1))
+      pages.append(mkCurPage(i + 1))
     else if ((cur - 1 <= i && i <= cur + 1)       
         || (i == my)                         
         || (i == 0)                          
         || i == last)                        
-      children.append(mkPage(i + 1, onClick, my == i ? localPlayerColor : defPageColor))
+      pages.append(mkPage(i + 1, onClick, my == i ? localPlayerColor : defPageColor))
     else {
-      children.append(dots)
+      pages.append(dots)
       if (isMyPageListed && i < my && (my < cur || i > cur))
         i = my - 1
       else if (i < cur)
@@ -137,9 +154,29 @@ let mkPaginator = @(curPage, lastPage, myPage = Watched(-1), ovr = {}) function(
     }
   }
 
-  children.append(nextBtn(@() curPage.set(cur + 1), cur < last))
+  return mkPageListRow(watch, curPage, last, pages, minPageListWidth, ovr)
+}
 
-  return mkPaginatorRow(watch, children, ovr)
+let mkPaginatorNoLast = @(curPage, lastPage, ovr = {}) function() {
+  let watch = [curPage, lastPage]
+  let last = lastPage.get()
+  if (last < 1)
+    return { watch, ...ovr }
+
+  let cur = curPage.get()
+  let from = max(cur - 1, 0)
+  let to = min(cur + 1, last)
+  let pages = []
+  if (from > 0)
+    pages.append(mkPage(1, @() curPage.set(0), defPageColor))
+  if (from > 1)
+    pages.append(dots)
+  for (local i = from; i <= to; i++) {
+    let page = i
+    pages.append(i == cur ? mkCurPage(i + 1) : mkPage(i + 1, @() curPage.set(page), defPageColor))
+  }
+
+  return mkPageListRow(watch, curPage, last, pages, minPageListWidthNoLast, ovr)
 }
 
 let mkDefaultIndicator = @(pageIdx) {
@@ -174,5 +211,6 @@ return {
   paginatorHeight
   curPageGap
   mkPaginator
+  mkPaginatorNoLast
   mkPaginatorCurPage
 }

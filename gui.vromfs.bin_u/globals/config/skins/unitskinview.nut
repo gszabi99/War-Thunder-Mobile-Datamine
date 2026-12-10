@@ -810,6 +810,10 @@ return {
       "": "usa_f_89d",
       "standart": "germ_bf_109g_14_winter"
     },
+    "f11f_1_late": {
+      "": "usa_f11f_1_late_santa",
+      "standart": "usa_f_80a_5_blue_a"
+    },
     "f2a-1": {
       "": "usa_tbd_1_1938",
       "upgraded": "usa_sb2u_3"
@@ -1125,6 +1129,9 @@ return {
     "fr_bat_chat_25t": {
       "": "fr_camo_vert_olive_arme",
       "upgraded": "fr_camo_desert_storm"
+    },
+    "fr_battleship_alsace": {
+      "": "fr_camo_ny_27_alsace"
     },
     "fr_battleship_courbet_class_courbet": {
       "": "camo_bluegreen_splotch"
@@ -1929,6 +1936,11 @@ return {
       "forest": "us_camo_olive",
       "forest2": "ger_camo_dunkelgelb_green_braun_blots_small",
       "winter": "ger_camo_winter_dunkelgelb"
+    },
+    "germ_pzkpfw_e_100": {
+      "": "pzkpfw_e_100_skin_ny_27",
+      "forest": "ger_camo_dunkelgelb_green",
+      "forest2": "ger_camo_grey"
     },
     "germ_pzsfl_IVa_dickermax": {
       "": "ger_camo_dunkelgelb_africa",
@@ -5345,7 +5357,7 @@ return {
     },
     "ussr_cruiser_rckt_pr1164": {
       "": "camo_hellgrau_50",
-      "upgraded": "camo_northern_fleet"
+      "upgraded": "ussr_modern_camo_pr1164"
     },
     "ussr_cruiser_rckt_pr58": {
       "upgraded": "camo_northern_fleet_contrast"

@@ -4,6 +4,7 @@ from "dagor.random" import rnd_int
 from "eventbus" import eventbus_subscribe
 from "guiMission" import TeamTicketsPenaltyReason
 from "%appGlobals/clientState/clientState.nut" import isInBattle
+from "%appGlobals/clientState/missionState.nut" import missionProgressType
 from "%rGui/missionState.nut" import localTeam
 from "%rGui/style/teamColors.nut" import teamBlueColor, teamRedColor
 
@@ -77,6 +78,11 @@ let reasonIconConfig = {
   [TeamTicketsPenaltyReason.unknown] = null,
 }
 
+let airshipIconConfig = {
+  icon = "ui/gameuiskin#objective_zeppelin.svg",
+  iconOutline = "ui/gameuiskin#objective_zeppelin_outline.svg",
+}
+
 let stateAlly = require("%sqstd/mkEventLogState.nut")({
   persistId = "penaltyLogStateAlly"
   maxActiveEvents = maxPenaltyLogEvents
@@ -102,11 +108,13 @@ function onMpTeamTicketsPenalty(v) {
   local shouldShowIcon = true
   let isLocal = v.team == localTeam.get()
   let state = isLocal ? stateAlly : stateEnemy
-  if (v.reason == 5) {
+  let isAirshipDied = v.reason == TeamTicketsPenaltyReason.airport_died && missionProgressType.get() == "airship"
+  if (v.reason == 5 && !isAirshipDied) {
     anim_start($"{isLocal ? "localTeam" : "enemyTeam"}AirportDamaged")
     shouldShowIcon = !state.curEvents.get().findvalue(@(e) e.reason == 5)
   }
-  let iconConfig = reasonIconConfig?[v.reason][isLocal ? "ally" : "enemy"] ?? reasonIconConfig?[v.reason] ?? {}
+  let iconConfig = isAirshipDied ? airshipIconConfig
+    : (reasonIconConfig?[v.reason][isLocal ? "ally" : "enemy"] ?? reasonIconConfig?[v.reason] ?? {})
   state.addEvent({
     reason = v.reason,
     text = $"{v.penalty}",

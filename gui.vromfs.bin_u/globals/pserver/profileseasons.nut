@@ -9,7 +9,29 @@ from "%appGlobals/userstats/serverTime.nut" import getServerTime, isServerTimeVa
 let seasonsCfg = Computed(@() serverConfigs.get()?.seasons ?? {})
 let curSeasons = Watched({})
 
-let mkSeason = @(idx, isActive, start, end, unlocks, meta) { idx, isActive, start, end, unlocks, meta }
+function seasonTimeRange(seasonCfg, seasonIdx) {
+  let ranges = seasonCfg?.rangeList ?? const []
+  let count = ranges.len()
+  if (count == 0)
+    return null
+
+  let idx = seasonIdx - seasonCfg.idxOffset
+  if (idx < 0)
+    return null
+  if (idx < count)
+    return ranges[idx]
+
+  let repeat = seasonCfg?.repeat ?? 0
+  if (repeat <= 0)
+    return null
+
+  let shift = (idx - count + 1) * repeat
+  let { start, end } = ranges.top()
+  return { start = start + shift, end = end + shift }
+}
+
+let mkSeason = @(idx, isActive, start, end, unlocks, meta, isFinished = false)
+  { idx, isActive, isFinished, start, end, unlocks, meta }
 
 let mkRewardUnlocks = @(rewards) rewards.map(@(v) {
   campaignLevel = v.unlockCampaignLevel
@@ -42,15 +64,17 @@ function updateSeasons() {
           last.start,
           last.end,
           mkRewardUnlocks(s.rewards),
-          meta)
+          meta,
+          true)
         continue
       }
       let loops = (time - last.end) / s.repeat + 1
-      let start = last.start + s.repeat * loops
-      cur[id] <- mkSeason(s.rangeList.len() - 1 + loops + s.idxOffset,
+      let idx = s.rangeList.len() - 1 + loops + s.idxOffset
+      let { start, end } = seasonTimeRange(s, idx)
+      cur[id] <- mkSeason(idx,
         start <= time,
         start,
-        last.end + s.repeat * loops,
+        end,
         mkRewardUnlocks(s.rewards),
         meta)
       continue
@@ -99,4 +123,5 @@ isServerTimeValid.subscribe(@(_) updateSeasons())
 
 return {
   curSeasons
+  seasonTimeRange
 }

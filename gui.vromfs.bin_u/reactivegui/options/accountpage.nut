@@ -21,10 +21,9 @@ from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/account/emailRegistrationState.nut" import canUpgradeGuestAccountToGaijinID, openGuestEmailRegistration
 from "%rGui/account/linkEmailForGaijinLogin.nut" import canLinkEmailForGaijinLogin, openLinkEmailForGaijinLogin
 from "%rGui/clans/clanOptionsScene.nut" import clanOptionsScene
-from "%rGui/clans/clanPermissions.nut" import CLAN_REMOVE, clanGrades, hasClanPermission
-from "%rGui/clans/clanState.nut" import leaveClan, removeClan, getClanDisplayName
+from "%rGui/clans/clanState.nut" import confirmLeaveClan, getClanDisplayName
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
-from "%rGui/clans/currentClanState.nut" import currentClan, currentClanId, myClanGrade
+from "%rGui/clans/currentClanState.nut" import currentClan
 from "%rGui/components/buttonStyles.nut" import defButtonHeight, PRIMARY, COMMON, INACTIVE
 from "%rGui/components/clipboard.nut" import copyToClipboard
 from "%rGui/components/levelBlockPkg.nut" import mkLevelBg
@@ -58,7 +57,6 @@ let needShowCrossPromoWithWT = Computed(@() can_link_to_gaijin_account.get() && 
 
 let canChangeAccount = Computed(@() isInMenu.get() && !is_nswitch)
 
-let canRemoveClan = Computed(@() hasClanPermission(CLAN_REMOVE, clanGrades.get(), myClanGrade.get()))
 let canUsePromoCodes = DBGLEVEL > 0
 
 const avatarSize = hdpx(200)
@@ -273,15 +271,9 @@ let defSubCard = @(children) {
   children = children
 }
 
-let mkConfirmBtn = @(btnText, confirmText, cb) iconTextButton("ui/gameuiskin#icon_exit.svg",
-  utf8ToUpper(btnText),
-  @() openMsgBox({
-    text = confirmText
-    buttons = [
-      { id = "cancel", isCancel = true, styleId = "PRIMARY" }
-      { text = btnText, cb }
-    ]
-  }),
+let leaveClanBtn = iconTextButton("ui/gameuiskin#icon_exit.svg",
+  utf8ToUpper(loc("clans/leaveBtn")),
+  confirmLeaveClan,
   mergeStyles(COMMON, {
     iconOvr = {
       size = hdpx(50)
@@ -292,11 +284,6 @@ let mkConfirmBtn = @(btnText, confirmText, cb) iconTextButton("ui/gameuiskin#ico
     childOvr = { gap = hdpx(20) }
     useFlexText = true
   }))
-
-let leaveClanBtn = mkConfirmBtn(loc("clans/leaveBtn"), loc("clans/leaveRequest/confirm"),
-  @() leaveClan(currentClanId.get()))
-let disbandClanBtn = mkConfirmBtn(loc("clans/disbandBtn"), loc("clans/disbandRequest/confirm"),
-  @() removeClan(currentClanId.get()))
 
 let mkInfoCard = @(children) {
   ...cardRoot
@@ -328,7 +315,7 @@ function mkDescription() {
     && null != subsByCategory.get().findvalue(@(v) v.len() > 0))
 
   return @() {
-    watch = [allow_subscriptions, premStatus, hasAction, currentClan, canRemoveClan, clansInProgress]
+    watch = [allow_subscriptions, premStatus, hasAction, currentClan, clansInProgress]
     size = FLEX_H
     padding = const [hdpx(70), 0, 0, 0]
     flow = FLOW_HORIZONTAL
@@ -352,9 +339,7 @@ function mkDescription() {
         : mkInfoCard([
             mkInfoRow([clanBadge, clanName],
               { behavior = Behaviors.Button, onClick = clanOptionsScene, gap })
-            clansInProgress.get() ? spinner
-              : canRemoveClan.get() ? disbandClanBtn
-              : leaveClanBtn
+            clansInProgress.get() ? spinner : leaveClanBtn
           ])
     ]
   }

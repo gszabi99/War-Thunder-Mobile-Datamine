@@ -1,44 +1,56 @@
 from "%globalsDarg/darg_library.nut" import *
+from "math" import ceil
 from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/platform.nut" import is_pc
 from "%sqstd/timers.nut" import debounce
-from "%appGlobals/clanConsts.nut" import PRIVACY_OPEN
-from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
-from "%appGlobals/config/clanPresentation.nut" import mkClanBadge
-from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/pServer/pServerApi.nut" import clansLookupInProgress, clanInfoInProgress
 from "%rGui/clans/clanState.nut" import searchClanName, closeClanSearch, openClanCreate, isClanSearchOpen,
-  openClanFilters, getClanDisplayName, openClanInfo, lookupClans, foundedClans, searchClanNameCleared
-from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
-from "%rGui/clans/components/clanComps.nut" import maskToCampaigns
+  openClanFilters, openClanInfo, lookupClans, foundedClans, searchClanNameCleared,
+  clansHasMore, foundedClansPage as curPage, lookupMoreClans
+from "%rGui/clans/components/clanShortInfoRow.nut" import mkClanShortInfoRow
 from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID
 from "%rGui/clans/lastClanRewardsBtn.nut" import lastClanRewardsBtn
 from "%rGui/components/buttonStyles.nut" import defButtonHeight
-from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderWithClose, wndHeaderHeight
+from "%rGui/components/backButton.nut" import backButton
+from "%rGui/components/gradientDefComps.nut" import headerGradientBg
 from "%rGui/components/pannableArea.nut" import verticalPannableAreaCtor
+from "%rGui/components/paginator.nut" import mkPaginatorNoLast, paginatorHeight
 from "%rGui/components/textButton.nut" import textButtonPrimary
 from "%rGui/components/textInput.nut" import floatingTextInput
 from "%rGui/components/spinner.nut" import mkSpinner
 from "%rGui/navState.nut" import registerScene
 from "%rGui/style/backgrounds.nut" import bgShaded
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim, mkPressTransitionScale
-from "%rGui/style/stdColors.nut" import selectColor, hoverColor
-from "%rGui/unitCustom/unitCustomComps.nut" import mkIcon
+from "%rGui/style/stdColors.nut" import hoverColor
 
 
 const onChangeDelay = 0.8 
 const wndPadding = hdpx(50)
-const searchIconSize = hdpx(40)
-const filterIconSize = hdpx(30)
-const textInputHeight = hdpx(60)
-const clanAvatarSize = hdpx(60)
-const campaignIconSize = hdpx(40)
+const searchIconSize = hdpx(50)
+const filterIconSize = hdpx(40)
+const textInputHeight = hdpx(80)
+const contentBorderColor = 0xFF030C13
+const contentInsets = [0, hdpx(20), hdpx(20), hdpx(20)]
 const rowBgOddColor = 0x60000000
 const rowBgEvenColor = 0x60141414
-const defMaxUsersCount = 30
-const modalWndSize = const [sw(70), sh(80)]
-let clanListHeightMax = modalWndSize[1].tointeger() - wndHeaderHeight - textInputHeight - wndPadding * 4
+const clanRowHeight = hdpx(90)
+let clanListHeightMax = saSize[1] - wndPadding * 4 - paginatorHeight
 let clanListHeightMin = clanListHeightMax - defButtonHeight
+let clansInPage = max(1, ((clanListHeightMin - contentInsets[2]) / clanRowHeight).tointeger())
+
+let lastPage = Computed(function() {
+  let pages = ceil(foundedClans.get().len().tofloat() / clansInPage).tointeger()
+  return max(0, pages - (clansHasMore.get() ? 2 : 1))
+})
+lastPage.subscribe(@(last) curPage.get() > last ? curPage.set(last) : null)
+
+let needMoreClans = keepref(Computed(@() clansHasMore.get() && curPage.get() >= lastPage.get()
+  && !clansLookupInProgress.get()))
+needMoreClans.subscribe(@(v) v ? lookupMoreClans() : null)
+let pageClans = Computed(function() {
+  let start = clansInPage * curPage.get()
+  return foundedClans.get().slice(start, start + clansInPage)
+})
 
 let lookupClansDebounced = debounce(lookupClans, onChangeDelay)
 searchClanNameCleared.subscribe(@(_) is_pc ? lookupClansDebounced() : lookupClans())
@@ -70,7 +82,10 @@ let filterIcon = mkInputIcon("filter_icon", openClanFilters)
 let refreshIcon = mkInputIcon("btn_trash_return", lookupClans)
 
 let searchBlock = floatingTextInput(searchClanName, {
-  ovr = { size = const [FLEX, textInputHeight] }
+  ovr = {
+    size = const [FLEX, textInputHeight]
+    fillColor = contentBorderColor
+  }
   placeholder = loc("input/serach_by_name")
   mkEditContent = @(_, inputComp) {
     size = FLEX
@@ -86,48 +101,6 @@ let searchBlock = floatingTextInput(searchClanName, {
   }
 })
 
-let mkRowImage = @(iconName, size = clanAvatarSize) {
-  size
-  rendObj = ROBJ_IMAGE
-  image = Picture($"{iconName}:{size}:P")
-}
-
-let clanCampaigns = @(campaignsMask) @() {
-  watch = serverConfigs
-  size = FLEX_V
-  flow = FLOW_HORIZONTAL
-  valign = ALIGN_CENTER
-  halign = ALIGN_CENTER
-  gap = hdpx(10)
-  children = maskToCampaigns(campaignsMask, serverConfigs.get()?.campaignCfg ?? {})
-    .map(@(c) mkRowImage(getCampaignPresentation(c).clanIcon, campaignIconSize))
-}
-
-let mkRow = @(clan) {
-  size = FLEX_H
-  flow = FLOW_HORIZONTAL
-  gap = hdpx(20)
-  padding = const[0, hdpx(20), 0, 0]
-  children = [
-    mkClanBadgePreview(Watched(mkClanBadge(clan?.textFields)), clanAvatarSize)
-    {
-      size = FLEX
-      rendObj = ROBJ_TEXT
-      valign = ALIGN_CENTER
-      text = getClanDisplayName(clan?.textFields.name ?? "")
-    }.__update(fontTinyAccentedShaded)
-    clan?.privacyType && clan.privacyType != PRIVACY_OPEN ? mkIcon("ui/gameuiskin#lock_icon.svg")
-      : null
-    clanCampaigns(clan?.textFields.campaigns ?? "0")
-    {
-      size = FLEX_V
-      rendObj = ROBJ_TEXT
-      valign = ALIGN_CENTER
-      text = $"{clan?.usersCount ?? 0}/{clan?.maxUsersCount ?? defMaxUsersCount}"
-    }.__update(fontTinyAccentedShaded)
-  ]
-}
-
 let pannableAreaMax = verticalPannableAreaCtor(clanListHeightMax, [0, 0])
 let pannableAreaMin = verticalPannableAreaCtor(clanListHeightMin, [0, 0])
 let pannableAreaW = Computed(@() currentClanId.get() == NO_CLAN_ID ? pannableAreaMin
@@ -137,90 +110,78 @@ let mkClansTable = @() @() {
   watch = pannableAreaW
   size = FLEX
   children = pannableAreaW.get()(@() {
-    watch = foundedClans
-    rendObj = ROBJ_SOLID
+    watch = pageClans
+    rendObj = ROBJ_BOX
     size = FLEX_H
     flow = FLOW_VERTICAL
-    padding = hdpx(20)
-    color = 0xFF030C13
-    children = foundedClans.get().len() == 0 ? null
-      : foundedClans.get().map(@(clan, idx) {
-          size = const [FLEX, hdpx(60)]
-          rendObj = ROBJ_BOX
-          fillColor = (idx % 2) ? rowBgOddColor : rowBgEvenColor
+    borderColor = contentBorderColor
+    borderWidth = contentInsets
+    padding = contentInsets
+    children = pageClans.get().len() == 0 ? null
+      : pageClans.get().map(@(clan, idx) {
+          size = const [FLEX, clanRowHeight]
+          rendObj = ROBJ_SOLID
+          color = idx % 2 == 0 ? rowBgEvenColor : rowBgOddColor
           flow = FLOW_HORIZONTAL
-          borderColor = selectColor
+          valign = ALIGN_CENTER
           behavior = Behaviors.Button
           onClick = @() openClanInfo(clan)
-          children = mkRow(clan)
+          children = mkClanShortInfoRow(clan)
         })
   })
 }
 
-let lookupInProgress = Computed(@() clansLookupInProgress.get().len() > 0 || clanInfoInProgress.get().len() > 0)
+let lookupInProgress = Computed(@() clansLookupInProgress.get() || clanInfoInProgress.get().len() > 0)
 
-let searchClanWnd = bgShaded.__merge({
-  key = {}
-  size = FLEX
-  children = [
-    modalWndBg.__merge({
-      size = modalWndSize
-      children = [
-        function() {
-          let clansTable = mkClansTable()
-          let searchSpinner = mkSpinner(hdpx(100), { hplace = ALIGN_CENTER, margin = const [hdpx(100), 0, 0, 0] })
+let header = headerGradientBg([
+  backButton(closeClanSearch)
+  {
+    rendObj = ROBJ_TEXT
+    text = loc("clans/search/desc")
+    ...fontBigShaded
+  }
+])
 
-          return {
-            size = FLEX
-            flow = FLOW_VERTICAL
-            halign = ALIGN_CENTER
-            padding = const [0, 0, wndPadding, 0]
-            children = [
-              modalWndHeaderWithClose(loc("clans"), closeClanSearch)
-              {
-                size = FLEX
-                halign = ALIGN_CENTER
-                flow = FLOW_VERTICAL
-                padding = wndPadding
-                children = [
-                  {
-                    rendObj = ROBJ_TEXT
-                    text = loc("clans/search/desc")
-                    margin = const[0, 0, hdpx(30), 0]
-                  }.__update(fontSmallShaded)
-                  searchBlock
-                  @() {
-                    watch = [foundedClans, lookupInProgress]
-                    size = FLEX
-                    children = foundedClans.get().len() > 0 ? clansTable
-                      : lookupInProgress.get() ? searchSpinner
-                      : {
-                          rendObj = ROBJ_TEXT
-                          padding = wndPadding
-                          text = loc("contacts/searchNotFound")
-                        }.__update(fontSmallShaded)
-                  }
-                ]
-              }
-              { size = FLEX }
-              @() {
-                watch = currentClanId
-                flow = FLOW_HORIZONTAL
-                gap = hdpx(40)
-                children = [
-                  lastClanRewardsBtn
-                  currentClanId.get() != NO_CLAN_ID ? null 
-                    : textButtonPrimary(utf8ToUpper(loc("msgbox/btn_createNew")), openClanCreate)
-                  ]
-              }
-            ]
-          }
-        }
-      ]
-    })
-  ]
-  animations = wndSwitchAnim
-})
+function searchClanWnd() {
+  let clansTable = mkClansTable()
+  let searchSpinner = mkSpinner(hdpx(100), { hplace = ALIGN_CENTER, margin = const [hdpx(100), 0, 0, 0] })
 
+  return {
+    ...bgShaded
+    key = {}
+    size = FLEX
+    flow = FLOW_VERTICAL
+    padding = saBordersRv
+    children = [
+      header
+      searchBlock
+      @() {
+        watch = [foundedClans, lookupInProgress]
+        size = FLEX
+        children = foundedClans.get().len() > 0 ? clansTable
+          : lookupInProgress.get() ? searchSpinner
+          : {
+              rendObj = ROBJ_TEXT
+              padding = wndPadding
+              text = loc("contacts/searchNotFound")
+              ...fontSmallShaded
+            }
+      }
+      mkPaginatorNoLast(curPage, lastPage)
+      @() {
+        watch = currentClanId
+        hplace = ALIGN_RIGHT
+        flow = FLOW_HORIZONTAL
+        gap = hdpx(40)
+        children = [
+          lastClanRewardsBtn
+          currentClanId.get() != NO_CLAN_ID ? null 
+            : textButtonPrimary(utf8ToUpper(loc("msgbox/btn_createNew")), openClanCreate)
+        ]
+      }
+    ]
+    animations = wndSwitchAnim
+  }
+}
 
 registerScene("searchClanWnd", searchClanWnd, closeClanSearch, isClanSearchOpen)

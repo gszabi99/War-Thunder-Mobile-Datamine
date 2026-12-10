@@ -60,8 +60,6 @@ let isClanInfoTimeExpired = mkIsTimePassed(lastTime, CLAN_INFO_LIFETIME_MS, @(v)
 let isTimeExpired = Computed(@() currentClanId.get() != NO_CLAN_ID && isClanInfoTimeExpired.get())
 let isInitialClanInfoFetching = Computed(@() isRequestInProgress.get() && currentClanId.get() == NO_CLAN_ID)
 
-let canRefresh = @() !isRequestInProgress.get() && !isInBattle.get()
-
 function sendOnlineStatusUpdate(clanId) {
   lastStatusUpdateErrorTime.set(0)
   clan_update_login_timestamp(clanId, { id = "player_status_update" })
@@ -131,8 +129,10 @@ registerHandler("on_clan_info", function(res, context) {
   lastErrorTime.set(0)
 })
 
-function refresh() {
-  if (!isReadyToConnect.get() || !canRefresh())
+function refresh(ignoreBattleRestriction = false) {
+  if (!isReadyToConnect.get()
+      || isRequestInProgress.get()
+      || (isInBattle.get() && !ignoreBattleRestriction))
     return
   lastTime.mutate(@(v) v.request = get_time_msec())
   lastUserClanInfoReqId.modify(@(v) v + 1)
@@ -146,9 +146,9 @@ function resetCurrentClanInfo() {
   myClanGrade.set(null)
 }
 
-function forceRefresh() {
+function forceRefresh(ignoreBattleRestriction = false) {
   lastTime.mutate(@(v) v.__update({ request = 0, update = 0 }))
-  refresh()
+  refresh(ignoreBattleRestriction)
 }
 
 function onClanInfoChanged() {
@@ -212,6 +212,7 @@ return {
   myClanJoinTime
   myClanFastProgressAccess
   forceRefreshCurrentClan = forceRefresh
+  forceRefreshCurrentClanEvenInBattle = @() forceRefresh(true)
   isCurrentClanRefreshing = isRequestInProgress
   resetCurrentClanInfo
   shouldUpdateUserRequests

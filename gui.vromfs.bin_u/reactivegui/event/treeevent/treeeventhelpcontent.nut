@@ -53,9 +53,9 @@ let rewardsBlock = @() {
 }
 
 return {
-  isAvailable = Computed(@() openedTreeEventId.get() != null)
-  bg = bgScene
-  function content() {
+  isHelpAvailable = Computed(@() openedTreeEventId.get() != null)
+  helpBg = bgScene
+  function helpContent() {
     let { mapHelpTokensLocId } = getEventPresentation(openedTreeEventId.get())
     return {
       ...mkHelpContent([

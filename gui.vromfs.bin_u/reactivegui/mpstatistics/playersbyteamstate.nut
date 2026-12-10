@@ -6,6 +6,7 @@ from "%appGlobals/pServer/profile.nut" import playerLevelInfo
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/pServer/unitCfgByTagName.nut" import getUnitCfgByTagName
 from "%appGlobals/squadLabelState.nut" import squadLabels
+from "%rGui/fightClub/fcBattleState.nut" import fcStateByUserId
 from "%rGui/missionState.nut" import isGtFFA, gameType
 from "%rGui/mpStatistics/playersCommonStats.nut" import playersCommonStats
 from "%rGui/mpStatistics/playersDamageStats.nut" import playersDamageStats
@@ -23,10 +24,11 @@ let playersByTeam = Computed(function() {
         
         let { id, userId, name, isBot, aircraftName = "", ownedUnitName = "" } = p
         let unitName = ownedUnitName != "" ? ownedUnitName : aircraftName
+        let userIdInt = userId.tointeger()
         let { damage = 0.0, score = 0.0, flagsDelivered = 0, bomberKills = 0 } = playersDamageStats.get()?[id]
         let { level = 1, starLevel = 0, hasPremium = false, decorators = null, units = {},
           hasVip = false, hasPrem = false } = !isBot
-            ? playersCommonStats.get()?[userId.tointeger()]
+            ? playersCommonStats.get()?[userIdInt]
             : genBotCommonStats(name, unitName,
                 getUnitCfgByTagName(unitName, serverConfigs.get(), battleCampaign.get()) ?? {},
                 playerLevelInfo.get().level)
@@ -36,7 +38,9 @@ let playersByTeam = Computed(function() {
         let isUnitPremium = unit?.isPremium ?? false
         let isUnitUpgraded = unit?.isUpgraded ?? false
         let squadLabel = squadLabels.get()?[userId] ?? -1
-        return p.__merge({
+        return {
+          ...p
+          ...fcStateByUserId.get()?[userIdInt]
           damage
           score
           flagsDelivered
@@ -56,7 +60,7 @@ let playersByTeam = Computed(function() {
           userId
           squadLabel
           rewardedMasteryTier
-        })
+        }
       })))
   let maxTeamSize = res.reduce(@(maxSize, t) max(maxSize, t.len()), 0)
   res.each(@(t) t.resize(maxTeamSize, null))

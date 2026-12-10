@@ -106,7 +106,9 @@ let ovrUnitsGameModes = Computed(@() allGameModes.get()
   .filter(@(m) (m?.only_override_units ?? false) || m?.mission_decl.customRules.customBots != null))
 
 registerHandler("queueToGameMode",
-  @(res, context) res?.error == null ? eventbus_send("queueToGameMode", { modeId = context.modeId }) : null)
+  @(res, context) res?.error == null
+    ? eventbus_send("queueToGameMode", { modeId = context.modeId, queueContext = context?.queueContext })
+    : null)
 
 return {
   allGameModes

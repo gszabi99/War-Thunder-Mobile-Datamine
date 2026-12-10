@@ -3,7 +3,6 @@ from "dagor.localize" import loc
 from "dagor.random" import rnd_int
 from "eventbus" import eventbus_send,eventbus_subscribe
 from "frp" import Watched
-from "json" import object_to_json_string
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%appGlobals/loginState.nut" import isAuthorized
 from "clanServConfigs.nut" import updateClanConfigs
@@ -38,10 +37,13 @@ const PROGRESS_ITEM_ACTIVATION = "ItemActivationInProgress"
 const PROGRESS_SKIP_OFFER = "SkipOfferInProgress"
 const PROGRESS_CLIENT_MISSION_REWARD = "ClientMissionRewardInProgress"
 const PROGRESS_CLANS = "ClansInProgress"
-const PROGRESS_LOOKUP_CLANS = "ClansLookupInProgress"
+const PROGRESS_LOOKUP_CLANS = "ClansLookupActive"
 const PROGRESS_CLAN_INFO = "ClanInfoInProgress"
 const PROGRESS_CLAN_JOIN_LIST = "ClanRequestsInProgress"
 const PROGRESS_CLAN_USER_JOIN_REQUESTS = "ClanUserJoinRequestsInProgress"
+const PROGRESS_CLAN_WAR = "ClanWarInProgress"
+const PROGRESS_CLAN_WAR_INFO = "ClanWarInfoInProgress"
+const PROGRESS_CLAN_WAR_ACTIVITY = "ClanWarActivityInProgress"
 const PROGRESS_CLAN_JOIN_RESPONSE = "ClanRequestResponseInProgress"
 const PROGRESS_CLAN_CHANGE_MEMBER = "ClanChangeMemberInProgress"
 const PROGRESS_CLAN_LOGS = "ClanLogsInProgress"
@@ -51,6 +53,7 @@ const PROGRESS_UNIT_MASTERY_TIER = "UnitMasteryTierInProgress"
 const PROGRESS_MIG_ACC_INFO = "MigAccInfoInProgress"
 const PROGRESS_COLLECTION = "CollectionInProgress"
 const PROGRESS_BATTLE_PASS = "BattlePassInProgress"
+const PROGRESS_FIGHT_CLUB_MEMBERSHIP = "FightClubMembershipInProgress"
 
 const CLAN_SERVER_PROJECT_ID = "war_thunder_mobile_clans"
 const PROGRESS_CALENDAR_REWARD = "CalendarRewardInProgress"
@@ -296,10 +299,13 @@ return {
   skipOfferInProgress = mkProgress(PROGRESS_SKIP_OFFER)
   clientMissionRewardInProgress = mkProgress(PROGRESS_CLIENT_MISSION_REWARD)
   clansInProgress = mkProgress(PROGRESS_CLANS)
-  clansLookupInProgress = mkMultiProgress(PROGRESS_LOOKUP_CLANS)
+  clansLookupInProgress = mkProgress(PROGRESS_LOOKUP_CLANS, false)
   clanInfoInProgress = mkMultiProgress(PROGRESS_CLAN_INFO)
   clanRequestsInProgress = mkProgress(PROGRESS_CLAN_JOIN_LIST)
   clanUserJoinRequestsInProgress = mkProgress(PROGRESS_CLAN_USER_JOIN_REQUESTS)
+  clanWarRequestInProgress = mkProgress(PROGRESS_CLAN_WAR)
+  clanWarInfoRequestInProgress = mkMultiProgress(PROGRESS_CLAN_WAR_INFO)
+  clanWarActivityInProgress = mkMultiProgress(PROGRESS_CLAN_WAR_ACTIVITY)
   clanRequestResponseInProgress = mkMultiProgress(PROGRESS_CLAN_JOIN_RESPONSE)
   clanChangeMemberInProgress = mkMultiProgress(PROGRESS_CLAN_CHANGE_MEMBER)
   clanLogsInProgress = mkProgress(PROGRESS_CLAN_LOGS)
@@ -311,6 +317,7 @@ return {
   eventMapNodeInProgress = mkProgress(PROGRESS_EVENT_MAP_NODE)
   collectionInProgress = mkProgress(PROGRESS_COLLECTION)
   battlePassInProgress = mkProgress(PROGRESS_BATTLE_PASS)
+  fightClubMembershipInProgress = mkProgress(PROGRESS_FIGHT_CLUB_MEMBERSHIP)
 
   get_profile  = @(sysInfo = {}, cb = null) request({
     method = "get_profile"
@@ -1104,7 +1111,7 @@ return {
     method = "clan_lookup"
     projectId = CLAN_SERVER_PROJECT_ID
     progressId = PROGRESS_LOOKUP_CLANS
-    progressValue = object_to_json_string(query)
+    progressValue = true
     params = { query, after, limit }
   }, cb)
 
@@ -1170,14 +1177,6 @@ return {
     progressValue = true
   }, cb)
 
-  clan_remove = @(clanId, cb = null) request({
-    method = "clan_remove"
-    userid = clanId
-    projectId = CLAN_SERVER_PROJECT_ID
-    progressId = PROGRESS_CLANS
-    progressValue = true
-  }, cb)
-
   clan_join_list = @(clanId, cb = null) request({
     method = "clan_join_list"
     userid = clanId
@@ -1209,6 +1208,48 @@ return {
     progressId = PROGRESS_CLAN_USER_JOIN_REQUESTS
     progressValue = true
     params = { userProjectId }
+  }, cb)
+
+  clan_get_clan_war = @(clanId, seasonId, cb = null) request({
+    method = "clan_get_clan_war"
+    userid = clanId
+    projectId = CLAN_SERVER_PROJECT_ID
+    progressId = PROGRESS_CLAN_WAR_INFO
+    progressValue = seasonId
+    params = { seasonId }
+  }, cb)
+
+  clan_get_clan_war_activity = @(clanId, seasonId, campaign, cb = null) request({
+    method = "clan_get_clan_war_activity"
+    userid = clanId
+    projectId = CLAN_SERVER_PROJECT_ID
+    progressId = PROGRESS_CLAN_WAR_ACTIVITY
+    progressValue = seasonId
+    params = { seasonId, campaign }
+  }, cb)
+
+  set_clan_war_session_id = @(clanWarId, seasonIdx, campaign, sessionId, cb = null) request({
+    method = "set_clan_war_session_id"
+    params = { clanWarId, seasonIdx, campaign, sessionId }
+  }, cb)
+
+  set_clan_war_break_session_id = @(clanWarId, seasonIdx, sessionId, cb = null) request({
+    method = "set_clan_war_break_session_id"
+    params = { clanWarId, seasonIdx, sessionId }
+  }, cb)
+
+  select_clan_war_campaign = @(clanWarId, seasonIdx, campaign, cb = null) request({
+    method = "select_clan_war_campaign"
+    params = { clanWarId, seasonIdx, campaign }
+    progressId = PROGRESS_CLAN_WAR
+    progressValue = true
+  }, cb)
+
+  receive_clan_war_reward = @(clanWarId, seasonIdx, cb = null) request({
+    method = "receive_clan_war_reward"
+    params = { clanWarId, seasonIdx }
+    progressId = PROGRESS_CLAN_WAR
+    progressValue = true
   }, cb)
 
   clan_change_grade = @(clanId, targetUserId, newGrade, cb = null) request({
@@ -1335,5 +1376,22 @@ return {
     params = { bpId, pageIdx, slotIdx, cost }
     progressId = PROGRESS_BATTLE_PASS
     progressValue = bpId
+  }, cb)
+
+  buy_fight_club_membership = @(fcId, seasonIdx, currencyId, price, cb = null) request({
+    method = "buy_fight_club_membership"
+    params = { fcId, seasonIdx, currencyId, price }
+    progressId = PROGRESS_FIGHT_CLUB_MEMBERSHIP
+    progressValue = fcId
+  }, cb)
+
+  debug_add_fc_rating = @(fcId, userId, action, diff, cb = null) request({
+    method = "debug_add_fc_rating"
+    params = { fcId, userId, action, diff }
+  }, cb)
+
+  debug_add_fc_rating_raw = @(fcId, userId, action, diff, cb = null) request({
+    method = "debug_add_fc_rating_raw"
+    params = { fcId, userId, action, diff }
   }, cb)
 }

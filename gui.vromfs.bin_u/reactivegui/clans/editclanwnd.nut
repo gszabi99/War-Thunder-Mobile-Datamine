@@ -5,20 +5,17 @@ from "%appGlobals/config/clanPresentation.nut" import mkClanBadge, defBadgeIcon
 from "%appGlobals/dirtyWordsFilter.nut" import checkPhrase
 from "%appGlobals/pServer/pServerApi.nut" import clansInProgress
 from "%rGui/clans/badgeEditorWnd.nut" import badgeEditorWnd
-from "%rGui/clans/clanPermissions.nut" import CLAN_REMOVE, clanGrades, hasClanPermission
-from "%rGui/clans/clanState.nut" import updateClan, closeClanEditor, isClanEditorOpen, removeClan
+from "%rGui/clans/clanState.nut" import updateClan, closeClanEditor, isClanEditorOpen
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgeBtn
 from "%rGui/clans/components/clanComps.nut" import separator
 from "%rGui/clans/components/clanFormComps.nut" import MAX_DESCRIPTION_CHARS, badgeSize, mkTypePropertyRow,
   mkLocationPropertyRow, mkLanguagePropertyRow, mkCampaignsPropertyRow
 from "%rGui/clans/components/textInputs.nut" import mkClanInputField
-from "%rGui/clans/currentClanState.nut" import currentClan, currentClanId, myClanGrade
-from "%rGui/components/buttonStyles.nut" import COMMON
+from "%rGui/clans/currentClanState.nut" import currentClan, currentClanId
 from "%rGui/components/modalWindows.nut" import addModalWindow
 from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderWithClose
-from "%rGui/components/msgBox.nut" import openMsgBox
 from "%rGui/components/spinner.nut" import spinner
-from "%rGui/components/textButton.nut" import textButtonPrimary, iconTextButton, mergeStyles
+from "%rGui/components/textButton.nut" import textButtonPrimary
 from "%rGui/navState.nut" import registerScene
 from "%rGui/style/backgrounds.nut" import bgShaded
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim
@@ -31,8 +28,6 @@ let editLanguage = Watched("")
 let editCampaigns = Watched(0)
 let editBadge = Watched(defBadgeIcon)
 let badgeFromClanW = Computed(@() mkClanBadge(currentClan.get()?.textFields))
-
-let canRemoveClan = Computed(@() hasClanPermission(CLAN_REMOVE, clanGrades.get(), myClanGrade.get()))
 
 function onApplyClan() {
   let privacyType = currentClan.get()?.privacyType == editType.get() ? null : editType.get()
@@ -48,26 +43,6 @@ function onApplyClan() {
 
 let mkBadgePreview = mkClanBadgeBtn(editBadge, badgeSize, @() addModalWindow(badgeEditorWnd(editBadge)))
 let editInputField = mkClanInputField(editDesc, MAX_DESCRIPTION_CHARS)
-
-let disbandBtn = iconTextButton("ui/gameuiskin#icon_exit.svg",
-  utf8ToUpper(loc("clans/disbandBtn")),
-  @() openMsgBox({
-    text = loc("clans/disbandRequest/confirm")
-    buttons = [
-      { id = "cancel", isCancel = true, styleId = "PRIMARY" }
-      { text = loc("clans/disbandBtn"), cb = @() removeClan(currentClanId.get()) }
-    ]
-  }),
-  mergeStyles(COMMON, {
-    iconOvr = {
-      size = hdpx(50)
-      keepAspect = true
-      transform = { rotate = 180 }
-    }
-    textOvr = fontBoldTinyAccentedShaded
-    childOvr = { gap = hdpx(20) }
-    useFlexText = true
-  }))
 
 let applyBtn = textButtonPrimary(utf8ToUpper(loc("mainmenu/btnApply")), onApplyClan)
 
@@ -144,15 +119,11 @@ let editClanWnd = bgShaded.__merge({
               ]
             }
             @() {
-              watch = [clansInProgress, canRemoveClan]
+              watch = clansInProgress
               size = FLEX_H
               padding = [0, saBorders[0]]
               halign = ALIGN_CENTER
-              flow = FLOW_HORIZONTAL
-              gap = const {size = flex()}
-              children = clansInProgress.get() ? spinner
-                : canRemoveClan.get() ? [disbandBtn, applyBtn]
-                : [applyBtn]
+              children = clansInProgress.get() ? spinner : applyBtn
             }
           ]
         }

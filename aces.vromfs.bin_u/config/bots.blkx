@@ -46,16 +46,6 @@
             "name": "i-15_1934",
             "weight": 1.0,
             "country": "ussr"
-          },
-          {
-            "name": "ki_10_2",
-            "weight": 1.0,
-            "country": "japan"
-          },
-          {
-            "name": "fury_mk2",
-            "weight": 1.0,
-            "country": "britain"
           }
         ]
       },

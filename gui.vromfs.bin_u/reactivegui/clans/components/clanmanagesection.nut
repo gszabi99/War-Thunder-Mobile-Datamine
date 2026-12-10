@@ -1,11 +1,10 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/string.nut" import utf8ToUpper
 from "%rGui/clans/clanCfg.nut" import gradesSettingscfg
+from "%rGui/clans/clanChangeGradeWnd.nut" import openChangeGradeWnd
 from "%rGui/clans/clanPermissions.nut" import clanGrades
-from "%rGui/clans/clanState.nut" import memberGrade, assignableGrades, canKickMember, canChangeMemberGrade,
-  changeMemberGrade, kickMember, isFounderKickable
+from "%rGui/clans/clanState.nut" import canKickMember, canChangeMemberGrade, kickMember, isFounderKickable
 from "%rGui/clans/components/clanPropertyBtn.nut" import mkClanChangeBtn, propertyBtnDefHeight
-from "%rGui/clans/components/chooseValueWnd.nut" import openChooseValueWnd
 from "%rGui/clans/currentClanState.nut" import currentClan, myClanGrade
 from "%rGui/components/msgBox.nut" import openMsgBox
 from "%rGui/components/textButton.nut" import textButtonCommon
@@ -31,45 +30,12 @@ let onKickMember = @(userId) openMsgBox({
   ]
 })
 
-function onChangeGrade(userId, grade) {
-  if (!clanGrades.get()?[grade].unique) {
-    changeMemberGrade(userId, grade)
-    return
-  }
-  openMsgBox({
-    text = loc("clans/manage/makeLeader")
-    buttons = [
-      { id = "cancel", isCancel = true }
-      {
-        id = "ok"
-        styleId = "PRIMARY"
-        function cb() {
-          changeMemberGrade(userId, grade)
-          selectedPlayerForInfo.set(null)
-        }
-      }
-    ]
-  })
-}
-
-function mkChangeGradeBtn(targetUserId) {
-  let currentGradeName = Computed(@() memberGrade(currentClan.get(), targetUserId))
-  let grades = Computed(@() assignableGrades(clanGrades.get(), myClanGrade.get(), currentClan.get(), targetUserId))
-
-  return {
-    children = mkClanChangeBtn(
-      utf8ToUpper(loc(gradesSettingscfg.locTitle)),
-      @() openChooseValueWnd(gradesSettingscfg.__merge({ values = grades.get() }), currentGradeName,
-        @(v) v != currentGradeName.get() ? onChangeGrade(targetUserId, v) : null),
-      btnSize)
-  }
-}
-
 function mkManageSection(targetUserId) {
   let canKickUser = Computed(@() canKickMember(clanGrades.get(), myClanGrade.get(), currentClan.get(), targetUserId,
     isFounderKickable.get()))
   let canChangeGrade = Computed(@() canChangeMemberGrade(clanGrades.get(), myClanGrade.get(), currentClan.get(), targetUserId))
   let kickBtn = textButtonCommon(utf8ToUpper(loc("clans/manage/kick")), @() onKickMember(targetUserId), { ovr = { size = btnSize } })
+  let changeGradeBtn = mkClanChangeBtn(utf8ToUpper(loc(gradesSettingscfg.locTitle)), @() openChangeGradeWnd(targetUserId), btnSize)
 
   return @() {
     watch = [canKickUser, canChangeGrade]
@@ -81,7 +47,7 @@ function mkManageSection(targetUserId) {
       canKickUser.get()
         ? kickBtn
         : null
-      canChangeGrade.get() ? mkChangeGradeBtn(targetUserId) : null
+      canChangeGrade.get() ? changeGradeBtn : null
     ]
   }
 }

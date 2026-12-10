@@ -165,6 +165,16 @@ let optBulletsRight = {
 }
 
 let allElemOptionsList = [ optScale, optVisible ]
+let optSquadChatVisible = {
+  id = "squadChatVisible"
+  locId = "options/visible"
+  ctrlType = OCT_CHECKBOX
+  isShort = true
+  getValue = @(options, id) options?.squadChatVisible[id] ?? tuningStateDefault.options.squadChatVisible
+  setValue = mkSetValue("squadChatVisible")
+  icon = "hud_replay_toggle.svg"
+}
+
 let getElemVisible = @(options, id) optVisible.getValue(options, id)
 let hasAnyOfAllElemOptions = Watched(false)
 
@@ -198,6 +208,7 @@ return {
 
   optSplitSideGunBullets
 
+  optSquadChatVisible
   optVisible
   getElemVisible
 }

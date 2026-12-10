@@ -7,6 +7,7 @@ from "%rGui/event/gmEventState.nut" import openedGmEventId, gmEventEndsAt, curGm
 from "%rGui/seasonScene/seasonSceneState.nut" import seasonPageId, BATTLE_TAB_MODE_IDX
 from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonWithSquadManagement
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 from "%rGui/squad/squadPanel.nut" import squadPanelFull
 from "%rGui/style/gradients.nut" import simpleHorGrad
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim
@@ -100,7 +101,8 @@ let footer = @() {
                     return
                   sendNewbieBqEvent("pressToBattleEventButton", { status = "online_battle", params = openedGmEventId.get() })
                   let modeId = gm.gameModeId
-                  if (tryOpenQueuePenaltyWnd(gm.campaign, gm, { id = "queueToGameMode", modeId }))
+                  if (tryOpenQueueGameVersionWnd(gm.campaign, gm)
+                        || tryOpenQueuePenaltyWnd(gm.campaign, gm, { id = "queueToGameMode", modeId }))
                     return
                   eventbus_send("queueToGameMode", { modeId })
                 },

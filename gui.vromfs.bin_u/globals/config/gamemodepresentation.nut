@@ -14,8 +14,12 @@ let presentations = {
   }
   ship_event_halloween_pirates = {
     locId = "gameMode/ship_event_halloween_pirates"
-    bg = "!ui/images/help/help_event_pirates.avif"
+    bg = "ui/images/help/help_event_pirates.avif"
     icon = "ui/gameuiskin#objective_galleon.svg"
+  }
+  event_ny_tail_spin = {
+    bg = "ui/images/help/help_event_talespin.avif"
+    icon = "ui/gameuiskin#icon_event_christmas.svg"
   }
 }
 

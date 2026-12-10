@@ -2105,15 +2105,7 @@
                 "pylon_rocket_1",
                 "pylon_rocket_2",
                 "pylon_rocket_3",
-                "pylon_rocket_4",
-                "pylon_rocket_5",
-                "pylon_rocket_6",
-                "pylon_rocket_7",
-                "pylon_rocket_8",
-                "pylon_rocket_9",
-                "pylon_rocket_10",
-                "pylon_rocket_11",
-                "pylon_rocket_12"
+                "pylon_rocket_4"
               ]
             },
             "Weapon": [
@@ -2267,7 +2259,12 @@
           {
             "iconType": "rocket_20kg_group",
             "name": "uk_rp3_4b_mid",
-            "ShowNodes": {},
+            "ShowNodes": {
+              "node": [
+                "pylon_rocket_9",
+                "pylon_rocket_10"
+              ]
+            },
             "Weapon": [
               {
                 "trigger": "rockets",
@@ -2374,7 +2371,12 @@
           {
             "iconType": "rocket_20kg_group",
             "name": "uk_rp3_4b_mid",
-            "ShowNodes": {},
+            "ShowNodes": {
+              "node": [
+                "pylon_rocket_11",
+                "pylon_rocket_12"
+              ]
+            },
             "Weapon": [
               {
                 "trigger": "rockets",
@@ -2481,6 +2483,14 @@
           {
             "iconType": "rocket_20kg_group",
             "name": "uk_rp3_4b",
+            "ShowNodes": {
+              "node": [
+                "pylon_rocket_5",
+                "pylon_rocket_6",
+                "pylon_rocket_7",
+                "pylon_rocket_8"
+              ]
+            },
             "Weapon": [
               {
                 "trigger": "rockets",

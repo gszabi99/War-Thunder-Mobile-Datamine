@@ -213,7 +213,7 @@ let actionButtons = @() {
           { hotkeys = ["^J:Y"], ovr = { key = "attrLevelBoostBtn" }}) 
     selAttrSpCost.get() <= 0 ? null
       : textButtonPrimary(utf8ToUpper(loc("msgbox/btn_apply")), applyAction, {
-          ovr = { sound = const { click  = "characteristics_apply" } }.__update(isWidescreen ? const {} : const { minWidth = hdpx(250) })
+          ovr = { sound = const { click  = "characteristics_apply" } }
           hotkeys = ["^J:X"]
         })
   ]

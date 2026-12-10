@@ -109,6 +109,10 @@
         "mobile_caribean": {
           "async": true,
           "preload": false
+        },
+        "mobile_toon": {
+          "async": true,
+          "preload": false
         }
       },
       "pkg_sound_common": {
@@ -137,6 +141,12 @@
       },
       "pkg_sound_caribean": {
         "mobile_caribean.assets": {
+          "async": true,
+          "preload": false
+        }
+      },
+      "pkg_sound_toon": {
+        "mobile_toon.assets": {
           "async": true,
           "preload": false
         }
@@ -442,6 +452,7 @@
       "Serbian": "sr",
       "Swedish": "sv",
       "Hebrew": "he",
+      "Hindi": "hi",
       "Hungaria": "hu",
       "Korean": "ko",
       "Belarusi": "be",
@@ -11582,6 +11593,9 @@
         "minSpeechInterval": 10.0
       }
     }
+  },
+  "operatorCountries": {
+    "country_india": "Hindi"
   },
   "compressorDSP": {
     "use": true,

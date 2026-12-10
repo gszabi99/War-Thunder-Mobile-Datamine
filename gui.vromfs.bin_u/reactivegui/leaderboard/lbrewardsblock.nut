@@ -1,64 +1,28 @@
 from "%globalsDarg/darg_library.nut" import *
 from "math" import round
-from "%sqstd/underscore.nut" import isEqual
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%rGui/components/infoButton.nut" import infoTooltipButton
-from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderBg
 from "%rGui/components/spinner.nut" import spinner
-from "%rGui/contacts/contactsClient.nut" import contactsRequest, contactsRegisterHandler
 from "%rGui/leaderboard/lbRewardsState.nut" import curLbRewards
-from "%rGui/leaderboard/lbState.nut" import lbMyPlace, lbTotalPlaces, curLbCfg, curLbData
+from "%rGui/leaderboard/lbState.nut" import lbTotalPlaces, curLbData, mkIsReady, curLbCfg
+from "%rGui/leaderboard/lbRequestPoints.nut" import reqPoints, requestPlayerForPlacePoints, isRequestInProgress, getPlacePoints
 from "%rGui/leaderboard/lbStyle.nut" import lbRewardsBlockWidth, lbTableHeight, lbHeaderRowHeight, prizeIcons,
   rewardStyle, lbRewardRowPadding, lbRewardsGap, rowBgOddColor, rowBgEvenColor
+from "%rGui/leaderboard/mkLbHeaderRow.nut" import lbHeaderBg
 from "%rGui/quests/rewardsComps.nut" import mkRewardsPreview
 from "%rGui/rewards/rewardViewInfo.nut" import getRewardsViewInfo, sortRewardsViewInfo
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim, mkPressTransitionScale
 from "%rGui/style/stdColors.nut" import localPlayerColor
 from "%rGui/tooltip.nut" import withTooltip, tooltipDetach
-from "lbStateBase.nut" import curLbRequestData
 
 
 let { boxSize } = rewardStyle
-
-let reqPoints = Watched(null)
-let requestDataPlayer = Watched(null)
-requestDataPlayer.subscribe(@(_) reqPoints.set(null) )
-let isRequestInProgress = Watched(false)
 
 const prizeTextSlots = 2
 const defTxtColor = 0xFFD8D8D8
 let prizeIconSize = evenPx(60)
 const MAX_REWARDS_SLOTS_COUNT = 3
 let prizeTooltipSize = [hdpx(400), SIZE_TO_CONTENT]
-
-function mkIsReady(rewardInfo) {
-  let { rType, progress } = rewardInfo
-  return Computed(@() lbMyPlace.get() <= 0 ? false
-    : progress == -1 ? true
-    : rType == "tillPlaces" ? progress >= lbMyPlace.get()
-    : rType == "tillPercent" && lbTotalPlaces.get() > 0 ? progress >= 100.0 * (lbMyPlace.get() - 1) / lbTotalPlaces.get()
-    : false)
-}
-
-function requestPlayerForPlacePoints(place) {
-  if (curLbRequestData.get() == null || isRequestInProgress.get())
-    return
-  let requestData = curLbRequestData.get().__merge({ count = 1, start = place - 1})
-  requestDataPlayer.set(requestData)
-  isRequestInProgress.set(true)
-  contactsRequest("cln_get_leaderboard_json:playerInfo", { data = requestData }, requestData)
-}
-
-contactsRegisterHandler("cln_get_leaderboard_json:playerInfo", function(result, requestData) {
-  isRequestInProgress.set(false)
-  if(!isEqual(requestData, requestDataPlayer.get())) {
-    requestPlayerForPlacePoints(requestData.start + 1)
-    return
-  }
-  let readyPoints = curLbCfg.get().battleCategories
-    .findvalue(@(v) v.dataType.id == "RATING")?.getText(result.findvalue(@(_) true)) ?? 0
-  reqPoints.set(readyPoints)
-})
 
 let mkPlaceTooltipContent = @(rewardInfo) function() {
   local res = ""
@@ -85,14 +49,20 @@ let mkPlaceTooltipContent = @(rewardInfo) function() {
         behavior = Behaviors.TextArea
         text = res
       }.__update(fontTinyAccented)
-      isRequestInProgress.get() ? spinner :
-        @() {
-          watch = reqPoints
-          size = prizeTooltipSize
-          rendObj = ROBJ_TEXTAREA
-          behavior = Behaviors.TextArea
-          text = !reqPoints.get() ? null : loc("lb/rewards/rPoints", { points = reqPoints.get()})
-        }.__update(fontTinyAccented)
+      isRequestInProgress.get()?[place] ? spinner :
+        function() {
+          let category = curLbCfg.get()?.sortBy
+          local pointsData = curLbCfg.get() == null ? null : getPlacePoints(reqPoints.get(), place, curLbCfg.get())
+          if (pointsData != null && category != null)
+            pointsData = category.dataType.getText(category.getValue(pointsData.rowData)) ?? 0
+          return {
+            watch = [reqPoints, curLbCfg]
+            size = prizeTooltipSize
+            rendObj = ROBJ_TEXTAREA
+            behavior = Behaviors.TextArea
+            text = pointsData == null ? null : loc("lb/rewards/rPoints", { points = pointsData })
+          }.__update(fontTinyAccented)
+        }
     ]
   }
 }
@@ -178,15 +148,15 @@ function mkRewardRow(rewardInfo, idx) {
   }
 }
 
-return modalWndBg.__merge({
+return {
   size = [lbRewardsBlockWidth, lbTableHeight]
   key = {}
   vplace = ALIGN_TOP
   flow = FLOW_VERTICAL
   children = [
-    modalWndHeaderBg.__merge({
+    {
+      ...lbHeaderBg
       size = [FLEX, lbHeaderRowHeight]
-      valign = ALIGN_CENTER
       halign = ALIGN_CENTER
       flow = FLOW_HORIZONTAL
       gap = hdpx(10)
@@ -198,7 +168,7 @@ return modalWndBg.__merge({
         }.__update(fontTiny)
         infoTooltipButton(@() loc("lb/seasonRewards/desc"), { halign = ALIGN_LEFT })
       ]
-    })
+    }
     @() {
       watch = curLbRewards
       size = FLEX
@@ -207,4 +177,4 @@ return modalWndBg.__merge({
     }
   ]
   animations = wndSwitchAnim
-})
+}

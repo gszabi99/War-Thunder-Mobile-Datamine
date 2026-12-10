@@ -4,7 +4,6 @@ from "%sqstd/string.nut" import utf8ToLower
 from "%sqstd/time.nut" import TIME_DAY_IN_SECONDS
 from "%appGlobals/userstats/serverTime.nut" import getServerTime, isServerTimeValid
 from "%appGlobals/activeControls.nut" import isGamepad
-from "%appGlobals/clanConsts.nut" import GRADE_LEADER
 import "%appGlobals/decorators/avatars.nut" as getAvatarImage
 from "%appGlobals/profileStates.nut" import myUserId
 from "%appGlobals/pServer/campaign.nut" import campaignsList
@@ -12,11 +11,11 @@ from "%appGlobals/pServer/clanServConfigs.nut" import clanServerConfigs
 from "%appGlobals/permissions.nut" import allow_clans_chat
 from "%rGui/clans/clanCfg.nut" import gradesSettingscfg
 from "%rGui/clans/clanChatState.nut" import clanChatMembers
+from "%rGui/clans/clanState.nut" import confirmLeaveClan
 from "%rGui/clans/components/clanComps.nut" import mkButtonText, mkSectionText, divider, mkGradeIcon
 from "%rGui/clans/components/clanPropertyBtn.nut" import mkClanChangeBtn
 from "%rGui/clans/components/chooseValueWnd.nut" import openChooseValueWnd
 from "%rGui/clans/currentClanState.nut" import currentClanId
-from "%rGui/components/msgBox.nut" import openMsgBox
 from "%rGui/components/playerPlaceIcon.nut" import mkPlaceIcon, playerPlaceIconSize
 from "%rGui/components/selectedLine.nut" import opacityTransition
 from "%rGui/components/textButton.nut" import iconButtonCommon
@@ -24,7 +23,6 @@ from "%rGui/contacts/contact.nut" import allContacts, Contact, validateNickNames
 from "%rGui/contacts/contactInfoPkg.nut" import contactNameBlock
 from "%rGui/contacts/contactPublicInfo.nut" import mkPublicInfo, refreshPublicInfo, allPublicInfo
 from "%rGui/decorators/decoratorState.nut" import chosenNickFrame, chosenTitle
-from "%rGui/clans/clanState.nut" import leaveClan
 from "%rGui/mpStatistics/viewProfile.nut" import viewProfile
 from "%rGui/style/gradients.nut" import simpleHorGradInv
 from "%rGui/style/stdColors.nut" import selectColor, nameColor, onlineColor, rowBgEvenColor, rowBgOddColor
@@ -75,19 +73,29 @@ let mkMemberAvatar = @(info) @() {
   image = Picture($"{getAvatarImage(info.get()?.decorators?.avatar)}:{memberAvatarSize}:P")
 }
 
-let mkMemberNameBlock = @(contact, info, uid, isMyUser) function() {
-  let isMy = isMyUser.get()
+let mkMemberNameBlock = @(contact, info, userId) function() {
+  let isMy = userId == myUserId.get()
   let pubInfo = info.get() ?? {}
   let memberInfo = !isMy ? pubInfo
     : { ...pubInfo, decorators = myNameDecorators.get() }
   let nameStyle = { size = FLEX_H, color = isMy ? myNameColor : nameColor, ...fontTiny }
 
   return {
-    ...contactNameBlock({ realnick = contact.get()?.realnick ?? uid }, memberInfo, [], { nameStyle })
-    watch = [contact, info, isMyUser, myNameDecorators]
+    ...contactNameBlock({ realnick = contact.get()?.realnick ?? userId.tostring() }, memberInfo, [], { nameStyle })
+    watch = [contact, info, myUserId, myNameDecorators]
     size = FLEX
   }
 }
+
+let mkMemberPlace = @(place) place <= 10 ? mkPlaceIcon(place)
+  : {
+      size = playerPlaceIconSize
+      rendObj = ROBJ_TEXT
+      halign = ALIGN_CENTER
+      valign = ALIGN_CENTER
+      text = place
+      ...fontTiny
+    }
 
 let mkMemberGrade = @(gradeStr) {
   size = const [gradeColumnWidth, FLEX]
@@ -107,20 +115,13 @@ let mkMemberGrade = @(gradeStr) {
   ]
 }
 
-let mkLeaveBtn = @(isMyUser, gradeStr) function() {
+let mkLeaveBtn = @(isMyUser) function() {
   let width = isGamepad.get() ? memberAvatarSize * 2 : memberAvatarSize
   return {
     watch = [isMyUser, isGamepad]
     size = [width, SIZE_TO_CONTENT]
-    children = !isMyUser.get() || gradeStr == GRADE_LEADER ? null
-      : iconButtonCommon("ui/gameuiskin#icon_exit.svg",
-          @() openMsgBox({
-            text = loc("clans/leaveRequest/confirm")
-            buttons = [
-              { id = "cancel", isCancel = true, styleId = "PRIMARY" }
-              { text = loc("clans/leaveBtn"), cb = @() leaveClan(currentClanId.get()) }
-            ]
-          }),
+    children = !isMyUser.get() ? null
+      : iconButtonCommon("ui/gameuiskin#icon_exit.svg", confirmLeaveClan,
           {
             iconOvr = {
               size = hdpx(35)
@@ -135,15 +136,15 @@ let mkLeaveBtn = @(isMyUser, gradeStr) function() {
   }
 }
 
-let sortDirectionBtn = @() {
-  watch = [isSortAscending, isGamepad]
+let mkSortDirectionBtn = @(isAscending) @() {
+  watch = [isAscending, isGamepad]
   children = iconButtonCommon(sortDirectionIcon,
-    @() isSortAscending.set(!isSortAscending.get()),
+    @() isAscending.set(!isAscending.get()),
     {
       iconOvr = {
         size = iconSize
         keepAspect = true
-        transform = { rotate = isSortAscending.get() ? 180 : 0 }
+        transform = { rotate = isAscending.get() ? 180 : 0 }
       }
       ovr = {
         size = isGamepad.get() ? [btnIconSize * 2, btnIconSize] : [btnIconSize, btnIconSize]
@@ -166,8 +167,8 @@ function mkMembersText(maxMembers, curMembers) {
   }
 }
 
-function mkHeaderActionsRow(maxMembers, curMembers) {
-  let sortAction = @() openChooseValueWnd(memberSortingCfg, sortingBy, @(v) sortingBy.set(v))
+function mkHeaderActionsRow(maxMembers, curMembers, sortBy, isAscending, sortingCfg) {
+  let sortAction = @() openChooseValueWnd(sortingCfg, sortBy, @(v) sortBy.set(v))
   return {
     size = const [FLEX, rowHeight]
     flow = FLOW_HORIZONTAL
@@ -177,10 +178,10 @@ function mkHeaderActionsRow(maxMembers, curMembers) {
     padding = gapSection
     valign = ALIGN_CENTER
     children = [
-      sortDirectionBtn
+      mkSortDirectionBtn(isAscending)
       @() {
-        watch = sortingBy
-        children = mkClanChangeBtn(mkButtonText(sortingBy.get(), memberSortingCfg),
+        watch = sortBy
+        children = mkClanChangeBtn(mkButtonText(sortBy.get(), sortingCfg),
           sortAction,
           [SIZE_TO_CONTENT, btnIconSize],
           { childOvr = { padding = [0, hdpx(20)] }})
@@ -236,7 +237,7 @@ function mkOnlineStatus(userId, isOwnClanW, loginTime) {
 }
 
 function mkMemberRow(clanW, member, idx) {
-  let { userId, gradeStr, loginTimestamp = 0} = member
+  let { userId, gradeStr, loginTimestamp = 0, joinedTimestamp = 0 } = member
   let isSelected = Computed(@() selectedMemberId.get() == userId)
   let uid = userId.tostring()
   let info = mkPublicInfo(uid)
@@ -273,19 +274,12 @@ function mkMemberRow(clanW, member, idx) {
           viewProfile(uid)
         }
         children = [
-          idx < 10 ? mkPlaceIcon(idx + 1)
-            : {
-                size = playerPlaceIconSize
-                rendObj = ROBJ_TEXT
-                halign = ALIGN_CENTER
-                valign = ALIGN_CENTER
-                text = idx + 1
-              }.__update(fontTiny)
+          mkMemberPlace(idx + 1)
           mkMemberAvatar(info)
-          mkMemberNameBlock(contact, info, uid, isMyUser)
-          mkOnlineStatus(userId, isOwnClan, loginTimestamp)
+          mkMemberNameBlock(contact, info, userId)
+          mkOnlineStatus(userId, isOwnClan, max(loginTimestamp, joinedTimestamp))
           mkMemberGrade(gradeStr)
-          mkLeaveBtn(isMyUser, gradeStr)
+          mkLeaveBtn(isMyUser)
         ]
       }
     ]
@@ -299,22 +293,17 @@ let mkMembersList = @(clanW, members) @() {
   children = members.get().map(@(member, idx) mkMemberRow(clanW, member, idx))
 }
 
-function mkClanMembersSection(clanW) {
-  let hasClan = Computed(@() clanW.get() != null)
-  let maxMembers = Computed(@() clanW.get()?.maxMembers ?? 0)
-  let curMembers = Computed(@() clanW.get()?.users.len() ?? 0)
-
-  let members = Computed(function() {
-    let users = clanW.get()?.users ?? []
-    let sortingId = sortingBy.get()
-    let isAscending = isSortAscending.get()
+function mkSortedMembers(users, sortBy, isAscending, tieBreakId) {
+  return Computed(function() {
+    let sortingId = sortBy.get()
+    let isAsc = isAscending.get()
 
     let campaigns = campaignsList.get()
     let allInfo = allPublicInfo.get()
     let contacts = allContacts.get()
     let grades = clanServerConfigs.get()?.grades ?? {}
 
-    let decorated = users.map(function(user) {
+    let decorated = users.get().map(function(user) {
       let uid = user.userId.tostring()
       let res = { user, uid }
       res[CMS_NAME] <- nickToLower(contacts?[uid].realnick ?? uid)
@@ -323,7 +312,8 @@ function mkClanMembersSection(clanW) {
         let userCampaigns = allInfo?[uid]?.general.campaigns
         res[CMS_CAMPAIGNS] <- campaigns.reduce(@(r, c) r + (userCampaigns?[c].level ?? 0), 0)
       }
-      res.primeKey <- res?[sortingId] ?? 0
+      res.primeKey <- res?[sortingId] ?? user?[sortingId] ?? 0
+      res.tieBreakKey <- res?[tieBreakId] ?? user?[tieBreakId] ?? 0
       return res
     })
 
@@ -331,14 +321,22 @@ function mkClanMembersSection(clanW) {
       : @(a, b) a.primeKey <=> b.primeKey
 
     let sortFunc = @(a, b) sortPrime(a, b)
-      || a[CMS_RANK] <=> b[CMS_RANK]
+      || a.tieBreakKey <=> b.tieBreakKey
       || b[CMS_NAME] <=> a[CMS_NAME]
       || a.uid <=> b.uid
 
-    decorated.sort(isAscending ? sortFunc : @(a, b) sortFunc(b, a)) 
+    decorated.sort(isAsc ? sortFunc : @(a, b) sortFunc(b, a)) 
 
     return decorated.map(@(item) item.user)
   })
+}
+
+function mkClanMembersSection(clanW) {
+  let hasClan = Computed(@() clanW.get() != null)
+  let maxMembers = Computed(@() clanW.get()?.maxMembers ?? 0)
+  let curMembers = Computed(@() clanW.get()?.users.len() ?? 0)
+  let clanUsers = Computed(@() clanW.get()?.users ?? [])
+  let members = mkSortedMembers(clanUsers, sortingBy, isSortAscending, CMS_RANK)
 
   let onMembersChanged = @(users) users.len() > 0 ? validateNickNames(users.map(@(user) user.userId)) : null
 
@@ -358,11 +356,20 @@ function mkClanMembersSection(clanW) {
     children = !hasClan.get()
       ? null
       : [
-          mkHeaderActionsRow(maxMembers, curMembers)
+          mkHeaderActionsRow(maxMembers, curMembers, sortingBy, isSortAscending, memberSortingCfg)
           divider
           mkMembersList(clanW, members)
         ]
   }
 }
 
-return { mkClanMembersSection, selectedMemberId }
+return {
+  mkClanMembersSection
+  selectedMemberId
+  mkMemberAvatar
+  mkMemberNameBlock
+  mkMemberPlace
+  mkHeaderActionsRow
+  mkSortedMembers
+  memberSortingCfg
+}

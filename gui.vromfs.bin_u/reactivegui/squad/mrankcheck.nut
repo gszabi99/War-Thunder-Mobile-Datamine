@@ -12,7 +12,7 @@ from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, squadLeaderMR
 from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/msgBox.nut" import openMsgBox, closeMsgBox
 from "%rGui/debriefing/debriefingState.nut" import isDebriefingAnimFinished
-import "%rGui/squad/setReady.nut" as setReady
+from "%rGui/squad/setReady.nut" import setReady
 
 
 const MSG_UID = "mRankCheck"

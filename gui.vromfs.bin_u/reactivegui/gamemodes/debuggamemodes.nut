@@ -11,6 +11,7 @@ from "%rGui/components/textButton.nut" import textButtonCommon
 from "%rGui/controlsMenu/gpActBtn.nut" import btnBEscUp
 from "%rGui/gameModes/gameModeState.nut" import debugModes
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 
 
 const wndUid = "debugGameModes"
@@ -58,7 +59,8 @@ function gameModesList() {
         close()
         let modeId = m?.gameModeId
         let campaign = m?.campaign ?? selectedCampaign.get()
-        if (tryOpenQueuePenaltyWnd(campaign, m, { id = "queueToGameMode", modeId }))
+        if (tryOpenQueueGameVersionWnd(campaign, m)
+              || tryOpenQueuePenaltyWnd(campaign, m, { id = "queueToGameMode", modeId }))
           return
         eventbus_send("queueToGameMode", { modeId })
       },

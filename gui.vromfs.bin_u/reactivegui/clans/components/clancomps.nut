@@ -2,6 +2,8 @@ from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/string.nut" import utf8ToUpper, toIntegerSafe
 from "%darg/helpers/bitmap.nut" import mkBitmapPicture
 from "%appGlobals/config/clanPresentation.nut" import getGradeIcon
+from "%appGlobals/timeToText.nut" import secondsToHoursOrSimpleString
+from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/style/gradients.nut" import mkGradientCtorDoubleSideX, gradTexSize
 from "%rGui/style/stdColors.nut" import commonTextColor
 
@@ -60,6 +62,32 @@ let mkSectionText = @(text, ovr = {}) {
   color = commonTextColor
 }.__update(fontTinyAccentedShaded, ovr)
 
+let mkClanWarTextBlock = @(text, ovr = {}) {
+  size = FLEX_H
+  rendObj = ROBJ_TEXTAREA
+  behavior = Behaviors.TextArea
+  halign = ALIGN_CENTER
+  text
+  ...fontMediumShaded
+  ...ovr
+}
+
+let getLoadFailedText = @() $"{loc("failed_to_load_data")} {loc("try_again_later")}"
+
+function mkClanWarTimer(endTimeW, isActiveW, activeLocId, breakLocId) {
+  let timerText = Computed(function() {
+    let timeLeft = (endTimeW.get() ?? 0) - serverTime.get()
+    return timeLeft <= 0 ? null
+      : loc(isActiveW.get() ? activeLocId : breakLocId, { time = secondsToHoursOrSimpleString(timeLeft) })
+  })
+  return @() {
+    watch = timerText
+    rendObj = ROBJ_TEXT
+    text = timerText.get()
+    ...fontTiny
+  }
+}
+
 return {
   separator
   divider
@@ -68,4 +96,7 @@ return {
   mkSectionText
   mkGradeIcon
   maskToCampaigns
+  mkClanWarTextBlock
+  getLoadFailedText
+  mkClanWarTimer
 }

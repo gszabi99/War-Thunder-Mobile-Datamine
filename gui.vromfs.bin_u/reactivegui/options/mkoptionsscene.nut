@@ -1,4 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
+from "dagor.workcycle" import deferOnce
 from "%appGlobals/loginState.nut" import isAuthorized
 from "%rGui/components/backButton.nut" import backButton
 from "%rGui/components/gradientDefComps.nut" import headerGradientWithRightBlock, headerHeightInSafeArea, headerMargin
@@ -42,18 +43,16 @@ let scrollArrowsBlock = {
   ]
 }
 
-function mkOptionsScene(sceneId, tabs, isOpened = null, curTabId = null, headerComp = null, tabsPannableOvr = {}) {
+function mkOptionsScene(sceneId, tabs, isOpened = null, tabIdToOpen = null, headerComp = null,
+    tabsPannableOvr = {}, bgShade = bgShadedDark, close = null) {
   isOpened = isOpened ?? mkWatched(persist, $"{sceneId}_isOpened", false)
-  curTabId = curTabId ?? Watched(null)
+  tabIdToOpen = tabIdToOpen ?? Watched(null)
   let findTabIdxById = @(pageId) pageId == null ? null
     : tabs.findindex(@(v) v?.id == pageId && (v?.isVisible.get() ?? true))
-  let curTabIdx = mkWatched(persist, $"{sceneId}_curTabIdx", findTabIdxById(curTabId.get()) ?? 0)
-  let close = @() isOpened.set(false)
-  let backBtn = backButton(function() {
-    curTabId.set(null)
-    close()
-  })
-  isAuthorized.subscribe(@(_) isOpened.set(false))
+  let curTabIdx = mkWatched(persist, $"{sceneId}_curTabIdx", findTabIdxById(tabIdToOpen.get()) ?? 0)
+  close = close ?? @() isOpened.set(false)
+  let backBtn = backButton(close)
+  isAuthorized.subscribe(@(_) close())
 
   let resetCurTabIdx = @() curTabIdx.set(tabs.findindex(@(t) t?.isVisible.get() ?? true))
 
@@ -67,12 +66,16 @@ function mkOptionsScene(sceneId, tabs, isOpened = null, curTabId = null, headerC
       resetCurTabIdx()
   }
 
+  let clearTabIdToOpen = @() tabIdToOpen.set(null)
   function setTabById(id) {
+    if (id == null)
+      return
     let idx = findTabIdxById(id)
     if (idx != null && (tabs[idx]?.isVisible.get() ?? true))
       curTabIdx.set(idx)
+    deferOnce(clearTabIdToOpen)
   }
-  curTabId.subscribe(setTabById)
+  tabIdToOpen.subscribe(setTabById)
   curTabIdx.subscribe(@(_) scrollHandler.scrollToY(0))
 
   function curOptionsContent() {
@@ -117,7 +120,7 @@ function mkOptionsScene(sceneId, tabs, isOpened = null, curTabId = null, headerC
     { behavior = [ Behaviors.Pannable, Behaviors.ScrollEvent ], scrollHandler }
   )
 
-  let optionsScene = bgShadedDark.__merge({
+  let content = {
     key = {}
     size = FLEX
     padding = saBordersRv
@@ -144,7 +147,10 @@ function mkOptionsScene(sceneId, tabs, isOpened = null, curTabId = null, headerC
       headerComp ?? headerGradientWithRightBlock(backBtn, squadChatBtn)
     ]
     animations = wndSwitchAnim
-  })
+  }
+
+  let optionsScene = bgShade == null ? content
+    : bgShade.__merge(content)
   registerScene(sceneId, optionsScene, close, isOpened)
 
   return function(pageId = null) {

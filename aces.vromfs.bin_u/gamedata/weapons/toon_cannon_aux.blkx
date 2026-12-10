@@ -1,0 +1,171 @@
+{
+  "cannon": true,
+  "weaponType": 1,
+  "aimMinDist": 0.05,
+  "aimMaxDist": 3000.0,
+  "attackMaxDist": 2500.0,
+  "shotFreq": 1.2,
+  "bullets": 1,
+  "reloadTime": 0.705,
+  "recoilOffset": 0.42,
+  "recoilTimes": [
+    0.11,
+    0.3
+  ],
+  "jammedReloadTime": 14.0,
+  "traceFreq": 1,
+  "bulletsCluster": 1,
+  "shouldCollideWithRendinsts": true,
+  "fxType": "muzzle_naval_80mm",
+  "sound_pathStudio": "toon/weapon",
+  "sound": "airship_cannon",
+  "sfxReloadBullet": "naval_cannon_reload",
+  "fxMultipleSpawn": true,
+  "isBulletBelt": false,
+  "notUseDefaultBulletInGui": true,
+  "overheat": {
+    "overheat": [
+      [
+        35.0,
+        0.0
+      ],
+      [
+        40.0,
+        0.2
+      ]
+    ]
+  },
+  "deviation": {
+    "deviation": [
+      [
+        30.0,
+        0.0
+      ],
+      [
+        35.0,
+        2.0
+      ]
+    ]
+  },
+  "bullet": {
+    "bulletCount": 25,
+    "mass": 6.296,
+    "explosiveType": "comp_b",
+    "explosiveMass": 0.66,
+    "caliber": 0.0762,
+    "speed": 914.0,
+    "speedDispersion": 0.05,
+    "maxDistance": 18400.0,
+    "normalizationPreset": "heat",
+    "ricochetPreset": "he",
+    "groundRicochetPreset": "he_ground",
+    "secondaryShattersPreset": "ap",
+    "stabilityThreshold": 0.5,
+    "stabilityCaliberToArmorThreshold": 5.0,
+    "stabilityReductionAfterRicochet": 0.3,
+    "stabilityReductionAfterPenetration": 0.15,
+    "bulletType": "he_frag_tank",
+    "slopeEffectPreset": "ap",
+    "fresnel": [
+      0.23,
+      0.1,
+      2.0
+    ],
+    "explodeOnRendinst": true,
+    "useEffectiveArmorThicknessForShatter": true,
+    "shellAnimation": "video/shells_animations/he.ivf",
+    "bulletName": "76mm_dm251",
+    "dynamicKv": true,
+    "relativeVelHitShift": [
+      300.0,
+      1000.0
+    ],
+    "relativeVelArmorShift": [
+      200.0,
+      1000.0
+    ],
+    "explodeTreshold": 0.1,
+    "fuseDelayDist": 0.0,
+    "fuseOnWater": true,
+    "selfDestructionFx": "explosion_cartoon_small",
+    "explosionEffect": "explosion_cartoon_small",
+    "groundCollisionEffect": "explosion_cartoon_small",
+    "ricochetEffect": "explosion_cartoon_small",
+    "waterCollisionEffect": "explosion_cartoon_small",
+    "explosionPatchRadius": 1.4,
+    "stabilityRicochetModifier": {
+      "mod1": [
+        0.0,
+        0.5
+      ],
+      "mod2": [
+        15.0,
+        0.7
+      ],
+      "mod3": [
+        30.0,
+        0.99
+      ]
+    },
+    "pressureDamage": {
+      "damageType": "pressure"
+    },
+    "shatterDamage": {
+      "breachConeAngle": 30.0
+    },
+    "damage": {
+      "kinetic": {
+        "damageType": "generic"
+      },
+      "shatter": {
+        "useRealShatters": true,
+        "countPortion": 0.0,
+        "segment": [
+          {
+            "radiusScale": 0.0,
+            "penetrationScale": 1.0,
+            "damageScale": 1.0,
+            "angles": [
+              0.0,
+              180.0
+            ],
+            "countPortion": 0.5
+          },
+          {
+            "radiusScale": 1.0,
+            "penetrationScale": 1.0,
+            "damageScale": 1.0,
+            "angles": [
+              181.0,
+              359.0
+            ],
+            "countPortion": 0.5
+          }
+        ]
+      }
+    },
+    "hitpower": {
+      "HitPower0m": [
+        1.0,
+        500.0
+      ],
+      "HitPower4000m": [
+        0.5,
+        4000.0
+      ],
+      "HitPower8000m": [
+        0.1,
+        8000.0
+      ]
+    },
+    "visual": {
+      "range_percent_of_ammo": [
+        100.0,
+        0.0
+      ],
+      "traceFreq": 1,
+      "tracer": "76mmYellow",
+      "trail": "black"
+    }
+  }
+}

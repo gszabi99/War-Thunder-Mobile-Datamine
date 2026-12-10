@@ -5,11 +5,12 @@ from "%rGui/hud/menuButton.nut" import mkMenuButton, mkMenuButtonEditView
 from "%rGui/hud/missionScoreState.nut" import isCTFProgressType, isNotCTFProgressType
 from "%rGui/hud/raceLeadership.nut" import raceLeadershipEditView, raceLeadershipCtor
 from "%rGui/hud/scoreBoard.nut" import scoreBoardEditView, needScoreBoard, scoreBoardCfgByType, scoreBoardType
+from "%rGui/hud/squadChatHudBtn.nut" import mkSquadChatHudBtn, squadChatHudBtnEditView
 from "%rGui/hud/zoomSlider.nut" import mkZoomSlider, zoomSliderEditView
 from "%rGui/hudHints/hintBlocks.nut" import chatLogAndKillLogPlace, chatLogAndKillLogEditView
 from "%rGui/hudHints/killerInfo.nut" import isKillerInfoVisible
 from "%rGui/hudState.nut" import isPlayingReplay
-from "%rGui/hudTuning/cfg/cfgOptions.nut" import optFontSize, optTextWidth
+from "%rGui/hudTuning/cfg/cfgOptions.nut" import optFontSize, optTextWidth, optSquadChatVisible
 from "%rGui/hudTuning/cfg/hudTuningPkg.nut" import Z_ORDER, mkRBPos, mkCTPos, mkLTPos, mkRTPos
 import "%rGui/hudTuning/cfg/initHudTuningCfg.nut" as initHudTuningCfg
 from "%rGui/missionState.nut" import isGtRace
@@ -75,6 +76,16 @@ return initHudTuningCfg({
     defTransform = mkLTPos([0, 0])
     priority = Z_ORDER.SUPERIOR
     editView = mkMenuButtonEditView
+    hideForDelayed = false
+  }
+
+  squadChat = {
+    canHide = false
+    ctor = mkSquadChatHudBtn
+    defTransform = mkLTPos([hdpx(487), hdpx(240)])
+    editView = squadChatHudBtnEditView
+    priority = Z_ORDER.BUTTON
+    options = [ optSquadChatVisible ]
     hideForDelayed = false
   }
 

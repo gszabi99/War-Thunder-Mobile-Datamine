@@ -162,10 +162,11 @@ let curEventEndsAt = Computed(@() curEvent.get() == MAIN_EVENT_ID
     ? eventEndsAt.get()
   : (specialEvents.get()?[curEvent.get()].endsAt ?? 0))
 
-let getIsEventActive = @[pure, nodiscard](eventId, isEActive, isOActive, specEvents) eventId == MAIN_EVENT_ID ? isEActive
-  : eventId == OP_EVENT_ID ? isOActive
-  : eventId == "" ? true
-  : eventId in specEvents
+let getIsEventActive = @[pure, nodiscard](eventId, isEActive, isOActive, specEvents)
+  eventId == MAIN_EVENT_ID ? isEActive
+    : eventId == OP_EVENT_ID ? isOActive
+    : eventId == "" ? true
+    : eventId in specEvents
 
 let isCurEventActive = Computed(@()
   getIsEventActive(curEvent.get(), isEventActive.get(), isOPSeasonActive.get(), specialEvents.get()))

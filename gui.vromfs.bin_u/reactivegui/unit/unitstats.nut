@@ -6,6 +6,7 @@ from "%appGlobals/unitPresentation.nut" import getUnitName
 from "%appGlobals/unitTags.nut" import getUnitType, getUnitTagsShop
 from "%rGui/attributes/attrValues.nut" import applyAttrLevels
 from "%rGui/measureUnits.nut" import getSpeedText
+from "%rGui/unitDetails/unitBlkDetails.nut" import getUnitBlkDetails, modEffectByStat
 from "%rGui/weaponry/loadUnitBullets.nut" import loadUnitWeaponSlots, loadUnitTorpedoSeriesDuration
 from "%rGui/weaponry/weaponsVisual.nut" import getWeaponShortNameWithCount, getWeaponTypeName
 from "types" import Integer, Float
@@ -224,7 +225,7 @@ let statsTank = {
     valueToText = @(v, _) "".concat(round(v), loc("measureUnits/hp_per_ton"))
   }
   mass = {
-    valueToText = @(v, _) loc("measureUnits/full/ton", { n = round(v / 1000.0).tointeger() })
+    valueToText = @(v, _) format("%.1f %s", round_by_value(v / 1000.0, 0.1), loc("measureUnits/ton"))
   }
   crew = {
     valueToText = @(v, _) v.tostring()
@@ -710,20 +711,46 @@ function getUnitStats(unit, shopCfg, statsWithAttr, statsList, weapStatsList) {
   return unitStats.filter(@(v) v != null)
 }
 
-function mkUnitStats(unit, attrLevels, attrPreset, cfgKey) {
+function applyModEffects(shopCfg, unit, modsPreset, statsList) {
+  if (shopCfg == null || statsList.findvalue(@(s) s.id in modEffectByStat && s.isAvailable(shopCfg)) == null)
+    return shopCfg
+
+  let { name, mods = null, isPremium = false, isUpgraded = false } = unit
+  let { modEffects } = getUnitBlkDetails(name)
+  let usePresetMods = mods == null && (isPremium || isUpgraded)
+  let changes = {}
+  foreach (stat, effectId in modEffectByStat) {
+    let baseValue = shopCfg?[stat]
+    let effects = modEffects?[effectId]
+    if (baseValue == null || effects == null)
+      continue
+    let change = effects.reduce(function(sum, effect) {
+      let { modId, whenEnabled, whenDisabled } = effect
+      let isEnabled = modId in modsPreset && (usePresetMods || mods?[modId] == true)
+      return sum + (isEnabled ? whenEnabled : whenDisabled)
+    }, 0.0)
+    if (change != 0)
+      changes[stat] <- baseValue + change
+  }
+  return changes.len() == 0 ? shopCfg : { ...shopCfg, ...changes }
+}
+
+function mkUnitStats(unit, attrLevels, attrPreset, cfgKey, modsPreset) {
   let { unitType, name, mods = null } = unit
-  let shopCfg = applyAttrLevels(unitType, getUnitTagsShop(name), attrLevels, attrPreset, mods, name)
+  let statsList = statsCfg?[unitType][cfgKey] ?? const []
+  let shopWithMods = applyModEffects(getUnitTagsShop(name), unit, modsPreset, statsList)
+  let stats = applyAttrLevels(unitType, shopWithMods, attrLevels, attrPreset, mods, name)
   return getUnitStats(unit,
-    shopCfg,
-    shopCfg?.baseStats ?? getUnitTagsShop(name),
-    statsCfg?[unitType][cfgKey] ?? [],
+    stats,
+    stats?.baseStats ?? shopWithMods,
+    statsList,
     weaponsCfg?[unitType][cfgKey] ?? [])
 }
 
-let mkUnitStatsCompFull = @(unit, attrLevels, attrPreset)
-  mkUnitStats(unit, attrLevels, attrPreset, "full")
-let mkUnitStatsCompShort = @(unit, attrLevels, attrPreset)
-  mkUnitStats(unit, attrLevels, attrPreset, "short")
+let mkUnitStatsCompFull = @(unit, attrLevels, attrPreset, mods)
+  mkUnitStats(unit, attrLevels, attrPreset, "full", mods)
+let mkUnitStatsCompShort = @(unit, attrLevels, attrPreset, mods)
+  mkUnitStats(unit, attrLevels, attrPreset, "short", mods)
 
 function appendStatValue(res, stat, shopCfg) {
   if (!stat.isAvailable(shopCfg))

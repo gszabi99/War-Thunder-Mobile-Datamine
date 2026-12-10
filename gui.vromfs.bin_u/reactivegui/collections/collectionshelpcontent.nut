@@ -76,9 +76,9 @@ let rewardsBlock = @() {
 }
 
 return {
-  isAvailable = Computed(@() curCollectionId.get() != null)
-  bg = Computed(@() getCollectionPresentation(curCollectionId.get()))
-  content = @() mkHelpContent([
+  isHelpAvailable = Computed(@() curCollectionId.get() != null)
+  helpBg = Computed(@() getCollectionPresentation(curCollectionId.get()))
+  helpContent = @() mkHelpContent([
       { title = loc("collection/getFragments"), content = fragmentBlock }
       { title = loc("collection/completeCollections"), content = collectionBlock }
       { title = loc("collection/claimRewards"), content = rewardsBlock }

@@ -3,6 +3,7 @@ from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/underscore.nut" import prevIfEqual
 from "%appGlobals/activeControls.nut" import isGamepad
 from "%appGlobals/clanConsts.nut" import PRIVACY_OPEN
+from "%appGlobals/clientState/clientState.nut" import isInBattle
 from "%appGlobals/config/clanPresentation.nut" import mkClanBadge
 from "%appGlobals/pServer/pServerApi.nut" import clansInProgress, clanUserJoinRequestsInProgress
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
@@ -72,7 +73,7 @@ const btnOvr = { childOvr = fontTinyShaded, ovr = { size = [SIZE_TO_CONTENT, btn
 
 let mkActionBtn = @(isCurrentClan, canEditClan, clan) @() {
   watch = [isCurrentClan, canEditClan, isGamepad, clansInProgress, clanUserJoinRequestsInProgress, userClanJoinRequests,
-    isCurrentClanRefreshing, currentClanId]
+    isCurrentClanRefreshing, currentClanId, isInBattle]
   valign = ALIGN_CENTER
   flow = FLOW_HORIZONTAL
   gap = hdpx(20)
@@ -88,6 +89,7 @@ let mkActionBtn = @(isCurrentClan, canEditClan, clan) @() {
           clan?.privacyType == PRIVACY_OPEN ? @() askJoinRequest(clan)
             : @() openClanRequest(clan?.textFields.name, @(message, onSuccess) sendJoinRequest(clan?.clanId, message, onSuccess)),
           btnOvr)
+    : isInBattle.get() ? null
     : canEditClan.get()
       ? [
           iconButtonCommon("ui/gameuiskin#menu_edit.svg", openClanEditor,

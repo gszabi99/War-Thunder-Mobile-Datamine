@@ -30,6 +30,11 @@ let presentations = {
   tanks_legacy_tree = {
     image = "ui/images/tanks_legacy_tree_info.avif"
   }
+  new_year_2027 = {
+    locId = "events/name/new_year_2027"
+    image = "ui/bkg/login_bkg_new_year_2027.avif"
+    imageSize = [1200, 480]
+  }
   new_year_2026 = {
     image = "ui/images/event_bg_christmas_2024.avif"
     imageSize = [1200, 554]

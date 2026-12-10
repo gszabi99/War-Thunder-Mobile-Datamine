@@ -7,6 +7,7 @@ from "ecs" import clear_vm_entity_systems, start_es_loading, end_es_loading
 from "platform" import get_platform_string_id
 from "%darg/helpers/bitmap.nut" import markScriptsLoading
 from "%darg/helpers/inspector.nut" import inspectorRoot
+from "%appGlobals/safeArea.nut" import debugSafeAreaShow
 from "%appGlobals/clientState/clientState.nut" import isInLoadingScreen, isInBattle, isHudVisible
 from "%appGlobals/clientState/hudState.nut" import isHudAttached
 from "%appGlobals/loginState.nut" import isLoggedIn, isLoginRequired, isReadyToFullLoad, isLoginStarted
@@ -140,15 +141,14 @@ isLoginRequired.subscribe(@(v) v ? null : loadAfterLogin())
 isLoggedIn.subscribe(@(v) v ? closeFMsgBox("errorMessageBox") : closeAllModalWindows())
 isInBattle.subscribe(@(_) closeAllModalWindows())
 
-let debugSa = mkWatched(persist, "debugSa", false)
 register_command(function() {
-  debugSa.set(!debugSa.get())
-  log("Debug show safearea: ", debugSa.get())
+  debugSafeAreaShow.set(!debugSafeAreaShow.get())
+  log("Debug show safearea: ", debugSafeAreaShow.get())
 }, "debug.safeAreaShow")
 
-let debugSafeArea = @() !debugSa.get() ? { watch = debugSa }
+let debugSafeArea = @() !debugSafeAreaShow.get() ? { watch = debugSafeAreaShow }
   : {
-      watch = debugSa
+      watch = debugSafeAreaShow
       size = saSize
       margin = saBordersRv
       rendObj = ROBJ_BOX

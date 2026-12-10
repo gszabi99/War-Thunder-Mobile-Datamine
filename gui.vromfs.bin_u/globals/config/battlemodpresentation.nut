@@ -4,7 +4,7 @@ from "%appGlobals/unitTags.nut" import getUnitTagsCfg
 let mkUnitData = @(id) {
   name = id
   unitType = getUnitTagsCfg(id).unitType
-  isPremium = false
+  isPremium = true
   isHidden = true
 }
 
@@ -32,14 +32,15 @@ let battleModsForOffer = {
 }
 
 let eventUnitMods = {
-  anniversary_BR_unit_1 = "cn_type_69_2g_event"
-  anniversary_BR_unit_2 = "germ_leopard_c2_mexas_event"
-  anniversary_BR_unit_3 = "ussr_t_72av_turms_event"
-  anniversary_BR_unit_4 = "il_merkava_mk_2b_early_event"
+  new_year_2027_toon_yk_37 = "toon_yk_37"
+  new_year_2027_toon_mb_3 = "toon_mb_3"
+  new_year_2027_toon_tornado = "toon_tornado"
+  new_year_2027_toon_pbl_161 = "toon_pbl_161"
+  new_year_2027_toon_panthera = "toon_panthera"
 }.reduce(@(res, id, modeId) res.$rawset(modeId, {
     id = modeId,
     viewType = "eventUnit"
-    eventId = "anniversary_2026"
+    eventId = "new_year_2027"
     unitCtor = @() mkUnitData(id)
   }),
 {})

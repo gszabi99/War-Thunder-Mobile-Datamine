@@ -1,0 +1,56 @@
+{
+  "entity": [
+    {
+      "_template": "hangar_major_banner_ship",
+      "ri_extra__name": "major_banner_buoy_even",
+      "transform": [
+        [
+          -0.999598,
+          0.0,
+          -0.028349
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.028349,
+          0.0,
+          -0.999598
+        ],
+        [
+          1826.15,
+          7.25003,
+          1235.8
+        ]
+      ]
+    },
+    {
+      "_template": "hangar_major_banner_ship",
+      "ri_extra__name": "major_banner_buoy_even",
+      "transform": [
+        [
+          -0.91334,
+          0.0,
+          0.407199
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.407199,
+          0.0,
+          -0.91334
+        ],
+        [
+          1902.3,
+          7.25003,
+          1588.55
+        ]
+      ]
+    }
+  ]
+}

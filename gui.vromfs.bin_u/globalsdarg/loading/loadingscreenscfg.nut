@@ -177,7 +177,7 @@ let screensList = {
     mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_t_16.avif")
   }
   event_halloween_2026 = {
-    weight = 2.0
+    weight = 0.0
     mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_halloween_2026.avif")
     timeRange = {
       season = "event_halloween_season"
@@ -187,6 +187,14 @@ let screensList = {
   event_halloween = {
     weight = 0.0
     mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_halloween_2024.avif")
+  }
+  event_new_year_26_27 = {
+    weight = 2.0
+    mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_new_year_2027.avif")
+    timeRange = {
+      season = "event_christmas_season"
+      seasonIdx = 4
+    }
   }
   event_new_year_25_26 = {
     weight = 0.0

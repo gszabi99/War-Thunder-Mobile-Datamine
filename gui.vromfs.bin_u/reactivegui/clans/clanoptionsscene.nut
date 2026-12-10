@@ -1,23 +1,29 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%appGlobals/permissions.nut" import allow_clans_chat
 from "%appGlobals/config/clanPresentation.nut" import mkClanBadge
+from "%appGlobals/clientState/clientState.nut" import isInBattle
+from "%appGlobals/pServer/campaign.nut" import curCampaign
+from "%appGlobals/pServer/profile.nut" import curUnitName
 from "%rGui/clans/clanChatState.nut" import hasClanChatUnseen
 from "%rGui/clans/clanPermissions.nut" import CLAN_JOIN_LIST, clanGrades, hasClanPermission
 from "%rGui/clans/clanQuestsState.nut" import hasClanQuestsUnseen, clanQuestsEndsAt
-from "%rGui/clans/clanState.nut" import getClanDisplayName, isClanInfoOpen, closeClanInfo, viewedClan
+from "%rGui/clans/clanState.nut" import getClanDisplayName, isClanInfoOpen, closeClanInfo, viewedClan, clanSceneTabId
 from "%rGui/clans/clanSubmissionsState.nut" import hasClanSubmissions, hasUnseenClanSubmissions
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
 from "%rGui/clans/currentClanState.nut" import currentClan, myClanGrade
+import "%rGui/clans/pages/clanActivityPage.nut" as clanActivityPage
 import "%rGui/clans/pages/clanChatPage.nut" as clanChatPage
 import "%rGui/clans/pages/clanQuestsPage.nut" as mkClanQuestsPage
 import "%rGui/clans/pages/clanSquadsPage.nut" as clanSquadsPage
 import "%rGui/clans/pages/clanSubmissionsPage.nut" as clanSubmissionsPage
+import "%rGui/clans/pages/clanWarPage.nut" as clanWarPage
 import "%rGui/clans/pages/myClanPage.nut" as myClanPage
 from "%rGui/components/backButton.nut" import backButton
 from "%rGui/components/gradientDefComps.nut" import headerGradientBg
 from "%rGui/components/timerBlock.nut" import mkTimer
 from "%rGui/options/mkOptionsScene.nut" import mkOptionsScene
 from "%rGui/style/stdColors.nut" import textColor
+from "%rGui/unit/hangarUnit.nut" import setHangarUnit
 from "%rGui/unlocks/userstat.nut" import registerUnlocksSceneToUpdate
 from "%rGui/unseenPriority.nut" import UNSEEN_HIGH, UNSEEN_LOW
 
@@ -25,7 +31,6 @@ from "%rGui/unseenPriority.nut" import UNSEEN_HIGH, UNSEEN_LOW
 const SCENE_ID = "clanOptionsScene"
 const badgeSize = hdpx(80)
 let isOpened = mkWatched(persist, $"{SCENE_ID}_isOpened", false)
-let curTabId = Watched(null)
 
 let clanQuestsTabContent = {
   size = FLEX_H
@@ -63,6 +68,20 @@ let tabs = [
     unseen = hasClanQuestsUnseen
   }
   {
+    id = "clanActivity"
+    locId = "clan/activity"
+    image = "ui/gameuiskin#icon_clan_activity.svg"
+    isFullWidth = true
+    content = clanActivityPage
+  }
+  {
+    id = "clanWar"
+    locId = "clan/league"
+    image = "ui/gameuiskin#icon_clan_league.svg"
+    isFullWidth = true
+    content = clanWarPage
+  }
+  {
     id = "clanChat"
     locId = "clan/chat"
     image = "ui/gameuiskin#icon_clan_chat.svg"
@@ -89,8 +108,8 @@ let tabs = [
     unseen = Computed(@() hasUnseenClanSubmissions.get() ? UNSEEN_HIGH : UNSEEN_LOW)
   }
   {
-    id = "clanActivity"
-    locId = "clan/activity"
+    id = "clanLog"
+    locId = "clan/log"
     image = "ui/gameuiskin#icon_clan_chat.svg"
     isFullWidth = true
     content = clanChatPage
@@ -119,19 +138,18 @@ let header = headerGradientBg([
   }
 ])
 
-let clanOptionsScene = mkOptionsScene(SCENE_ID, tabs, isOpened, curTabId, header)
+let clanOptionsScene = mkOptionsScene(SCENE_ID, tabs, isOpened, clanSceneTabId, header)
 registerUnlocksSceneToUpdate(SCENE_ID)
+
+curCampaign.subscribe(@(_) isOpened.get() && curUnitName.get() != null ? setHangarUnit(curUnitName.get()) : null)
 
 currentClan.subscribe(function(v) {
   if (v == null)
     return closeClanScene()
-  if (isClanInfoOpen.get() && viewedClan.get()?.clanId == v?.clanId) {
+  if (isClanInfoOpen.get() && viewedClan.get()?.clanId == v?.clanId && !isInBattle.get()) {
     closeClanInfo()
     clanOptionsScene()
   }
 })
 
-return {
-  clanOptionsScene
-  setCurTabId = @(id) curTabId.set(id)
-}
+return { clanOptionsScene }

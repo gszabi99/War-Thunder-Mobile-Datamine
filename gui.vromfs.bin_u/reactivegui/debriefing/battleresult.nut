@@ -25,6 +25,7 @@ from "%appGlobals/profileStates.nut" import myUserId, myUserName
 from "%appGlobals/sqevents.nut" import EventBattleResult, EventResultMPlayers
 from "%appGlobals/squadLabelState.nut" import squadLabels
 from "%rGui/battleData/battleData.nut" import battleData
+from "%rGui/fightClub/fcBattleState.nut" import fcStateByUserId
 from "%rGui/matchingRooms/sessionLobby.nut" import lastRoom
 import "mkCommonExtras.nut" as mkCommonExtras
 from "singleMissionResult.nut" import singleMissionResult
@@ -96,6 +97,8 @@ let battleResult = Computed(function() {
     if (res?.sessionId != battleSessionId.get())
       return connectFailedData.get()?.sessionId != battleSessionId.get() ? null
         : connectFailedData.get().__merge({ isDisconnected = true }, { roomInfo = roomInfoShort.get() })
+    let { clanWarGold = 0, clanWarPoints = 0 } = lastBattles.get()?[res.sessionId.tostring()]
+    res = { ...res, clanWarGold, clanWarPoints }
     if (res?.sessionId == resultPlayers.get()?.sessionId)
       res = resultPlayers.get().__merge(res)
     if (playersCommonStats.get().len() != 0)
@@ -204,13 +207,17 @@ register_es("battle_result_es",
 register_es("battle_result_mplayers_es",
   {
     [EventResultMPlayers] = function(evt, _eid, _comp) {
-      let res = evt.data.__merge({ players = clone (evt.data?.players ?? {}) })
       let localPlayers = get_mplayers_list(GET_MPLAYERS_LIST, true)
-      foreach(p in localPlayers)
-        if (p.userId in res.players){
-          res.players[p.userId] = p.__merge(res.players[p.userId])
-          res.players[p.userId].squadLabel <- (squadLabels.get()?[p.userId] ?? -1)
-        }
+        .reduce(@(res, p) res.$rawset(p.userId, p), {})
+      let res = {
+        ...evt.data
+        players = (evt.data?.players ?? {}).map(@(p, userId) {
+          ...localPlayers?[userId]
+          ...p
+          squadLabel = squadLabels.get()?[userId] ?? -1
+          ...fcStateByUserId.get()?[userId.tointeger()]
+        })
+      }
       resultPlayers.set(res)
     },
   }, {})

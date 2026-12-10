@@ -27,6 +27,7 @@ from "%rGui/components/glare.nut" import withGlareEffect
 from "%rGui/components/gradTexts.nut" import mkGradRankSmall
 from "%rGui/decorators/decoratorState.nut" import allDecorators
 from "%rGui/globals/fontUtils.nut" import getFontToFitWidth
+from "%rGui/mpStatistics/medalsCtors.nut" import mkMedalImage
 from "%rGui/rewards/battleModComp.nut" import mkBattleModEventUnitText, mkBattleModRewardUnitImage,
   mkBattleModCommonText, mkBattleModCommonImage
 from "%rGui/rewards/components/lootboxView.nut" import mkLootboxImage
@@ -1086,6 +1087,20 @@ let simpleRewardPlateCtors = {
   [G_BP_POINTS] = {
     image = mkRewardPlateBpPointsImage
     texts = mkRewardPlateCountText
+  },
+  [G_MEDAL] = {
+    image = function(r, rStyle) {
+      let size = getRewardPlateSize(r.slots, rStyle)[0]
+      return {
+        size = FLEX
+        children = {
+          pos = [0, rStyle.iconShiftY]
+          ...iconBase
+          ...mkMedalImage(r.id, round(size * 0.6).tointeger())
+        }
+      }
+    }
+    texts = @(_, rStyle) mkRewardLabel(mkCommonLabelTextMarquee(loc("reward/medal"), rStyle), rStyle)
   }
 }
 

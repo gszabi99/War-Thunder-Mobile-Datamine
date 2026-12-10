@@ -9,6 +9,7 @@ from "%rGui/quests/questsState.nut" import progressUnlockByTab
 from "%rGui/rewards/rewardViewInfo.nut" import getUnlockRewardsViewInfo
 from "%rGui/shop/shopState.nut" import allShopGoods
 from "%rGui/shop/shopState.nut" import isDisabledGoods
+from "%rGui/fightClub/fightClubState.nut" import FIGHT_CLUB_EVENT_ID
 
 
 function getSpecialEventRewardUnitName(stages, servConfigs, allGoods) {
@@ -38,6 +39,7 @@ let getEventLocFull = @(eventId, eventSeasonV, allSpecialEventsV, progressUnlock
   eventId == null ? ""
     : eventId == MAIN_EVENT_ID ? getMainEventLoc(eventSeasonV)
     : eventId == OP_EVENT_ID ? opName
+    : eventId == FIGHT_CLUB_EVENT_ID ? loc("fightClub")
     : eventId == "" ? loc("quests/achievements")
     : eventId not in allSpecialEventsV ? loc(getEventPresentation(eventId).locId)
     : getSpecialEventLocName(allSpecialEventsV[eventId].eventName,

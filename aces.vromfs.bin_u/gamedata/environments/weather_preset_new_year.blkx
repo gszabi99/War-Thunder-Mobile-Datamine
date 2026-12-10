@@ -6,10 +6,10 @@
       "L_inv_white": 0.3
     },
     "adaptation": {
-      "useAdaptation": true,
-      "minExposure": 0.5,
-      "maxExposure": 0.5,
-      "initialExposure": 0.7
+      "useAdaptation": false,
+      "minExposure": 0.6,
+      "maxExposure": 0.6,
+      "initialExposure": 0.6
     },
     "DemonPostFx": {
       "use": true,
@@ -28,9 +28,9 @@
       "hdrStarPowerMul": 0.0
     },
     "tonemapping": {
-      "tonemapContrast": 1.5,
-      "tonemapShoulder": 0.92,
-      "tonemapMidIn": 0.15,
+      "tonemapContrast": 1.24,
+      "tonemapShoulder": 0.87,
+      "tonemapMidIn": 0.24,
       "tonemapMidOut": 0.26,
       "tonemapHdrMax": 4.0
     },
@@ -116,7 +116,7 @@
           1.0
         ],
         "midtones_colorGamma": [
-          1.2,
+          1.0,
           1.0,
           1.0,
           1.0

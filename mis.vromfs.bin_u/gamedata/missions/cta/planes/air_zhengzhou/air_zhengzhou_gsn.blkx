@@ -52,8 +52,8 @@
       "weather": "good",
       "missionProgressType": "airGS",
       "showAIKilllog": true,
-      "locName": "location/zhengzhou",
       "locMode": "missions/_GS/light_tank",
+      "locName": "location/zhengzhou",
       "locDesc": "missions/_GS/desc",
       "scoreLimit": 6500,
       "timeLimit": 15,
@@ -344,6 +344,7 @@
             "target_var_value": 0,
             "fastClimb": false,
             "destTimeMode": false,
+            "shouldKeepAirFormation": true,
             "object": [
               "t2_tanks_squad",
               "t2_truck_aaa_squad"
@@ -370,6 +371,7 @@
             "target_var_value": 0,
             "fastClimb": false,
             "destTimeMode": false,
+            "shouldKeepAirFormation": true,
             "object": [
               "t1_tanks_squad",
               "t1_truck_aaa_squad"
@@ -399,25 +401,21 @@
         ],
         "unitSetProperties": [
           {
-            "object_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
             "object": [
               "t1_artillery_squad",
               "t2_tanks_squad",
               "t2_artillery_squad",
               "t1_tanks_squad"
             ],
+            "object_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
             "targetAir": false,
             "accuracy": 0.0,
             "effShootingRate": 0.0
           },
           {
-            "object_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
             "object": [
               "t1_aaa_squad",
               "t1_def_aaa_squad",
@@ -425,6 +423,10 @@
               "t2_def_aaa_squad",
               "t1_truck_aaa_squad"
             ],
+            "object_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0,
             "accuracy": 0.01,
             "effShootingRate": 0.0,
             "airEffShootingRate": 0.05
@@ -432,25 +434,25 @@
         ],
         "missionMarkAsRespawnPoint": [
           {
-            "rotateMapIcon": 188.8,
             "loc_name": "missions/fighters_spawn",
             "spawnEffect": false,
-            "isAirfield": false,
-            "isUnit": false,
             "radius": -1.0,
-            "isStrictSpawn": false,
-            "useExisting": false,
-            "canSpawnOnNeutral": false,
-            "isIndividual": false,
-            "removeAreas": false,
-            "showOnMap": true,
-            "onlyOnePlayerPerSpawnPoint": false,
-            "resetStrictSpawnIndex": false,
-            "forceCreate": false,
-            "ignoreTeamsOnReuse": false,
-            "replaceAreas": false,
             "target": "t1_fighters_spawn",
             "team": "A",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": true,
+            "rotateMapIcon": 188.8,
             "tags": {
               "type_bomber": false,
               "type_attack_helicopter": false,
@@ -463,51 +465,51 @@
             }
           },
           {
-            "rotateMapIcon": 188.8,
             "loc_name": "missions/bombers_spawn",
             "spawnEffect": false,
-            "isAirfield": false,
-            "isUnit": false,
             "radius": -1.0,
-            "isStrictSpawn": false,
-            "useExisting": false,
-            "canSpawnOnNeutral": false,
-            "isIndividual": false,
-            "removeAreas": false,
-            "showOnMap": false,
-            "onlyOnePlayerPerSpawnPoint": false,
-            "resetStrictSpawnIndex": false,
-            "forceCreate": false,
-            "ignoreTeamsOnReuse": false,
-            "replaceAreas": false,
-            "customMapIcon": "ui/gameuiskin/objective_bomber.svg",
             "target": "t1_bombers_spawn",
             "team": "A",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": false,
+            "customMapIcon": "ui/gameuiskin/objective_bomber.svg",
+            "rotateMapIcon": 188.8,
             "tags": {
               "type_bomber": true
             }
           },
           {
-            "rotateMapIcon": 45.0,
-            "lookAt": "t1_fighters_spawn",
             "loc_name": "missions/fighters_spawn",
             "spawnEffect": false,
-            "isAirfield": false,
-            "isUnit": false,
             "radius": -1.0,
-            "isStrictSpawn": false,
-            "useExisting": false,
-            "canSpawnOnNeutral": false,
-            "isIndividual": false,
-            "removeAreas": false,
-            "showOnMap": true,
-            "onlyOnePlayerPerSpawnPoint": false,
-            "resetStrictSpawnIndex": false,
-            "forceCreate": false,
-            "ignoreTeamsOnReuse": false,
-            "replaceAreas": false,
             "target": "t2_fighters_spawn",
             "team": "B",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": true,
+            "rotateMapIcon": 45.0,
+            "lookAt": "t1_fighters_spawn",
             "tags": {
               "type_bomber": false,
               "type_attack_helicopter": false,
@@ -520,26 +522,26 @@
             }
           },
           {
-            "rotateMapIcon": 8.8,
             "loc_name": "missions/bombers_spawn",
             "spawnEffect": false,
-            "isAirfield": false,
-            "isUnit": false,
             "radius": -1.0,
-            "isStrictSpawn": false,
-            "useExisting": false,
-            "canSpawnOnNeutral": false,
-            "isIndividual": false,
-            "removeAreas": false,
-            "showOnMap": false,
-            "onlyOnePlayerPerSpawnPoint": false,
-            "resetStrictSpawnIndex": false,
-            "forceCreate": false,
-            "ignoreTeamsOnReuse": false,
-            "replaceAreas": false,
-            "customMapIcon": "ui/gameuiskin/objective_bomber.svg",
             "target": "t2_bombers_spawn",
             "team": "B",
+            "isStrictSpawn": false,
+            "resetStrictSpawnIndex": false,
+            "isAirfield": false,
+            "isUnit": false,
+            "forceCreate": false,
+            "useExisting": false,
+            "ignoreTeamsOnReuse": false,
+            "isIndividual": false,
+            "onlyOnePlayerPerSpawnPoint": false,
+            "removeAreas": false,
+            "replaceAreas": false,
+            "canSpawnOnNeutral": false,
+            "showOnMap": false,
+            "customMapIcon": "ui/gameuiskin/objective_bomber.svg",
+            "rotateMapIcon": 8.8,
             "tags": {
               "type_bomber": true
             }
@@ -11626,9 +11628,9 @@
       "type": "Box",
       "tm": [
         [
-          17976.0,
+          18000.0,
           0.0,
-          929.73
+          0.0
         ],
         [
           0.0,
@@ -11636,9 +11638,9 @@
           0.0
         ],
         [
-          -929.73,
           0.0,
-          17976.0
+          0.0,
+          18000.0
         ],
         [
           -14665.7,
@@ -11662,7 +11664,7 @@
         "enabled": true
       },
       {
-        "enabled": false
+        "enabled": true
       }
     ]
   },

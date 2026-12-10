@@ -60,7 +60,7 @@ let presentations = {
   season_38 = { color = 0xFFCC0000, dimColor = 0x80000000 }
   season_39 = { color = 0xFFE9AB11, bg = "ui/images/event_s39_background.avif" }
   season_40 = { color = 0xFFC3EBFF }
-  nybond                       = { bg = "ui/images/event_bg_christmas_2024.avif" }
+  nybond                       = { bg = "ui/bkg/login_bkg_new_year_2027.avif" }
   blackfridaybond              = { bg = "ui/bkg/event_bg_black_friday_2026.avif" }
   event_black_friday_season    = { bg = "ui/images/event_bg_season_14.avif" }
   black_friday_2026 = {
@@ -158,6 +158,13 @@ let presentations = {
     dimColor = 0x80000000
     descLocId = "events/toBattle/halloween_2026"
   }
+  new_year_2027                = {
+    icon = "ui/gameuiskin#icon_event_christmas.svg"
+    bg = "ui/bkg/login_bkg_new_year_2027.avif"
+    bgColor = 0xFF999999,
+    gamercardItems = [ "firework_kit" ]
+  }
+  nytoken                      = { bg = "ui/bkg/login_bkg_new_year_2027.avif" }
   new_year_2026                = {
     image = $"ui/gameuiskin/icon_event_christmas_shop.avif",
     icon = "ui/gameuiskin#icon_event_christmas.svg",

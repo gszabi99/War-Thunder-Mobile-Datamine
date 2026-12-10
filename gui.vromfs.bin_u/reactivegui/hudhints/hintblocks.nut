@@ -113,8 +113,12 @@ function chatLogAndKillLogEditView(options) {
   }
 }
 
+let mainHints = mainHintLogState.curEvents
+let mainHintsCutscene = Computed(@() mainHints.get().filter(@(h) h?.needInCutscene ?? false))
+
 return {
-  mainHintsBlock = mkHintsBlock(mainHintLogState.curEvents, { valign = ALIGN_TOP })
+  mainHintsBlock = mkHintsBlock(mainHints, { valign = ALIGN_TOP })
+  mainHintsBlockForCutscene = mkHintsBlock(mainHintsCutscene, { valign = ALIGN_TOP })
   warningHintsBlock = mkHintsBlock(warningHintLogState.curEvents, {}, { minHeight = hdpx(40) })
   commonHintsBlock = mkHintsBlock(commonHintLogState.curEvents, {}, { minHeight = hdpx(33) })
   resultsHintsBlock = mkHintsBlock(resultsHintLogState.curEvents)

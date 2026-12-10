@@ -2,6 +2,7 @@ from "%globalsDarg/darg_library.nut" import *
 from "android.platform" import isDownloadedFromGooglePlay, getBuildMarket
 from "console" import register_command
 from "dagor.clipboard" import set_clipboard_text
+from "dagor.random" import rnd_float
 from "json" import object_to_json_string
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%sqstd/json.nut" import saveJson
@@ -10,6 +11,7 @@ from "%sqstd/platform.nut" import is_android, is_ios
 from "%appGlobals/currenciesState.nut" import allCurrencies, currencyOrder, getDbgCurrencyCount
 from "%appGlobals/customSettings.nut" import resetCustomSettings
 from "%appGlobals/itemsState.nut" import itemsOrderFull
+from "%appGlobals/profileStates.nut" import myUserId
 from "%appGlobals/pServer/campaign.nut" import curCampaign, campProfile, setCampaign, campaignsList, campConfigs
 import "%appGlobals/pServer/pServerApi.nut" as pServerApi
 from "%appGlobals/pServer/profile.nut" import hasProfileUnits, campUnitsCfg, battleUnitsMaxMRank
@@ -20,6 +22,7 @@ from "%appGlobals/rewardType.nut" import G_CURRENCY, G_UNIT, G_UNIT_UPGRADE
 from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/msgBox.nut" import openMsgBox, msgBoxText
 from "%rGui/components/scrollbar.nut" import makeSideScroll
+from "%rGui/fightClub/fightClubState.nut" import curFcId
 from "%rGui/unit/hangarUnit.nut" import mainHangarUnitName, hangarUnit
 from "%rGui/unlocks/unlocks.nut" import resetUserstatAppData
 
@@ -31,7 +34,7 @@ let { add_unit_exp, add_player_exp, add_currency_no_popup, change_item_count, se
   add_decorator, set_current_decorator, remove_decorator, unset_current_decorator, add_all_decals, remove_decal_by_name,
   apply_profile_mutation, add_lootbox, get_base_lootbox_chances, get_my_lootbox_chances, remove_all_decals,
   reset_lootbox_counters, reset_profile_with_stats, renew_ad_budget, halt_goods_purchase, add_shop_goods,
-  halt_offer_purchase, add_boosters, debug_apply_boosters_in_battle,
+  halt_offer_purchase, add_boosters, debug_apply_boosters_in_battle, debug_add_fc_rating, debug_add_fc_rating_raw,
   add_all_skins_for_unit, remove_all_skins_for_unit, upgrade_unit, downgrade_unit, add_blueprints,
   add_battle_mod, set_research_unit, add_slot_exp, validate_active_offer,
   shift_all_personal_goods_time, halt_personal_goods_purchase, apply_deeplink_reward, authorize_deeplink_reward,
@@ -492,3 +495,26 @@ register_command(@() printAllCampConfigs(function(camp, data) {
     console_print(object_to_json_string(data, true))
   }),
   "meta.print_all_campaigns_configs")
+
+let genFcDiffByAction = {
+  kill = @() rnd_float(5.0, 100.0),
+  ["kill.earlyLeave"] = @() rnd_float(5.0, 100.0),
+  death = @() min(rnd_float(-100.0, 50.0), 0.0),
+  ["death.earlyLeave"] = @() min(rnd_float(-100.0, 50.0), 0.0),
+}
+
+genFcDiffByAction.each(@(genDiff, action)
+  register_command(
+    function(userId) {
+      let diff = genDiff()
+      console_print($"Add {diff} rating to fight club {curFcId.get()}")
+      debug_add_fc_rating(curFcId.get(), userId, action, diff, "consolePrintResult")
+    },
+    $"meta.debug_add_fight_club_{action}"))
+
+register_command(
+  function(diff) {
+    console_print($"Add {diff} rating to fight club {curFcId.get()}")
+    debug_add_fc_rating_raw(curFcId.get(), myUserId.get(), "admin", diff, "consolePrintResult")
+  },
+  $"meta.debug_add_fight_club_rating_raw")

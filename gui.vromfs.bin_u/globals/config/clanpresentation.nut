@@ -1,6 +1,8 @@
 from "%sqstd/functools.nut" import memoize
 from "%sqstd/string.nut" import isStringInteger
 from "%appGlobals/clanConsts.nut" import GRADE_MEMBER, GRADE_OFFICER, GRADE_DEPUTY, GRADE_FOUNDER, GRADE_LEADER
+from "%rGui/clans/clanPermissions.nut" import CLAN_COMPLETE_REQUEST, CLAN_EDIT,
+  CLAN_JOIN_CLAN_WAR, CLAN_JOIN_LIST
 from "%rGui/style/gradients.nut" import mkColoredGradientY
 
 
@@ -21,6 +23,19 @@ let gradeLocIds = {
 }
 
 let getGradeLocId = @(grade) gradeLocIds?[grade] ?? $"clans/grade/{grade}"
+
+let permissionRows = freeze([
+  { id = "admit", permissions = [CLAN_JOIN_LIST, CLAN_COMPLETE_REQUEST] }
+  { id = "promote" }
+  { id = "demote" }
+  { id = "kick" }
+  { id = "edit", permissions = [CLAN_EDIT] }
+  { id = "clanWar", permissions = [CLAN_JOIN_CLAN_WAR] }
+  { id = "message", permissions = [CLAN_EDIT] }
+].map(function(row) {
+    row.locId <- row?.locId ?? $"clans/changeGrade/permissions/{row.id}"
+    return row
+  }))
 
 let badgeColors = [
   0xFF000000,  
@@ -123,6 +138,7 @@ function [pure, nodiscard] mkClanBadge(tf) {
 return {
   getGradeIcon
   getGradeLocId
+  permissionRows
   mkClanBadge
   badgeIcons = badgeIcons.values().sort()
   badgeFrames = badgeFrames.values().sort()

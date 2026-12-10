@@ -6,6 +6,7 @@ from "%appGlobals/activeControls.nut" import isGamepad
 from "%rGui/controls/shortcutSimpleComps.nut" import mkGamepadShortcutImage, mkGamepadHotkey
 from "%rGui/hud/hudEventManager.nut" import subscribeHudEvent
 from "%rGui/hud/menuButton.nut" import mkMenuButton
+from "%rGui/hudHints/hintBlocks.nut" import mainHintsBlockForCutscene
 from "%rGui/hudHints/killerInfo.nut" import killerInfo
 
 
@@ -51,6 +52,12 @@ return {
   hotkeys = mkGamepadHotkey("ID_CONTINUE", @() toggleShortcut("ID_CONTINUE"))
   children = [
     mkMenuButton()
+    {
+      pos = [0, hdpx(105)]
+      hplace = ALIGN_CENTER
+      halign = ALIGN_CENTER
+      children = mainHintsBlockForCutscene
+    }
     killerInfo
     hintForSkip
   ]

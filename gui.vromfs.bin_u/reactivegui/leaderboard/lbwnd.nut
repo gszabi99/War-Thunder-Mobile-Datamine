@@ -1,101 +1,100 @@
 from "%globalsDarg/darg_library.nut" import *
-from "%appGlobals/decorators/nickFrames.nut" import frameNick
+from "%sqstd/math.nut" import round_by_value
 from "%appGlobals/pServer/campaign.nut" import curCampaign
-from "%appGlobals/profileStates.nut" import myUserName, myUserRealName
 from "%appGlobals/timeToText.nut" import secondsToHoursLoc, parseUnixTimeCached
-from "%appGlobals/user/nickTools.nut" import getPlayerName
 from "%appGlobals/userstats/serverTime.nut" import serverTime
+from "%appGlobals/userstats/serverTimeDay.nut" import getDay
 from "%appGlobals/activeControls.nut" import isGamepad
-from "%rGui/clans/components/playerClanComps.nut" import mkPlayerClanIcon
-from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeaderBg
+from "%rGui/components/buttonStyles.nut" import COMMON
+from "%rGui/components/currencyStyles.nut" import gcSeparatorWithGap
+from "%rGui/components/horizontalTabs.nut" import mkHorizontalTabsSelectedText
 from "%rGui/components/paginator.nut" import mkPaginator
 from "%rGui/components/playerPlaceIcon.nut" import mkPlaceIconSmall
 from "%rGui/components/spinner.nut" import spinner, spinnerOpacityAnim
 from "%rGui/components/textButton.nut" import mkCustomButton, mergeStyles
-from "%rGui/components/buttonStyles.nut" import COMMON
-from "%rGui/contacts/contactInfoPkg.nut" import contactNameBlock, contactAvatar
-from "%rGui/contacts/contactPublicInfo.nut" import mkPublicInfo, refreshPublicInfo
-from "%rGui/leaderboard/lbCategory.nut" import RANK, NAME, PRIZE
+from "%rGui/components/timerBlock.nut" import mkTimerBlockByText
+from "%rGui/fightClub/fcChoiceTabs.nut" import tabH, fcChoiceTabs, separatorLine
+from "%rGui/fightClub/fightClubState.nut" import displayedFcRatingLbMul, fightClubSeason, isCurFcPurchased
+from "%rGui/leaderboard/lbCategory.nut" import RANK, NAME, PRIZE, FC_PRIZE
+from "%rGui/leaderboard/lbCommonCells.nut" import defTxtColor, rankCellWidth, styleByCategory, mkLbTextCell, mkNameCell
 from "%rGui/leaderboard/lbConfig.nut" import lbCfgOrdered
+from "%rGui/leaderboard/lbDataType.nut" import FC_RATING, FC_TODAY_BONUS
 import "%rGui/leaderboard/lbRewardsBlock.nut" as lbRewardsBlock
 from "%rGui/leaderboard/lbRewardsState.nut" import hasCurLbRewards, curLbRewards, curLbTimeRange
 from "%rGui/leaderboard/lbState.nut" import curLbId, curLbData, curLbSelfRow, curLbErrName, curLbCfg,
-  isRefreshLbEnabled, lbPage, lbMyPage, lbPaginatorLastPage, isDbgFakePages , lbTotalPlaces, isLbRequestInProgress, minRatingBattles,
-  bestBattlesCount, hasBestBattles, isLbBestBattlesOpened
-from "%rGui/leaderboard/lbStyle.nut" import lbTableHeight, lbVGap, lbHeaderRowHeight, lbRowHeight,
-  lbDotsRowHeight, lbTableBorderWidth, lbPageRows, rowBgOddColor, rowBgEvenColor, prizeIcons, lbRewardsBlockWidth
-from "%rGui/leaderboard/mkLbHeaderRow.nut" import mkLbHeaderRow, headerIconHeight
-from "%rGui/mpStatistics/viewProfile.nut" import viewProfile
+  isRefreshLbEnabled, lbPage, lbMyPage, lbPaginatorLastPage, isDbgFakePages, lbTotalPlaces, isLbRequestInProgress,
+  minRatingBattles, bestBattlesCount, hasBestBattles, isLbBestBattlesOpened, isFcLb
+from "%rGui/leaderboard/lbStyle.nut" import lbTableHeight, lbVGap, lbRowHeight, lbDotsRowHeight, lbPageRows,
+  rowBgOddColor, rowBgEvenColor, prizeIcons, lbRewardsBlockWidth
+from "%rGui/leaderboard/mkLbHeaderRow.nut" import mkLbHeaderRow, headerIconHeight, lbHeaderBg
+from "%rGui/squad/squadChatBtn.nut" import squadChatBtn
+from "%rGui/squad/squadChatState.nut" import isInSquadChat
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim
 from "%rGui/style/stdColors.nut" import localPlayerColor, selectColor
 from "%rGui/style/listConst.nut" import selLineSize
+from "%rGui/tooltip.nut" import withTooltip, tooltipDetach
 from "%rGui/unlocks/userstat.nut" import actualizeStats
-from "%rGui/components/horizontalTabs.nut" import mkHorizontalTabsSelectedText
 
-let rankCellWidth = lbHeaderRowHeight * (isWidescreen ? 2.5 : 2.0)
-let nameWidth = calc_str_box("WWWWWWWWWWWWWWWWWW", isWidescreen ? fontTinyShaded : fontVeryTinyShaded)[0]
-const nameGap = hdpx(10)
-const premIconSize = hdpx(50)
-let nameCellWidth = lbRowHeight + nameGap + nameWidth + premIconSize
-const defTxtColor = 0xFFD8D8D8
+
+const fcTableWidth = hdpx(1400)
 const bgColor = 0x60000000
-const iconTimerSize = hdpxi(50)
-const tabH = hdpx(80)
+const warningBgColor = 0x805B1D1D
 const statImageSize = hdpxi(60)
+const todayBonusBorderWidth = hdpxi(4)
+const todayBonusImgSize = evenPx(24)
 
-function timeToEnd() {
-  let { start = null, end = null } = curLbTimeRange.get()
-  local timeLeft = 0
-  local isPending = false
-  local isFinished = false
-  if (start != null) {
-    let startTime = parseUnixTimeCached(start)
-    if (startTime > serverTime.get()) {
-      isPending = true
-      timeLeft = startTime - serverTime.get()
-    }
-  }
-  if (end != null && !isPending) {
-    let endTime = parseUnixTimeCached(end)
-    if (endTime > serverTime.get())
-      timeLeft = endTime - serverTime.get()
-    else
-      isFinished = true
-  }
-  return {
-    watch = [curLbTimeRange, serverTime]
-    rendObj = ROBJ_TEXT
-    color = defTxtColor
-    text = isFinished ? loc("lb/seasonFinished") : secondsToHoursLoc(timeLeft)
-  }.__update(fontSmall)
+let hasLbData = Computed(@(prev) curLbData.get() == null
+  ? (prev == FRP_INITIAL ? false : prev)
+  : curLbData.get().len() != 0)
+let needPaginator = Computed(@() isDbgFakePages.get() || hasLbData.get())
+
+
+let paginator = mkPaginator(lbPage, lbPaginatorLastPage, lbMyPage, { key = needPaginator, animations = wndSwitchAnim })
+
+let paginatorBlock = @() {
+  watch = needPaginator
+  size = const [FLEX, tabH]
+  halign = ALIGN_RIGHT
+  children = !needPaginator.get() ? null
+    : paginator
 }
 
-
-function rewardsTimer() {
+function timerBlock() {
   let { start = null, end = null } = curLbTimeRange.get()
   if (start == null && end == null)
     return { watch = curLbTimeRange }
 
+  let timeText = Computed(function() {
+    local timeLeft = 0
+    local isPending = false
+    local isFinished = false
+    if (start != null) {
+      let startTime = parseUnixTimeCached(start)
+      if (startTime > serverTime.get()) {
+        isPending = true
+        timeLeft = startTime - serverTime.get()
+      }
+    }
+    if (end != null && !isPending) {
+      let endTime = parseUnixTimeCached(end)
+      if (endTime > serverTime.get())
+        timeLeft = endTime - serverTime.get()
+      else
+        isFinished = true
+    }
+    return isFinished ? loc("lb/seasonFinished") : secondsToHoursLoc(timeLeft)
+  })
   return {
     watch = curLbTimeRange
-    flow = FLOW_HORIZONTAL
-    gap = hdpx(20)
-    valign = ALIGN_CENTER
-    children = [
-      {
-        rendObj = ROBJ_IMAGE
-        size = iconTimerSize
-        image = Picture($"ui/gameuiskin#timer_icon.svg:{iconTimerSize}:P")
-        keepAspect = true
-      }
-      timeToEnd
-    ]
-
+    children = @() {
+      watch = timeText
+      ...mkTimerBlockByText(timeText.get())
+    }
   }
 }
 
 let lbTabs = {
-  size = const [FLEX, SIZE_TO_CONTENT]
+  size = FLEX_H
   children = mkHorizontalTabsSelectedText(
     lbCfgOrdered.map(@(cfg) { id = cfg.id, locId = cfg.locId, image = cfg.icon }),
     curLbId,
@@ -103,22 +102,16 @@ let lbTabs = {
     tabH)
 }
 
-
-let styleByCategory = {
-  [RANK] = { size = [rankCellWidth, SIZE_TO_CONTENT] },
-  [NAME] = { size = [nameCellWidth, SIZE_TO_CONTENT] },
+let tabsPaginator = @() {
+  watch = needPaginator
+  size = [flex(2), FLEX]
+  halign = ALIGN_CENTER
+  valign = ALIGN_CENTER
+  children = !needPaginator.get() ? null
+    : paginator
 }
 
-let mkLbCell = @(category, rowData) {
-  size = [flex(category.relWidth), SIZE_TO_CONTENT]
-  rendObj = ROBJ_TEXT
-  color = rowData?.self ? localPlayerColor : defTxtColor
-  halign = ALIGN_CENTER
-  vplace = ALIGN_CENTER
-  text = category.getText(rowData)
-}.__update(
-  fontTinyShaded,
-  styleByCategory?[category] ?? {})
+let mkLbCell = @(category, rowData) mkLbTextCell(category, rowData, category.getText(rowData))
 
 function mkRankCell(category, rowData) {
   let value = category.getValue(rowData)
@@ -129,36 +122,6 @@ function mkRankCell(category, rowData) {
     halign = ALIGN_CENTER
     valign = ALIGN_CENTER
     children = mkPlaceIconSmall(value + 1)
-  }
-}
-
-function mkNameCell(category, rowData) {
-  let userId = rowData._id.tostring()
-  let info = mkPublicInfo(userId)
-  let realnick = category.getText(rowData)
-  let clanIcon = mkPlayerClanIcon(userId)
-  return function() {
-    let { nickFrame = null } = info.get()?.decorators
-    let visualName = frameNick(getPlayerName(realnick, myUserRealName.get(), myUserName.get()), nickFrame)
-    let nameFont = isWidescreen || calc_str_box(visualName, fontTiny)[0] <= nameWidth
-      ? fontTinyShaded
-      : fontVeryTinyShaded
-    let nameStyle = (rowData?.self ? {color = localPlayerColor} : {}).__merge(nameFont)
-    return {
-      watch = [info, myUserRealName, myUserName]
-      key = userId
-      size = [nameCellWidth, lbRowHeight]
-      onAttach = @() refreshPublicInfo(userId)
-      flow = FLOW_HORIZONTAL
-      gap = nameGap
-      valign = ALIGN_CENTER
-      behavior = Behaviors.Button
-      onClick = @() viewProfile(userId, { isInvitesAllowed = false })
-      children = [
-        contactAvatar(info.get(), lbRowHeight - hdpx(2))
-        contactNameBlock({ realnick }, info.get(), [], { nameStyle, titleStyle = fontVeryTinyShaded }, clanIcon)
-      ]
-    }
   }
 }
 
@@ -187,13 +150,86 @@ function mkPrizeCell(category, rowData) {
   }
 }
 
+function mkFcRatingCell(category, rowData) {
+  let value = category.getValue(rowData) ?? 0.0
+
+  let stateFlags = Watched(0)
+  let key = $"{category.field}_{value}"
+  let onElemState = withTooltip(stateFlags, key,
+    @() {
+      flow = FLOW_VERTICAL
+      valign = ALIGN_TOP
+      content = round_by_value(value * displayedFcRatingLbMul.get(), 0.001).tostring()
+    })
+  let onDetach = tooltipDetach(stateFlags)
+
+  return @() {
+    watch = displayedFcRatingLbMul
+    key
+
+    ...mkLbTextCell(category, rowData,
+      category.dataType.getText(value * displayedFcRatingLbMul.get()))
+
+    behavior = Behaviors.Button
+    xmbNode = {}
+    onElemState
+    onDetach
+  }
+}
+
+function mkFcTodayBonusCell(category, rowData) {
+  let isReceived = Computed(function() {
+    let updateTime = category.getValue(rowData) ?? 0
+    let { start = 0, end = 0 } = fightClubSeason.get()
+    if (updateTime < start)
+      return false
+    let updateDay = getDay(updateTime, start)
+    let curTime = serverTime.get()
+    if (curTime >= end)
+      return getDay(end - 1, start) <= updateDay
+    return getDay(curTime, start) <= updateDay
+  })
+  let color = rowData?.self ? localPlayerColor : defTxtColor
+  return {
+    size = [flex(category.relWidth), SIZE_TO_CONTENT]
+    halign = ALIGN_CENTER
+    vplace = ALIGN_CENTER
+    children = @() {
+      watch = isReceived
+      size = headerIconHeight
+      rendObj = ROBJ_BOX
+      borderColor = color
+      borderWidth = todayBonusBorderWidth
+      borderRadius = todayBonusBorderWidth
+      fillColor = 0
+      valign = ALIGN_CENTER
+      halign = ALIGN_CENTER
+      children = !isReceived.get() ? null
+        : {
+            size = todayBonusImgSize
+            rendObj = ROBJ_IMAGE
+            image = Picture($"ui/gameuiskin#check.svg:{todayBonusImgSize}")
+            keepAspect = true
+            color
+          }
+    }
+  }
+}
+
 let cellCtorByCategory = {
   [RANK] = mkRankCell,
   [NAME] = mkNameCell,
   [PRIZE] = mkPrizeCell,
+  [FC_PRIZE] = mkPrizeCell,
 }
 
-let mkRow = @(categories, row) categories.map(@(c) (cellCtorByCategory?[c] ?? mkLbCell)(c, row))
+let cellCtorByDataType = {
+  [FC_RATING] = mkFcRatingCell,
+  [FC_TODAY_BONUS] = mkFcTodayBonusCell,
+}
+
+let mkRow = @(categories, row) categories.map(
+  @(c) (cellCtorByCategory?[c] ?? cellCtorByDataType?[c.dataType] ?? mkLbCell)(c, row))
 
 let dots = {
   rendObj = ROBJ_TEXT
@@ -222,7 +258,7 @@ let myRequirementsRow = @(emptyColor) function() {
   if (count <= 0)
     return res
   return res.__update({
-    color = 0x805B1D1D 
+    color = warningBgColor
     flow = FLOW_HORIZONTAL
     valign = ALIGN_CENTER
     children = [
@@ -246,7 +282,31 @@ let myRequirementsRow = @(emptyColor) function() {
   })
 }
 
-function lbTableFull(categories, lbData, selfRow, hasRewards) {
+let mkMyFcMembershipRow = @(emptyColor) function() {
+  let res = {
+    watch = isCurFcPurchased
+    size = [FLEX, lbRowHeight]
+    rendObj = ROBJ_SOLID
+    color = emptyColor
+  }
+  if (isCurFcPurchased.get())
+    return res
+  return res.__update({
+    color = warningBgColor
+    flow = FLOW_HORIZONTAL
+    valign = ALIGN_CENTER
+    children = {
+      size = FLEX_H
+      rendObj = ROBJ_TEXTAREA
+      behavior = Behaviors.TextArea
+      text = loc("fightClub/needMembershipForLeaderboad")
+      color = defTxtColor
+      halign = ALIGN_CENTER
+    }.__update(fontTiny)
+  })
+}
+
+function lbTableFull(categories, lbData, selfRow, hasRewards, isFcLbV) {
   let selfIdx = selfRow?.idx ?? -1
   let startIdx = lbData?[0].idx ?? -1
   let endIdx = lbData.reduce(@(res, row) max(res, row.idx), startIdx)
@@ -286,8 +346,10 @@ function lbTableFull(categories, lbData, selfRow, hasRewards) {
     children
   })
 
-  if (needRequirementsRow)
-    rowsChildren.append(myRequirementsRow((rowsChildren.len() % 2) ? rowBgOddColor : rowBgEvenColor))
+  if (needRequirementsRow) {
+    let rowBgColor = (rowsChildren.len() % 2) ? rowBgOddColor : rowBgEvenColor
+    rowsChildren.append(isFcLbV ? mkMyFcMembershipRow(rowBgColor) : myRequirementsRow(rowBgColor))
+  }
 
   if (rowsChildren.len() < lbPageRows + 2)
     rowsChildren.append({
@@ -296,19 +358,16 @@ function lbTableFull(categories, lbData, selfRow, hasRewards) {
       color = (rowsChildren.len() % 2) ? rowBgOddColor : rowBgEvenColor
     })
 
-  return modalWndBg.__merge({
+  return {
     key = categories
     size = [FLEX, lbTableHeight]
     vplace = ALIGN_TOP
     flow = FLOW_VERTICAL
     children = [
-       modalWndHeaderBg.__merge({
-         size = [FLEX, lbHeaderRowHeight]
-         padding = lbTableBorderWidth
-         flow = FLOW_HORIZONTAL
-         valign = ALIGN_CENTER
+       {
+         ...lbHeaderBg
          children = mkLbHeaderRow(categories, styleByCategory)
-       })
+       }
        {
          size = FLEX
          flow = FLOW_VERTICAL
@@ -316,7 +375,7 @@ function lbTableFull(categories, lbData, selfRow, hasRewards) {
        }
     ]
     animations = wndSwitchAnim
-  })
+  }
 }
 
 let waitLeaderBoard = {
@@ -372,86 +431,60 @@ let lbRewardsWarning = {
 }.__update(fontTiny)
 
 function lbNoDataMsg() {
-  let textsList = [loc("leaderboard/noLbData")]
+  let textsList = [loc(!isFcLb.get() || isCurFcPurchased.get() ? "leaderboard/noLbData" : "fightClub/noLbData.needMembership")]
   let count = minRatingBattles.get() - bestBattlesCount.get()
   if (count > 0)
     textsList.append(loc("lb/needMoreBattlesForLeaderboad", { count, countText = colorize(0xFFFFFFFF, count) }))
   return lbErrorMsg("\n\n".join(textsList))
-    .__update({ watch = [minRatingBattles, bestBattlesCount] })
+    .__update({ watch = [minRatingBattles, bestBattlesCount, isFcLb, isCurFcPurchased] })
 }
 
-function content(hasRewards) {
-  let rewardsHeader = {
-    size = const [FLEX, SIZE_TO_CONTENT]
-    children = [
-      {
-        flow = FLOW_HORIZONTAL
-        valign = ALIGN_CENTER
-        gap = hdpx(10)
-        children = [
-          rewardsTimer
-          @() {
-            watch = [hasBestBattles, isGamepad]
-            children = !hasBestBattles.get() ? null
-              : isGamepad.get() ? {
-                  hotkeys = [[
-                    "^J:LT",
-                    loc("lb/bestBattles"),
-                    @() isLbBestBattlesOpened.set(true)
-                  ]]
-                }
-              : mkCustomButton(
-                  {
-                    size = statImageSize
-                    rendObj = ROBJ_IMAGE
-                    image = Picture($"ui/gameuiskin#menu_stats.svg:{statImageSize}:P")
-                    keepAspect = true
-                  },
-                  @() isLbBestBattlesOpened.set(true),
-                  mergeStyles(COMMON,
-                  {
-                    ovr = { minWidth = hdpx(80), size = const [hdpx(95), hdpx(72)] }
-                    hotkeys = ["^J:X | Enter"]
-                  }))
-          }
-        ]
-      }
-      lbTabs
-    ]
-  }
-  let separatorLine = {
-    rendObj = ROBJ_SOLID
-    color = selectColor
-    size = [FLEX, selLineSize]
-  }
-  return @() {
-    watch = [curLbCfg, curLbData, curLbSelfRow, isLbRequestInProgress, curLbErrName]
-    size = FLEX
-    flow = FLOW_VERTICAL
-    children = [
-      rewardsHeader
-      separatorLine
-      curLbCfg.get() != null && (curLbData.get()?.len() ?? 0) > 0
-          ? lbTableFull(curLbCfg.get().categories, curLbData.get(), curLbSelfRow.get(), hasRewards)
-        : isLbRequestInProgress.get() ? waitLeaderBoard
-        : curLbErrName.get() == null ? lbNoDataMsg
-        : lbErrorMsg(loc($"error/{curLbErrName.get()}"))
-    ]
-  }
+let lbRightHeader = @() {
+  watch = [hasBestBattles, isGamepad, isInSquadChat]
+  size = FLEX_V
+  flow = FLOW_HORIZONTAL
+  gap = gcSeparatorWithGap
+  valign = ALIGN_CENTER
+  children = [
+    isInSquadChat.get() ? squadChatBtn : null
+    !hasBestBattles.get() ? null
+      : isGamepad.get() ? {
+          hotkeys = [[
+            "^J:LT",
+            loc("lb/bestBattles"),
+            @() isLbBestBattlesOpened.set(true)
+          ]]
+        }
+      : mkCustomButton(
+          {
+            size = statImageSize
+            rendObj = ROBJ_IMAGE
+            image = Picture($"ui/gameuiskin#menu_stats.svg:{statImageSize}:P")
+            keepAspect = true
+          },
+          @() isLbBestBattlesOpened.set(true),
+          mergeStyles(COMMON,
+          {
+            ovr = { minWidth = hdpx(80), size = const [hdpx(95), hdpx(72)] }
+            hotkeys = ["^J:X | Enter"]
+          }))
+  ]
 }
 
-let hasLbData = Computed(@(prev) curLbData.get() == null
-  ? (prev == FRP_INITIAL ? false : prev)
-  : curLbData.get().len() != 0)
-let needPaginator = Computed(@() isDbgFakePages .get() || hasLbData.get())
-let paginatorBuilder = mkPaginator(lbPage, lbPaginatorLastPage, lbMyPage, { key = needPaginator, animations = wndSwitchAnim })
-let paginator = @() {
-  watch = needPaginator
-  hplace = ALIGN_RIGHT
-  children = !needPaginator.get() ? null
-    : paginatorBuilder
+let content = @() {
+  watch = [curLbCfg, curLbData, curLbSelfRow, isLbRequestInProgress, curLbErrName, hasCurLbRewards, isFcLb]
+  size = [isFcLb.get() ? fcTableWidth : FLEX, FLEX]
+  flow = FLOW_VERTICAL
+  children = [
+    isFcLb.get() ? fcChoiceTabs(tabsPaginator) : lbTabs
+    separatorLine
+    curLbCfg.get() != null && (curLbData.get()?.len() ?? 0) > 0
+        ? lbTableFull(curLbCfg.get().categories, curLbData.get(), curLbSelfRow.get(), hasCurLbRewards.get(), isFcLb.get())
+      : isLbRequestInProgress.get() ? waitLeaderBoard
+      : curLbErrName.get() == null ? lbNoDataMsg
+      : lbErrorMsg(loc($"error/{curLbErrName.get()}"))
+  ]
 }
-let paginatorBlock = { size = const [FLEX, tabH], children = paginator }
 
 let lbScene = {
   key = {}
@@ -468,27 +501,36 @@ let lbScene = {
   }
   onDetach = @() isRefreshLbEnabled.set(false)
 
-  children = @() {
-    watch = hasCurLbRewards
-    size = FLEX
-    flow = FLOW_HORIZONTAL
-    gap = lbVGap
-    children = [
-      content(hasCurLbRewards.get())
-      {
-        pos = [0, selLineSize]
-        flow = FLOW_VERTICAL
-        children = [
-          paginatorBlock
-          hasCurLbRewards.get() ? lbRewardsBlock : lbRewardsWarning
-        ]
-      }
-    ]
-  }
+  children = [
+    timerBlock
+    @() {
+      watch = [hasCurLbRewards, isFcLb]
+      size = FLEX
+      flow = FLOW_HORIZONTAL
+      gap = lbVGap
+      children = [
+        {
+          size = FLEX
+          halign = ALIGN_CENTER
+          children = content
+        }
+        !hasCurLbRewards.get() || isFcLb.get() ? null
+          : {
+              pos = [0, selLineSize]
+              flow = FLOW_VERTICAL
+              children = [
+                paginatorBlock
+                hasCurLbRewards.get() ? lbRewardsBlock : lbRewardsWarning
+              ]
+            }
+      ]
+    }
+  ]
 
   animations = wndSwitchAnim
 }
 
 return {
   lbScene
+  lbRightHeader
 }

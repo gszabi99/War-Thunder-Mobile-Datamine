@@ -887,4 +887,45 @@ There can be only one!";"배틀 로얄은 ""자유 전투"" 모드의 변형입�
 "missions/_v1_race_inverted/desc";"Track 1, reversed";"Circuit 1, inversé";"Tracciato 1, inverso";"Strecke 1, umgekehrt";"Pista 1, invertida";"Трасса 1, обратный маршрут";"Траса 1, зворотний маршрут";"Trasa 1, odwrócona";"Pista 1, invertida";"Parkur 1, ters";"Trať 1, protisměr";"Track 1, reversed";"Lintasan 1, terbalik";"Track 1, reversed";"트랙 1, 반대 방향";"赛\t道\t一，\t反\t方\t向";"トラック\t1、\t逆走";"賽\t道\t一，\t反\t方\t向";;
 "missions/_v2_race_straight/desc";"Track 2, default";"Circuit 2, défaut";"Tracciato 2, normale";"Strecke 2, standard";"Pista 2, por defecto";"Трасса 2, стандартный маршрут";"Траса 2, звичайний маршрут";"Trasa 2, domyślna";"Pista 2, predefinida";"Parkur 2, varsayılan";"Trať 2, standardní";"Track 2, default";"Lintasan 2, standar";"Track 2, default";"트랙 2, 기본 방향";"赛\t道\t二，\t默\t认\t方\t向";"トラック\t2、\tデフォルト";"賽\t道\t二，\t默\t認\t方\t向";;
 "missions/_v2_race_inverted/desc";"Track 2, reversed";"Circuit 2, inversé";"Tracciato 2, inverso";"Strecke 2, umgekehrt";"Pista 2, invertida";"Трасса 2, обратный маршрут";"Траса 2, зворотний маршрут";"Trasa 2, odwrócona";"Pista 2, invertida";"Parkur 2, ters";"Trať 2, protisměr";"Track 2, reversed";"Lintasan 2, terbalik";"Track 2, reversed";"트랙 2, 반대 방향";"赛\t道\t二，\t反\t方\t向";"トラック\t2、\t逆走";"賽\t道\t二，\t反\t方\t向";;
+"missions/_v3_race_straight/desc";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Трасса 3, стандартный маршрут";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";;
+"missions/_v4_race_straight/desc";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Трасса 4, стандартный маршрут";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";;
+"missions/_v5_race_straight/desc";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Трасса 5, стандартный маршрут";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";;
+"missions/airship_assault";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Атака дирижабля]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";;
+"missions/airship_assault/desc";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+В режиме [Атака дирижабля] команды должны уничтожить вражеский дирижабль.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";"
+
+In [Airship Attack], teams must destroy the enemy airship.";;
 "MODES_LANG_KEEP_IT_ALWAYS_FIRST";;;;;;;;;;;;;;;;;;;"";

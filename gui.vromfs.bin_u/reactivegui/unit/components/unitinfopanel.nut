@@ -25,6 +25,7 @@ from "%rGui/unit/unitStats.nut" import mkUnitStatsCompShort, mkUnitStatsCompFull
   avgShellPenetrationMmByRank, addedFromSlot
 from "%rGui/unit/unitUtils.nut" import getUnitAnyPrice
 from "%rGui/unit/unitsDiscountState.nut" import unitDiscounts
+from "%rGui/unitMods/unitModsState.nut" import mkMods
 from "types" import Integer, Float, Array
 
 
@@ -506,13 +507,14 @@ function calcPadding(c) {
 function unitInfoPanel(ovr = {}, headerCtor = mkUnitTitle, unit = hangarUnit, bg = panelBg) {
   let attrPreset = mkAttrPreset(unit)
   let attrLevels = mkAttrLevels(unit)
+  let availableMods = mkMods(unit)
   let headerSpacer = { size = const [0, hdpx(15)] }
   return function() {
     if (unit.get() == null)
       return { watch = unit }
 
     let prevStats = lastUnitStats
-    let unitStats = mkUnitStatsCompShort(unit.get(), attrLevels.get(), attrPreset.get())
+    let unitStats = mkUnitStatsCompShort(unit.get(), attrLevels.get(), attrPreset.get(), availableMods.get())
     lastUnitStats = unitStats
 
     let children = {
@@ -539,7 +541,7 @@ function unitInfoPanel(ovr = {}, headerCtor = mkUnitTitle, unit = hangarUnit, bg
 
     let res = bg.__merge(
       {
-        watch = [unit, attrLevels, attrPreset]
+        watch = [unit, attrLevels, attrPreset, availableMods]
         children = children
       },
       ovr)
@@ -568,16 +570,17 @@ function unitInfoPanel(ovr = {}, headerCtor = mkUnitTitle, unit = hangarUnit, bg
 function unitInfoPanelFull(unit = hangarUnit, ovr = {}) {
   let attrPreset = mkAttrPreset(unit)
   let attrLevels = mkAttrLevels(unit)
+  let availableMods = mkMods(unit)
   return function() {
     if (unit.get() == null)
       return { watch = unit }
 
     let prevStats = lastUnitStats
-    let unitStats = mkUnitStatsCompFull(unit.get(), attrLevels.get(), attrPreset.get())
+    let unitStats = mkUnitStatsCompFull(unit.get(), attrLevels.get(), attrPreset.get(), availableMods.get())
     lastUnitStats = unitStats
 
     return {
-      watch = [ unit, itemsCfgByCampaignOrdered, attrPreset, attrLevels, campConfigs ]
+      watch = [ unit, itemsCfgByCampaignOrdered, attrPreset, attrLevels, campConfigs, availableMods ]
       size = FLEX_V
       children = unit.get() == null ? null
         : makeVertScroll(

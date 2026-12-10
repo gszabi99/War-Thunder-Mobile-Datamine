@@ -35,6 +35,7 @@ const PURCH_SRC_BRANCH = "branch"
 const PURCH_SRC_DECALS = "decals"
 const PURCH_SRC_RESET_SLOT_LEVEL = "reset_slot_lvl"
 const PURCH_SRC_DEBRIEFING = "debriefing"
+const PURCH_SRC_FIGHT_CLUB = "fight_club"
 
 const PURCH_TYPE_UNIT = "unit"
 const PURCH_TYPE_UNIT_MOD = "unit_mod"
@@ -65,6 +66,7 @@ const PURCH_TYPE_QUEST_REROLL = "quest_reroll"
 const PURCH_TYPE_RESET_SLOT_LEVEL = "reset_slot_lvl"
 const PURCH_TYPE_PUZZLE_PIECE = "puzzle_piece"
 const PURCH_TYPE_BP_POINTS = "bp_points"
+const PURCH_TYPE_FIGHT_CLUB_MEMBERSHIP = "fight_club_membership"
 
 let goodsTypeToPurchTypeMap = {
   [SGT_UNKNOWN] = "unknown",
@@ -128,6 +130,7 @@ return {
   PURCH_SRC_DECALS
   PURCH_SRC_RESET_SLOT_LEVEL
   PURCH_SRC_DEBRIEFING
+  PURCH_SRC_FIGHT_CLUB
 
   PURCH_TYPE_UNIT
   PURCH_TYPE_UNIT_MOD
@@ -155,6 +158,7 @@ return {
   PURCH_TYPE_DECAL
   PURCH_TYPE_QUEST_REROLL
   PURCH_TYPE_RESET_SLOT_LEVEL
+  PURCH_TYPE_FIGHT_CLUB_MEMBERSHIP
 
   getPurchaseTypeByGoodsType
   mkBqPurchaseInfo

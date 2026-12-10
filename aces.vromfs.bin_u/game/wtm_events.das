@@ -170,10 +170,12 @@ struct EventSpendItems
   itemId : string
   count : int
 
+
 [event(broadcast)]
 struct EventOnPlayerRepair
   userId : uint8
   hpRepaired : int
+
 
 [cpp_event(broadcast)]
 struct EventOnPlayerRicochetStat
@@ -189,14 +191,17 @@ struct EventOnPlayerBailout
   unitId : int
   isReadyToDie : bool
 
+
 [event(unicast, routing=ROUTING_SERVER_TO_CLIENT)]
 struct EventZoneDamageMessage
   score : float
-  isAirfield : bool
+  scoreReason : string
+
 
 [cpp_event(unicast)]
 struct CmdSetScoreKillMult
   mult : float
+
 
 [cpp_event(unicast)]
 struct CmdBattleRoyalSetNewArea
@@ -223,7 +228,15 @@ struct EventRacePlayerFinish
   isWinner : bool
   totalTime : float
 
+
 [event(broadcast)]
 struct EventChangeHangarBanners
   newRiExName : string
   bannerType : string
+
+
+[event(unicast, routing=ROUTING_SERVER_TO_CLIENT)]
+struct EventFightClubRating
+  userId : uint64
+  action : string
+  diff : float

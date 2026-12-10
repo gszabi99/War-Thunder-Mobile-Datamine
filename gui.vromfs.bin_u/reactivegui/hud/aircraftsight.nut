@@ -35,7 +35,7 @@ needSightBlink.subscribe(@(v) v ? anim_start(sightTrigger) : anim_request_stop(s
 needDestinationBlink.subscribe(@(v) v ? anim_start(destTrigger) : anim_request_stop(destTrigger))
 
 let airTarget = @() {
-  watch = [hasTargetName, targetUnitName, startCrosshairAnimationTime, TargetLockTime]
+  watch = [hasTargetName, startCrosshairAnimationTime, TargetLockTime]
   transform = {}
   behavior = Indicator
   halign = ALIGN_CENTER
@@ -43,8 +43,7 @@ let airTarget = @() {
   children = !hasTargetName.get() ? null
     : [
         targetName
-        mkTargetSelectionData(startCrosshairAnimationTime.get() + TargetLockTime.get(),
-          TargetLockTime.get(), calc_str_box(targetUnitName.get(), fontTiny))
+        mkTargetSelectionData(startCrosshairAnimationTime.get() + TargetLockTime.get(), TargetLockTime.get())
       ]
 }
 

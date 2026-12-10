@@ -13,16 +13,20 @@ let lbDotsRowHeight = lbRowHeight / 2
 let lbTableHeightBase = saSize[1] - lbHeaderHeight - 2 * lbVGap - bottomPanelH
 let lbPageRows = (lbTableHeightBase - lbHeaderRowHeight - lbTableBorderWidth - lbDotsRowHeight).tointeger() / lbRowHeight -1
 let lbTableHeight = lbHeaderRowHeight + lbTableBorderWidth + lbDotsRowHeight + (lbPageRows + 1) * lbRowHeight
+let lbPageRowsNoDots = (lbTableHeightBase - lbHeaderRowHeight - lbTableBorderWidth).tointeger() / lbRowHeight
+let lbTableHeightNoDots = lbHeaderRowHeight + lbTableBorderWidth + lbPageRowsNoDots * lbRowHeight
 
-let rewardStyle = clone REWARD_STYLE_TINY
+let defRewardStyle = REWARD_STYLE_TINY
 let lbRewardsPerRow = isWidescreen ? 6 : 5
 let lbRewardRowHeightBase = (lbDotsRowHeight + 11 * lbRowHeight) / (isWidescreen ? 5 : 6)
-let lbRewardsGap = clamp((lbRewardRowHeightBase - rewardStyle.boxSize) / 2, lbTableBorderWidth, rewardStyle.boxGap)
-let lbRewardRowPadding = lbRewardsGap
-let lbRewardsBlockWidth = rewardStyle.boxSize * lbRewardsPerRow + lbRewardsGap * (lbRewardsPerRow - 1)
-  + 2 * lbTableBorderWidth + 2 * lbRewardRowPadding
 
-rewardStyle.boxGap = lbRewardsGap
+let countRewardsGap = @(rStyle) lbTableBorderWidth >= rStyle.boxGap ? rStyle.boxGap
+  : clamp((lbRewardRowHeightBase - rStyle.boxSize) / 2, lbTableBorderWidth, rStyle.boxGap)
+
+let lbRewardsGap = countRewardsGap(defRewardStyle)
+let lbRewardRowPadding = lbRewardsGap
+let lbRewardsBlockWidth = defRewardStyle.boxSize * lbRewardsPerRow + lbRewardsGap * (lbRewardsPerRow - 1)
+  + 2 * lbTableBorderWidth + 2 * lbRewardRowPadding
 
 let prizeIcons = [
   "leaderboard_trophy_01.avif"
@@ -55,10 +59,14 @@ return {
   lbDotsRowHeight
   lbTableBorderWidth
   lbPageRows
+  lbPageRowsNoDots
+  lbTableHeightNoDots
 
-  rewardStyle
+  rewardStyle = { ...defRewardStyle, boxGap = lbRewardsGap }
   lbRewardsBlockWidth
   lbRewardRowPadding
   lbRewardsGap
   prizeIcons
+
+  countRewardsGap
 }

@@ -1,13 +1,16 @@
 from "%globalsDarg/darg_library.nut" import *
+from "%globalsDarg/screenMath.nut" import scaleArr
+from "%rGui/leaderboard/lbStyle.nut" import lbHeaderRowHeight, lbTableBorderWidth
+from "%rGui/style/gradients.nut" import gradTranspDoubleSideX, gradDoubleTexOffset
 from "%rGui/style/stdColors.nut" import hoverColor
 from "%rGui/style/stdAnimations.nut" import mkPressTransitionScale
 from "%rGui/tooltip.nut" import withTooltip, tooltipDetach
 
 
 let headerIconHeight = evenPx(36)
-let headerIconWidth = (1.5 * headerIconHeight).tointeger()
+let headerIconSize = [(1.5 * headerIconHeight).tointeger(), headerIconHeight]
 
-function headerIconButton(icon, contentCtor, hasHint) {
+function headerIconButton(icon, iconScale, contentCtor, hasHint) {
   if (!hasHint && icon == null)
     return null
 
@@ -15,10 +18,13 @@ function headerIconButton(icon, contentCtor, hasHint) {
   let key = {}
   let onElemState = withTooltip(stateFlags, key, contentCtor)
   let onDetach = tooltipDetach(stateFlags)
-  let iconImage = icon == null ? null : Picture($"{icon}:{headerIconWidth}:{headerIconHeight}:P")
+  let iconSize = scaleArr(headerIconSize, iconScale)
+  let iconImage = icon == null ? null : Picture($"{icon}:{iconSize[0]}:{iconSize[1]}")
   return @() {
     key
     watch = stateFlags
+    size = headerIconSize
+
     behavior = Behaviors.Button
     xmbNode = {}
     onElemState
@@ -29,7 +35,7 @@ function headerIconButton(icon, contentCtor, hasHint) {
     children = [
       icon == null ? null
         : {
-            size = [headerIconWidth, headerIconHeight]
+            size = iconSize
             rendObj = ROBJ_IMAGE
             image = iconImage
             color = stateFlags.get() & S_HOVER ? hoverColor : 0xFFFFFFFF
@@ -58,7 +64,7 @@ function headerIconButton(icon, contentCtor, hasHint) {
 }
 
 let mkLbHeaderRow = @(categories, styleByCategory = {}) categories.map(function(c) {
-  let { locId, hintLocId, relWidth, icon } = c
+  let { locId, hintLocId, relWidth, icon, iconScale = 1 } = c
   let hintCtor = @() hintLocId != ""
     ? {
         flow = FLOW_HORIZONTAL
@@ -73,11 +79,25 @@ let mkLbHeaderRow = @(categories, styleByCategory = {}) categories.map(function(
   return {
     size = [flex(relWidth), SIZE_TO_CONTENT]
     halign = ALIGN_CENTER
-    children = headerIconButton(icon, hintCtor, hintLocId != "")
+    children = headerIconButton(icon, iconScale, hintCtor, hintLocId != "")
   }.__update(styleByCategory?[c] ?? {})
 })
+
+let lbHeaderBg = {
+  size = [FLEX, lbHeaderRowHeight]
+  padding = lbTableBorderWidth
+  flow = FLOW_HORIZONTAL
+  valign = ALIGN_CENTER
+
+  rendObj = ROBJ_9RECT
+  image = gradTranspDoubleSideX
+  texOffs = [0, gradDoubleTexOffset]
+  screenOffs = [0, hdpx(300)]
+  color = 0xA6505780
+}
 
 return {
   mkLbHeaderRow
   headerIconHeight
+  lbHeaderBg
 }

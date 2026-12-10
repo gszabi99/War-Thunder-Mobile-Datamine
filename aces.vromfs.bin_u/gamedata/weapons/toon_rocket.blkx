@@ -1,0 +1,190 @@
+{
+  "rocketGun": true,
+  "preset_cost": 25,
+  "shotFreq": 1000.25,
+  "sound_pathStudio": "toon/weapon",
+  "sound": [
+    "toon_rocket",
+    "weapon.rocketgun_132"
+  ],
+  "sound_inside": "toon_rocket_inside",
+  "helicopterGroup": 2,
+  "mesh": "toon_ros_82_497_rocket",
+  "rocket": {
+    "statType": "hydra",
+    "caliber": 0.082,
+    "length": 0.62,
+    "WdK": [
+      0.1,
+      0.1,
+      0.1
+    ],
+    "CxK": 0.01,
+    "distFromCmToStab": 0.01,
+    "mass": 6.0,
+    "massEnd": 6.82,
+    "timeFire": 20.0,
+    "force": 3500.0,
+    "useStartSpeed": true,
+    "startSpeed": 30.0,
+    "maxSpeed": 320.0,
+    "endSpeed": 800.0,
+    "maxDistance": 6500.0,
+    "minDistance": 30.0,
+    "spinFreq": 15.0,
+    "spinOffset": 3.0,
+    "rotationRocketX": 5.0,
+    "explosiveType": "tnt",
+    "explosiveMass": 0.36,
+    "maxDeltaAngle": 3.5,
+    "dragCx": 0.021,
+    "hitPowerMult": 1.0,
+    "nearHitPower": [
+      1.0,
+      50.0
+    ],
+    "midHitPower": [
+      0.9,
+      400.0
+    ],
+    "farHitPower": [
+      0.1,
+      1000.0
+    ],
+    "endHitPower": [
+      0.01,
+      1500.0
+    ],
+    "relativeVelHitShift": [
+      300.0,
+      1000.0
+    ],
+    "nearArmorPower": [
+      10.0,
+      50.0
+    ],
+    "midArmorPower": [
+      7.0,
+      400.0
+    ],
+    "farArmorPower": [
+      0.2,
+      700.0
+    ],
+    "relativeVelArmorShift": [
+      200.0,
+      1000.0
+    ],
+    "explodeTreshold": 0.00001,
+    "explodeHitPower": 70.0,
+    "explodeArmorPower": 23.0,
+    "explodeRadius": [
+      0.3,
+      1.0
+    ],
+    "hasProximityFuse": true,
+    "shutterDamage": true,
+    "shutterDamageRadius": 17.0,
+    "shutterAmount": 1000,
+    "shutterArmorPower": 7.0,
+    "shutterHit": 20.0,
+    "advancedMissiles": false,
+    "autoaimEnabled": false,
+    "aiGroundOnly": false,
+    "aiAirOnly": false,
+    "amountPerTier": 1.0,
+    "iconType": "rockets_he_middle",
+    "selfDestructionFx": "explosion_cartoon_small",
+    "explosionEffect": "explosion_cartoon_small",
+    "groundCollisionEffect": "explosion_cartoon_small",
+    "ricochetEffect": "explosion_cartoon_small",
+    "waterCollisionEffect": "explosion_cartoon_small",
+    "explosionPatchRadius": 1.4,
+    "fireEffect": "fire_rocket_tail_cartoon",
+    "smokeEffect": "",
+    "hazeEffect": "haze_missile",
+    "endSmokeViscosity": 0.2,
+    "DamageParts": {
+      "body": {
+        "hp": 50.0,
+        "armorClass": "tank_structural_steel",
+        "armorThickness": 1.0
+      }
+    },
+    "DamageEffects": {
+      "part": {
+        "name": "body",
+        "onHit": [
+          {
+            "shellState": "inFlight",
+            "expl": 1.0
+          },
+          {
+            "shellState": "onUnit",
+            "damageType": "generic",
+            "expl": 0.05,
+            "fire": 0.45,
+            "break": 0.5,
+            "damage": 3.0,
+            "fHitCritical": true
+          },
+          {
+            "shellState": "onUnit",
+            "damageType": "generic",
+            "expl": 0.5,
+            "fire": 0.3,
+            "break": 0.2,
+            "damage": 30.0,
+            "fHitCritical": true
+          },
+          {
+            "shellState": "onUnit",
+            "damageType": "explosion",
+            "expl": 0.45,
+            "fire": 0.45,
+            "break": 0.1,
+            "damage": 50.0,
+            "fHitCritical": true
+          },
+          {
+            "shellState": "onUnit",
+            "damageType": "cumulative",
+            "expl": 0.4,
+            "fire": 0.4,
+            "break": 0.1,
+            "damage": 100.0,
+            "fHitCritical": true
+          }
+        ],
+        "onKill": [
+          {
+            "shellState": "inFlight",
+            "destruction": 1.0
+          },
+          {
+            "shellState": "onUnit",
+            "expl": 0.05,
+            "fire": 0.05,
+            "break": 0.9,
+            "fHitCritical": true
+          }
+        ]
+      }
+    },
+    "proximityFuse": {
+      "radius": 1.5,
+      "armDistance": 300.0,
+      "detectAirUnits": true,
+      "detectGroundUnits": false,
+      "detectGround": false,
+      "minimalAltitude": 1.0
+    },
+    "tracerTrail": {
+      "visual": {
+        "traceFreq": 1,
+        "tracer": "100mmRed",
+        "trail": "noTrail"
+      }
+    }
+  }
+}

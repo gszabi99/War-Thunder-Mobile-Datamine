@@ -86,6 +86,12 @@ let epPresentations = {
     icon = "ui/gameuiskin#event_pass_icon_japan_tanks_release_event.avif"
     iconVip = "ui/gameuiskin#event_pass_icon_japan_tanks_release_event_vip.avif"
   }
+  new_year_2027 = {
+    shortDescLocId = "eventPass/desc"
+    passWndCurrencies = [ NYBOND, NYTOKEN ]
+    icon = "ui/gameuiskin#event_pass_icon_new_year_2026.avif"
+    iconVip = "ui/gameuiskin#event_pass_icon_new_year_2026_vip.avif"
+  }
   black_friday_2026 = {
     descLocId = "events/desc/tasksAndBattlesScore"
     shortDescLocId = "events/desc/short/tasksAndBattlesScore"

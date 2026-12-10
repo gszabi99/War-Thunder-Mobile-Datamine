@@ -7,75 +7,40 @@ from "%rGui/tooltip.nut" import withTooltip, tooltipDetach
 
 
 const medalSize = hdpx(50)
+const txtPosMul = 0.8
 
 const defColor = 0xFFFFFFFF
 let mkText = @(text, color = defColor) {
   rendObj = ROBJ_TEXT
   text
   color
-}.__update(fontTiny)
-
-let mkLbMedalTop10Ctor = @(presentation) function(medal, mSize = medalSize) {
-  let { descLocId, image } = presentation
-  let stateFlags = Watched(0)
-  let size = [mSize, mSize]
-  let txtPos = [mSize * 0.8, mSize * 0.8]
-  let detachHandler = tooltipDetach(stateFlags)
-  let tooltipHandler = withTooltip(stateFlags, medal, @() {
-    flow = FLOW_HORIZONTAL
-    content = {
-      flow = FLOW_VERTICAL
-      sound = { attach = "click" }
-      gap = hdpx(10)
-      halign = ALIGN_CENTER
-      valign =  ALIGN_CENTER
-      children = [ mkText(loc(descLocId)) ]
-        .extend(
-          medal.list.map(function(v){
-            let d = date(v.time)
-            let time = format("%04d-%02d-%02d", d.year, d.month + 1, d.day) 
-            let desc = loc($"events/name/{v.details.replace(":", "_")}")
-            return mkText($"{desc} {time}")
-          }))
-    }
-  })
-  let medalChildren = [
-    {
-      size
-      rendObj = ROBJ_IMAGE
-      keepAspect = KEEP_ASPECT_FIT
-      image = Picture($"ui/gameuiskin#{image}:{mSize}:{mSize}:P")
-    }
-    medal.list.len() <= 1 ? null
-      : {
-          rendObj = ROBJ_TEXT
-          text = medal.list.len()
-          halign = ALIGN_CENTER
-          pos = txtPos
-          ...fontVeryTinyAccented
-        }
-  ]
-  return @() {
-    size
-    watch = stateFlags
-    key = medal
-    behavior = Behaviors.Button
-    onDetach = detachHandler
-    onElemState = tooltipHandler
-    children = medalChildren
-    ...mkPressTransitionScale(stateFlags.get(), 0.9)
-  }
+  ...fontTiny
 }
 
-let mkSimpleMedalCtor = @(presentation) function(medal, mSize = medalSize) {
-  let { descLocId, image } = presentation
-  let stateFlags = Watched(0)
-  let size = [mSize, mSize]
-  let img = image == null ? Picture("ui/unitskin#image_in_progress")
-    : Picture($"ui/gameuiskin#{image}:{mSize}:{mSize}:P")
-  let detachHandler = tooltipDetach(stateFlags)
-  let tooltipHandler = withTooltip(stateFlags, medal,
-    @() {
+let mkImage = @(image, size) {
+  size
+  rendObj = ROBJ_IMAGE
+  keepAspect = KEEP_ASPECT_FIT
+  image = Picture($"ui/gameuiskin#{image}:{size}:P")
+}
+
+function defTooltipRowCtor(v) {
+  let { year, month, day } = date(v.time)
+  return format("%04d-%02d-%02d", year, month + 1, day) 
+}
+
+let tooltipRowCtors = {
+  lbTop10 = @(v) $"{loc($"events/name/{v.details.replace(":", "_")}")} {defTooltipRowCtor(v)}"
+}
+
+function mkMedalCtor(presentation) {
+  let { descLocId, image, ctorId = null } = presentation
+  let baseDesc = mkText(loc(descLocId))
+  let mkTooltipRow = tooltipRowCtors?[ctorId] ?? defTooltipRowCtor
+  return function(medal, mSize = medalSize) {
+    let stateFlags = Watched(0)
+    let detachHandler = tooltipDetach(stateFlags)
+    let tooltipHandler = withTooltip(stateFlags, medal, @() {
       flow = FLOW_HORIZONTAL
       content = {
         flow = FLOW_VERTICAL
@@ -83,43 +48,51 @@ let mkSimpleMedalCtor = @(presentation) function(medal, mSize = medalSize) {
         gap = hdpx(10)
         halign = ALIGN_CENTER
         valign =  ALIGN_CENTER
-        children = [ mkText(loc(descLocId)) ]
-          .extend(medal.list.map(function(v){
-            let d = date(v.time)
-            return mkText(format("%04d-%02d-%02d", d.year, d.month + 1, d.day))
-          }))
+        children = [baseDesc].extend(medal.list.map(@(v) mkText(mkTooltipRow(v))))
       }
     })
-  return @() {
-    watch = stateFlags
-    key = medal
-    size
-    rendObj = ROBJ_IMAGE
-    keepAspect = KEEP_ASPECT_FIT
-    image = img
-    behavior = Behaviors.Button
-    onDetach = detachHandler
-    onElemState = tooltipHandler
-    ...mkPressTransitionScale(stateFlags.get(), 0.9)
+    let txtPos = [mSize * txtPosMul, mSize * txtPosMul]
+    let imgComp = mkImage(image == null ? "image_in_progress.avif" : image, mSize)
+    return @() {
+      watch = stateFlags
+      key = medal
+      size = mSize
+      behavior = Behaviors.Button
+      onDetach = detachHandler
+      onElemState = tooltipHandler
+      children = medal.list.len() <= 1 ? imgComp
+        : [
+            imgComp
+            {
+              rendObj = ROBJ_TEXT
+              text = medal.list.len()
+              halign = ALIGN_CENTER
+              pos = txtPos
+              ...fontVeryTinyAccented
+            }
+          ]
+      ...mkPressTransitionScale(stateFlags.get(), 0.9)
+    }
   }
-}
-
-let medalCtors = {
-  lbTop10 = mkLbMedalTop10Ctor
 }
 
 let presentations = {}
 function getMedalPresentationWithCtor(name) {
   if (name not in presentations) {
     let p = getMedalPresentation(name)
-    let { ctor = null, campaign = null } = p
-    presentations[name] <- { ctor = (medalCtors?[ctor] ?? mkSimpleMedalCtor)(p) }
-    if (campaign != null)
-      presentations[name].campaign <- campaign
+    presentations[name] <- { ctor = mkMedalCtor(p) }
+    if (p?.campaign != null)
+      presentations[name].campaign <- p.campaign
   }
   return presentations[name]
 }
 
+function mkMedalImage(name, size) {
+  let { image = "image_in_progress.avif" } = getMedalPresentation(name)
+  return mkImage(image, size)
+}
+
 return {
   getMedalPresentationWithCtor
+  mkMedalImage
 }

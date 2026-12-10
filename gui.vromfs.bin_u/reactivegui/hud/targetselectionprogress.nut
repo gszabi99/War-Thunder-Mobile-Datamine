@@ -4,13 +4,17 @@ from "hudIndicators" import targetUnitName
 from "mission" import get_mission_time
 from "wt.behaviors" import Indicator
 from "%appGlobals/clientState/clientState.nut" import isInBattle
+from "%rGui/fightClub/fcBattleState.nut" import fcStateByUserId, isIFitToFightClub
 from "%rGui/hud/hudTouchButtonStyle.nut" import getSvgImage
 from "%rGui/hudState.nut" import hasTarget
 from "%rGui/style/hudColors.nut" import hudWhiteColor
+let { targetUnitEconomicName = Watched(""), targetPlayerId = Watched(-1) } = require("hudIndicators")
 
 
 let color = hudWhiteColor
 const cooldownColor = 0xFFB0B0B0
+const fcIconSize = hdpxi(34)
+const gap = hdpx(10)
 
 let defTransform = {}
 let cooldownEndTime = Watched(0.0)
@@ -20,7 +24,11 @@ let showTargetName = Watched(false)
 let asmCaptureEndTime = Watched(0.0)
 let asmCaptureTime = Watched(0.0)
 
-const TARGET_UPSCALE = 0.3
+let canTargetGiveFcRating = Computed(@() isIFitToFightClub.get()
+  && targetUnitEconomicName.get()
+    in fcStateByUserId.get().findvalue(@(f) f.fc_playerId == targetPlayerId.get())?.fc_units)
+
+const TARGET_UPSCALE = 0.6
 const targetSize = hdpx(16)
 let targetImage = getSvgImage("target_lock_corner", targetSize)
 let targetOffset = [0, - hdpx(20)]
@@ -80,24 +88,23 @@ let mkTargetCorner = @(cdLeft, delay, ovr) {
   ]
 }.__update(ovr)
 
-function mkTargetSelectionData(endTime, cooldown, textSize) {
+function mkTargetSelectionData(endTime, cooldown) {
   if (endTime <= 0 || cooldown <= 0)
     return null
 
   let cdLeft = max(endTime - get_mission_time(), 0.0)
   let iconSize = [targetSize, targetSize]
   let delay = - cdLeft * (1 - cdLeft / cooldown)
-  let upscaleX = textSize[0] ? (hdpx(15) / textSize[0] + 1.0) : 1.1
 
   return {
+    key = $"reload_sector_{endTime}_{cooldown}_{color}"
+    size = FLEX
     pos = targetOffset
-    size = [textSize[0] + hdpx(30), textSize[1] + hdpx(10)]
-    key = $"reload_sector_{endTime}_{cooldown}_{color}_{textSize[0]}"
     transform = {}
     animations = [
       {
-        prop = AnimProp.scale, from = [1.0, 1.0], to = [upscaleX, 1.1], play = true,
-        delay = cdLeft, duration = TARGET_UPSCALE, easing = InOutQuad
+        prop = AnimProp.scale, from = [1.0, 1.0], to = [1.05, 1.1], play = true,
+        delay = cdLeft, duration = TARGET_UPSCALE, easing = CosineFull
       }
     ]
     children = [
@@ -128,24 +135,40 @@ function mkTargetSelectionData(endTime, cooldown, textSize) {
   }
 }
 
+let fcIcon = {
+  size = fcIconSize
+  rendObj = ROBJ_IMAGE
+  image = Picture($"ui/gameuiskin#fight_club_colored.svg:{fcIconSize}")
+}
+
 let nameOpacityAnimations = [
   {
     prop = AnimProp.opacity, from = 0.0, to = 1.0, play = true,
-    duration = 0.6, trigger = nameTrigger
+    duration = 0.3, trigger = nameTrigger
   }
 ]
+
 let targetName = @() {
-  watch = targetUnitName
+  watch = [targetUnitName, canTargetGiveFcRating]
   pos = targetOffset
-  rendObj = ROBJ_TEXT
-  color
+  padding = const [hdpx(10), hdpx(30)]
   opacity = 1.0
-  text = targetUnitName.get()
+  valign = ALIGN_CENTER
+  flow = FLOW_HORIZONTAL
+  gap
+  children = [
+    canTargetGiveFcRating.get() ? fcIcon : null
+    {
+      rendObj = ROBJ_TEXT
+      color
+      text = targetUnitName.get()
+    }.__update(fontTiny)
+  ]
   animations = nameOpacityAnimations
-}.__update(fontTiny)
+}
 
 let targetSelectionProgress = @() {
-  watch = [hasTarget, hasTargetName, cooldownTime, cooldownEndTime, targetUnitName]
+  watch = [hasTargetName, cooldownTime, cooldownEndTime]
   transform = defTransform
   behavior = Indicator
   halign = ALIGN_CENTER
@@ -153,7 +176,7 @@ let targetSelectionProgress = @() {
   children = !hasTargetName.get() ? null
     : [
         targetName
-        mkTargetSelectionData(cooldownEndTime.get(), cooldownTime.get(), calc_str_box(targetUnitName.get(), fontTiny))
+        mkTargetSelectionData(cooldownEndTime.get(), cooldownTime.get())
       ]
 }
 

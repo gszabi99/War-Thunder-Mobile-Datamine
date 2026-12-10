@@ -47,6 +47,7 @@ let fakeUnseenPurchases = {
       { id = "april_fools_unit_3", gType = "battleMod", count = 36000 },
       { id = "april_fools_unit_4", gType = "battleMod", count = 36000 },
       { id = "main_s39", gType = "bpPoints", count = 75 },
+      { id = "lb_air_fightclub_top_1_persent", gType = "medal", count = 0 },
     ]
   }
 }

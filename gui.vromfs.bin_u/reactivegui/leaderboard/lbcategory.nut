@@ -1,6 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%rGui/leaderboard/lbConst.nut" import *
-from "%rGui/leaderboard/lbDataType.nut" import NUM, PLACE, NICKNAME, RATING, WIN_TEXT
+from "%rGui/leaderboard/lbDataType.nut" import NUM, PLACE, NICKNAME, RATING, WIN_TEXT, FC_RATING, FC_TODAY_BONUS, TEXT
 
 
 function getRowValue(rowData, field) {
@@ -147,6 +147,14 @@ let categories = {
     relWidth = 0.8
   }
 
+  FC_PRIZE = {
+    field = "idx"
+    dataType = PLACE
+    locId = "lb/prize"
+    icon = "ui/gameuiskin#lb_prize_icon.svg"
+    relWidth = 1.2
+  }
+
   INDEX = {
     field = "idx",
     dataType = PLACE,
@@ -156,6 +164,52 @@ let categories = {
   LOG_TIME = {
     icon = "ui/gameuiskin#lb_log_time.svg"
     locId = "lb/log_time"
+    relWidth = 1.2
+  }
+
+  fight_club_rating_best = {
+    dataType = FC_RATING
+    icon = "ui/gameuiskin#lb_rating_icon.svg"
+    iconScale = 1.1
+    locId = "lb/fightClubBestRating"
+    hintLocId = "lb/hint/fightClubBestRating"
+    relWidth = 1.2
+  }
+
+  fight_club_rating = {
+    dataType = FC_RATING
+    icon = "ui/gameuiskin#fight_club.svg"
+    locId = "lb/fightClubRating"
+    hintLocId = "lb/hint/fightClubRating"
+    relWidth = 1.2
+  }
+
+  fight_club_last_time = {
+    dataType = FC_TODAY_BONUS
+    icon = "ui/gameuiskin#lb_daily_rating_received.svg"
+    iconScale = 1.15
+    locId = "lb/fightClubTodayBonus"
+    hintLocId = "lb/hint/fightClubTodayBonus"
+    relWidth = 1.2
+  }
+
+  FC_RATING_DIFF = {
+    dataType = FC_RATING
+    icon = "ui/gameuiskin#fight_club.svg"
+    locId = "lb/fightClubRatingDiff"
+    relWidth = 1.2
+  }
+
+  FC_ACTION = {
+    dataType = TEXT
+    icon = "ui/gameuiskin#lb_victory_icon.svg"
+    locId = "lb/fightClubRatingDiffReason"
+    relWidth = 2.4
+  }
+
+  FC_RATING_DIFF_TIME = {
+    icon = "ui/gameuiskin#lb_log_time.svg"
+    locId = "lb/fightClubRatingDiffTime"
     relWidth = 1.2
   }
 }.map(makeType)

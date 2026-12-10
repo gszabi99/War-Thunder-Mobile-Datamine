@@ -10,6 +10,7 @@ const SLOT_EXP_TANKS = "slot_exp_tanks"
 const SLOT_EXP_AIR = "slot_exp_air"
 
 const NYBOND = "nybond"
+const NYTOKEN = "nytoken"
 const LUNARBOND = "lunarbond"
 const APRILBOND = "aprilbond"
 const APRILINTEL = "aprilintel"
@@ -56,6 +57,7 @@ let currenciesRes = {
   SLOT_EXP_AIR
 
   NYBOND
+  NYTOKEN
   LUNARBOND
   APRILBOND
   APRILINTEL

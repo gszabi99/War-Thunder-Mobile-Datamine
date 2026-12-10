@@ -28,10 +28,15 @@ let types = {
   PLACE             = { getTextImpl = @(v) (v + 1).tostring() }
   RATING            = { getTextImpl = @(v) (0.01 * v + 0.5).tointeger() }
   WIN_TEXT          = { getTextImpl = @(v) loc(resultLocIds?[v] ?? defResulLocId) }
+  TEXT              = {}
 
   NICKNAME = {
-    getNotAvailableText = @(value) value ? null : "-"
+    getNotAvailableText = @(value) value != null ? null : ""
   }
+
+  FC_RATING         = { getTextImpl = @(v) (v + 0.5).tointeger(),
+    getNotAvailableText = @(value) value == null || value < 0 ? loc("leaderboards/forming") : null }
+  FC_TODAY_BONUS    = { getTextImpl = @(_) "-" } 
 }.map(makeType)
 
 return types

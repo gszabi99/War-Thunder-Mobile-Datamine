@@ -49,11 +49,13 @@ let epPresentation = {
   },
   [EP_COMMON] = {
     name = @() loc("eventPass")
-    icon = @(eventName) $"ui/gameuiskin#event_pass_icon_{eventName}.avif"
+    icon = @(eventName) getEpPresentation(eventName)?.icon
+      ?? $"ui/gameuiskin#event_pass_icon_{eventName}.avif"
   },
   [EP_VIP] = {
     name = @() loc("eventPassVIP")
-    icon = @(eventName) $"ui/gameuiskin#event_pass_icon_{eventName}_vip.avif"
+    icon = @(eventName) getEpPresentation(eventName)?.iconVip
+      ?? $"ui/gameuiskin#event_pass_icon_{eventName}_vip.avif"
   },
 }
 let getPresentationByType = @(epType) epPresentation?[epType] ?? epPresentation[EP_NONE]

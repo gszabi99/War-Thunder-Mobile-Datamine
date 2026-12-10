@@ -8,6 +8,7 @@ from "%appGlobals/clientState/initialState.nut" import isOfflineMenu
 from "%appGlobals/config/collectionPresentation.nut" import getCollectionPresentation
 from "%appGlobals/config/eventSeasonPresentation.nut" import getEventPresentation
 from "%appGlobals/config/passPresentation.nut" import getOPPresentation
+from "%appGlobals/config/fightClubPresentation.nut" import getFightClubPresentation
 from "%appGlobals/loginState.nut" import isOnlineSettingsAvailable
 from "%appGlobals/openForeignMsgBox.nut" import openFMsgBox
 from "%appGlobals/pServer/profile.nut" import hasProfileUnits
@@ -26,6 +27,7 @@ from "%rGui/event/eventState.nut" import openEventInfo, specialEvents, MAIN_EVEN
 from "%rGui/event/gmEventState.nut" import curGmList, getGameModePresentationByMode
 import "%rGui/event/shouldShowEventMechanics.nut" as shouldShowEventMechanics
 from "%rGui/event/treeEvent/treeEventState.nut" import hasTreeMap, openedTreeEventId
+from "%rGui/fightClub/fightClubState.nut" import hasActiveFc, curFcId, FIGHT_CLUB_EVENT_ID, hasPurchasedActiveFc
 from "%rGui/gameModes/gameModeState.nut" import separateEventModes
 from "%rGui/navState.nut" import scenesOrder
 from "%rGui/quests/questsState.nut" import tabIdToOpen, questsCfg, questsBySection
@@ -51,6 +53,9 @@ let BATTLE_TAB_MODE_IDX = {
   [BATTLE_TAB_3] = 2,
 }
 const LEADERBOARD_TAB = "leaderboard_tab"
+const FC_REWARDS_TAB = "fc_rewards_tab"
+const FC_LEADERBOARD_TAB = "fc_leaderboard"
+const FC_HISTORY_TAB = "fc_history"
 const COLLECTION_TAB = "collection"
 
 const SEASON_SCENE_ID = "seasonScene"
@@ -65,10 +70,10 @@ let openedSeasonHelpWndId = mkWatched(persist, "openedSeasonHelpWndId", null)
 let isSeasonSceneTop = Computed(@() scenesOrder.get()?[scenesOrder.get().len() - 1] == SEASON_SCENE_ID)
 
 let seasonTabs = [ QUESTS_TAB, BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, COLLECTION_TAB,
-  PASS_SCENE, PASS_OBSOLETE_SCENE, LOOTBOX_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
+  PASS_SCENE, PASS_OBSOLETE_SCENE, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
 ]
 let seasonTabPriority = [ PASS_SCENE, PASS_OBSOLETE_SCENE, QUESTS_TAB, BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3,
-  MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
+  MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
 ]
 
 let questTabsByEventId = {
@@ -113,8 +118,10 @@ let mkBattleModeTabVisible = @(tabId) {
     && isBattleModeTabVisible(curEvent.get(), tabId, separateEventModes.get(), specialEvents.get()))
 }
 
-let isLeaderboardTabVisible = @(eventId, isEActive, isOActive, specEvents)
-  eventId == MAIN_EVENT_ID && getIsEventActive(eventId, isEActive, isOActive, specEvents)
+let fcTabsVisibility = {
+  calcByEventId = @(id) id == FIGHT_CLUB_EVENT_ID && hasActiveFc.get()
+  watched = Computed(@() curEvent.get() == FIGHT_CLUB_EVENT_ID && hasActiveFc.get())
+}
 
 let isSeasonTabVisible = {
   [MAP_TAB] = {
@@ -169,11 +176,17 @@ let isSeasonTabVisible = {
   [BATTLE_TAB] = mkBattleModeTabVisible(BATTLE_TAB),
   [BATTLE_TAB_2] = mkBattleModeTabVisible(BATTLE_TAB_2),
   [BATTLE_TAB_3] = mkBattleModeTabVisible(BATTLE_TAB_3),
+  [FC_REWARDS_TAB] = fcTabsVisibility,
+  [FC_LEADERBOARD_TAB] = fcTabsVisibility,
+  [FC_HISTORY_TAB] = {
+    calcByEventId = @(id) id == FIGHT_CLUB_EVENT_ID && hasPurchasedActiveFc.get()
+    watched = Computed(@() curEvent.get() == FIGHT_CLUB_EVENT_ID && hasPurchasedActiveFc.get())
+  },
   [LEADERBOARD_TAB] = {
-    calcByEventId = @(id) shouldShowEventMechanics.get() && has_leaderboard.get()
-      && isLeaderboardTabVisible(id, isEventActive.get(), isOPSeasonActive.get(), specialEvents.get())
-    watched = Computed(@() shouldShowEventMechanics.get() && has_leaderboard.get()
-      && isLeaderboardTabVisible(curEvent.get(), isEventActive.get(), isOPSeasonActive.get(), specialEvents.get()))
+    calcByEventId = @(id) id == MAIN_EVENT_ID && shouldShowEventMechanics.get() && has_leaderboard.get()
+       && isEventActive.get()
+    watched = Computed(@() curEvent.get() == MAIN_EVENT_ID && shouldShowEventMechanics.get() && has_leaderboard.get()
+      && isEventActive.get())
   },
 }
 
@@ -206,6 +219,8 @@ let bgScene = Computed(function() {
     return getOPPresentation(OPCampaign.get())
   if (eventId == "")
     return getEventPresentation(getEventPresentationId(MAIN_EVENT_ID, eventSeason.get(), allSpecialEvents.get()))
+  if (eventId == FIGHT_CLUB_EVENT_ID)
+    return getFightClubPresentation(curFcId.get())
 
   let eventPresentation = getEventPresentation(getEventPresentationId(eventId, eventSeason.get(), allSpecialEvents.get()))
 
@@ -369,6 +384,9 @@ return {
   EVENT_SHOP_TAB
   LOOTBOX_TAB
   MAP_TAB
+  FC_REWARDS_TAB
+  FC_LEADERBOARD_TAB
+  FC_HISTORY_TAB
   LEADERBOARD_TAB
   COLLECTION_TAB
   SEASON_SCENE_ID

@@ -25,6 +25,7 @@ from "%rGui/mainMenu/balanceComps.nut" import mkItemsBalance
 from "%rGui/mainMenu/chooseCampaignWnd.nut" import onCampaignChange
 from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonWithSquadManagement
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 from "%rGui/rewards/rewardPlateComp.nut" import REWARD_STYLE_MEDIUM
 from "%rGui/seasonScene/seasonSceneState.nut" import closeSeasonScene
 from "%rGui/shop/bqPurchaseInfo.nut" import PURCH_SRC_EVENT, PURCH_TYPE_LOOTBOX, mkBqPurchaseInfo
@@ -234,7 +235,8 @@ let toBattleHint = @(battleCampaign, itemsByGameMode, eventName) battleCampaign 
 let mkToBattleButton = @(gameMode, modeName, campaign) mkToBattleButtonWithSquadManagement(
   function() {
     sendNewbieBqEvent("pressToBattleEventButton", { status = "online_battle", params = modeName })
-    if (tryOpenQueuePenaltyWnd(campaign, gameMode, { id = "queueToGameMode", modeId = gameMode.gameModeId }))
+    if (tryOpenQueueGameVersionWnd(campaign, gameMode)
+          || tryOpenQueuePenaltyWnd(campaign, gameMode, { id = "queueToGameMode", modeId = gameMode.gameModeId }))
       return
     eventbus_send("queueToGameMode", { modeId = gameMode.gameModeId })
   },

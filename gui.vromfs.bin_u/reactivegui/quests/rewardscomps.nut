@@ -49,7 +49,9 @@ let buttonDots = @(pointsSize, pointsGap) {
   children = array(3, rewardsListIcon(pointsSize))
 }
 
-let mkRewardsListBtn = @(rewards, style, isQuestFinished = false) {
+let mkRewardsListBtn = @(rewards, startIdx, style, isQuestFinished = false) {
+  key = {}
+  animations = opacityAnims(aTimeInfoItem, REWARD_INTERVAL * (startIdx + 1))
   children = [
     mkCustomButton(buttonDots(style.pointsSize, style.pointsGap), @() openRewardsList(rewards, isQuestFinished),
       mergeStyles(COMMON, { ovr = { size = [style.boxSize, style.boxSize], minWidth = style.boxSize } }))
@@ -190,7 +192,7 @@ function mkRewardsPreview(rewards, isQuestFinished, maxSlotsCount = REWARDS_PREV
   foreach (idx, r in rewards) {
     rewardsSize += r.slots
     if (rewardsSize > maxSlotsCount || (rewardsSize == maxSlotsCount && rewards.len() > idx + 1))
-      return res.append(mkRewardsListBtn(rewards, style, isQuestFinished))
+      return res.append(mkRewardsListBtn(rewards, idx, style, isQuestFinished))
     res.append(mkQuestRewardPlate(r, idx, rewards, isQuestFinished, style))
   }
   return res

@@ -861,7 +861,6 @@
       "sound_path": "tanks/weapon_tanks/atgm",
       "sound_pathStudio": "ground/weapon/atgm",
       "sound": "atgm_TOW",
-      "sound_inside": "atgm_TOW_interior",
       "recoilMultiplier": 0.05,
       "stabilityRicochetModifier": {
         "mod1": [
@@ -903,6 +902,7 @@
           2.0
         ],
         "shellAnimation": "video/shells_animations/atgm_tandem.ivf",
+        "shellCollision": true,
         "maxDeltaAngle": 0.03,
         "dragCx": 0.027,
         "length": 1.607,
@@ -945,8 +945,6 @@
           1000.0
         ],
         "hitPower": 260.0,
-        "fuseDelayDist": 0.05,
-        "explodeTreshold": 0.1,
         "distanceFuse": false,
         "rendinstDamageRadius": 5.0,
         "statType": "",
@@ -962,6 +960,8 @@
           0.0,
           0.0
         ],
+        "fuseDelayDist": 0.4,
+        "explodeTreshold": 0.01,
         "stabilityRicochetModifier": {
           "mod1": [
             0.0,
@@ -979,8 +979,72 @@
         "pressureDamage": {
           "damageType": "pressure"
         },
-        "kineticDamage": {
-          "damageType": "tandemPrecharge"
+        "DamageParts": {
+          "body": {
+            "hp": 50.0,
+            "armorClass": "tank_structural_steel",
+            "armorThickness": 1.0
+          }
+        },
+        "DamageEffects": {
+          "part": {
+            "name": "body",
+            "onHit": [
+              {
+                "shellState": "inFlight",
+                "expl": 1.0
+              },
+              {
+                "shellState": "onUnit",
+                "damageType": "generic",
+                "expl": 0.05,
+                "fire": 0.45,
+                "break": 0.5,
+                "damage": 3.0,
+                "fHitCritical": true
+              },
+              {
+                "shellState": "onUnit",
+                "damageType": "generic",
+                "expl": 0.5,
+                "fire": 0.3,
+                "break": 0.2,
+                "damage": 30.0,
+                "fHitCritical": true
+              },
+              {
+                "shellState": "onUnit",
+                "damageType": "explosion",
+                "expl": 0.45,
+                "fire": 0.45,
+                "break": 0.1,
+                "damage": 50.0,
+                "fHitCritical": true
+              },
+              {
+                "shellState": "onUnit",
+                "damageType": "cumulative",
+                "expl": 0.4,
+                "fire": 0.4,
+                "break": 0.1,
+                "damage": 100.0,
+                "fHitCritical": true
+              }
+            ],
+            "onKill": [
+              {
+                "shellState": "inFlight",
+                "destruction": 1.0
+              },
+              {
+                "shellState": "onUnit",
+                "expl": 0.05,
+                "fire": 0.05,
+                "break": 0.9,
+                "fHitCritical": true
+              }
+            ]
+          }
         },
         "collisions": {
           "default": {
@@ -1084,16 +1148,6 @@
             7000.0
           ]
         },
-        "armorpower": {
-          "ArmorPower0m": [
-            5.0,
-            10.0
-          ],
-          "ArmorPower10000m": [
-            4.0,
-            10000.0
-          ]
-        },
         "cumulativeDamage": {
           "armorPower": 800.0,
           "distance": 7.5,
@@ -1107,6 +1161,19 @@
             "tracer": "152mmRed",
             "trail": "noTrail"
           }
+        },
+        "kineticDamage": {
+          "damageType": "tandemPrecharge"
+        },
+        "armorpower": {
+          "ArmorPower0m": [
+            50.0,
+            10.0
+          ],
+          "ArmorPower10000m": [
+            50.0,
+            10000.0
+          ]
         }
       }
     }

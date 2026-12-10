@@ -8,6 +8,7 @@ from "%appGlobals/clientState/missionState.nut" import battleCampaign
 import "%appGlobals/decorators/avatars.nut" as getAvatarImage
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/pServer/unitCfgByTagName.nut" import getUnitCfgByTagName
+from "%rGui/fightClub/fcBattleState.nut" import fcState, fcStateByUserId
 from "%rGui/hud/hudEventManager.nut" import subscribeHudEvent
 from "%rGui/hudHints/hintCtors.nut" import mkGradientBlock, failBgColor
 import "%rGui/hudHints/hudMessagesUnitTypesMap.nut" as hudMessagesUnitTypesMap
@@ -19,6 +20,8 @@ import "%rGui/unit/unitFake.nut" as unitFake
 
 const premIconSize = hdpxi(56)
 const gradPadding = hdpx(100)
+const fcIconSize = hdpxi(50)
+const gap = hdpx(20)
 
 let killData = mkWatched(persist, "killData", null)
 isUnitAlive.subscribe(@(v) v ? killData.set(null) : null)
@@ -53,6 +56,16 @@ let info = Computed(function() {
   })
 })
 
+let isKillFitToFc = Computed(function() {
+  if (fcState.get() == null)
+    return false
+  let { killer = null, unitName = "", victimUnitName = "" } = killData.get()
+  if (killer == null || victimUnitName not in fcState.get().fc_units)
+    return false
+  let { fc_units = null } = fcStateByUserId.get()?[killer.userId.tointeger()]
+  return unitName in fc_units
+})
+
 let isKillerInfoVisible = Computed(@() !isUnitAlive.get() && info.get() != null)
 
 subscribeHudEvent("HudMessage", function(data) {
@@ -82,7 +95,13 @@ let premiumMark = {
   image = Picture($"ui/gameuiskin#premium_active.svg:{premIconSize}:{premIconSize}:K:P")
 }
 
-function hintContent(infoV) {
+let fcIcon = {
+  size = fcIconSize
+  rendObj = ROBJ_IMAGE
+  image = Picture($"ui/gameuiskin#fight_club_colored.svg:{fcIconSize}")
+}
+
+function hintContent(infoV, isFcKill) {
   let { killerUnit, killerHasPremium, killer, killerAvatar } = infoV
   let name = killer.name
   return {
@@ -91,18 +110,28 @@ function hintContent(infoV) {
     children = [
       {
         flow = FLOW_HORIZONTAL
+        gap
         valign = ALIGN_CENTER
-        gap = hdpx(20)
         children = [
           {
+            size = FLEX_V
             flow = FLOW_VERTICAL
             gap = -hdpx(8)
+            halign = ALIGN_RIGHT
             children = [
               mkText(loc("hud/killer"), fontTinyShaded, 0xA0A0A0A0)
-              mkText(name, fontByPlateWidth(name))
+              {
+                flow = FLOW_HORIZONTAL
+                valign = ALIGN_CENTER
+                children = [
+                  killerHasPremium ? premiumMark : null
+                  mkText(name, fontByPlateWidth(name))
+                ]
+              }
+              { size = flex() }
+              isFcKill ? fcIcon : null
             ]
           }
-          killerHasPremium ? premiumMark : null
           {
             size = hdpxi(150)
             rendObj = ROBJ_IMAGE
@@ -110,7 +139,7 @@ function hintContent(infoV) {
           }
         ]
       }
-      { size = const [0, hdpx(20)] }
+      { size = const [0, gap] }
       mkSingleUnitPlate(killerUnit)
     ]
   }
@@ -121,13 +150,13 @@ function killerInfo() {
   if (info.get() == null)
     return { watch = info }
 
-  let content = hintContent(info.get())
+  let content = hintContent(info.get(), isKillFitToFc.get())
   return {
-    watch = info
+    watch = [info, isKillFitToFc]
     key
     hplace = ALIGN_RIGHT
     pos = const [gradPadding, 0]
-    children = mkGradientBlock(failBgColor, content, calc_comp_size(content)[0] + 2 * gradPadding)
+    children = mkGradientBlock(failBgColor, content, calc_comp_size(content)[0] + 2 * gradPadding, gap)
   }
 }
 

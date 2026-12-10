@@ -42,6 +42,7 @@ from "%rGui/gameModes/offlineBattlesState.nut" import runOfflineBattle, openOffl
 from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonWithSquadManagement
 from "%rGui/navState.nut" import registerScene
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 from "%rGui/replay/lastReplayState.nut" import hasUnsavedReplay
 import "%rGui/replay/saveReplayWindow.nut" as saveReplayWindow
 from "%rGui/seasonScene/seasonSceneState.nut" import openSeasonScene, LOOTBOX_TAB, MAP_TAB, openGmEventWnd
@@ -204,7 +205,10 @@ let toBattleButton = @(gmId, campaign)
       return
     sendNewbieBqEvent("pressToBattleButtonDebriefing", { status = "online_battle" })
     isNoExtraScenesAfterDebriefing.set(true)
-    let nextAction = @() tryOpenQueuePenaltyWnd(campaign, allGameModes.get()?[gmId], { id = cbId, gmId }) ? null : toBattle(gmId)
+    let nextAction = @() (tryOpenQueueGameVersionWnd(campaign, allGameModes.get()?[gmId])
+      || tryOpenQueuePenaltyWnd(campaign, allGameModes.get()?[gmId], { id = cbId, gmId }))
+          ? null
+          : toBattle(gmId)
     if (needRateGame.get())
       requestShowRateGame(nextAction)
     else

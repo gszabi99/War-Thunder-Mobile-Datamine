@@ -20,6 +20,7 @@ let tuningStateDefault = {
     textWidth = 1.0
     fontSize = (fontsList.findvalue(@(f) f?.isDefault ?? false) ?? fontsList[0]).id
     bulletsRight = false
+    squadChatVisible = true
   }
   customOptions = {
     doublePrimaryGuns = true

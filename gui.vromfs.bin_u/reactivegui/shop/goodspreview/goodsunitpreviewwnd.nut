@@ -29,6 +29,7 @@ from "%rGui/mainMenu/gamercard.nut" import mkCurrenciesBtns
 from "%rGui/mainMenu/toBattleButton.nut" import mkRentBattlesButton, queueCurRandomBattleMode
 from "%rGui/navState.nut" import registerScene
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 from "%rGui/rewards/rewardPlateComp.nut" import mkRewardReceivedMark
 from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_TINY
 from "%rGui/rewards/rewardViewInfo.nut" import isEmptyByRType
@@ -578,7 +579,8 @@ let leftBlock = {
       children = rentalCd.get() <= 0 || battleRentInfo.get() == null ? null
         : mkRentBattlesButton(rentalCd.get(), previewGoodsUnit.get().campaign, function() {
             sendNewbieBqEvent("pressToBattleButtonUnitPreview", { status = "online_battle" })
-            if (tryOpenQueuePenaltyWnd(previewGoodsUnit.get().campaign, randomBattleMode.get(), cbId))
+            if (tryOpenQueueGameVersionWnd(previewGoodsUnit.get().campaign, randomBattleMode.get())
+                  || tryOpenQueuePenaltyWnd(previewGoodsUnit.get().campaign, randomBattleMode.get(), cbId))
               return
             showNoPremMessageIfNeed(@() queueCurRandomBattleMode())
           })

@@ -577,13 +577,13 @@ function checkAndBattle() {
 }
 
 let buttons = @() {
-  watch = [needCancel, isRespawnStarted, selSlot, selSlotUnitType, isGamepad]
+  watch = [needCancel, isRespawnStarted, selSlot, selSlotUnitType, isGamepad, hudCustomRules]
   vplace = ALIGN_BOTTOM
   valign = ALIGN_BOTTOM
   flow = FLOW_HORIZONTAL
   gap
   children = [
-    selSlotUnitType.get() != AIR ? null
+    selSlotUnitType.get() != AIR || hudCustomRules.get()?.hideWeaponPresets ? null
       : iconButtonPrimary("ui/gameuiskin#icon_weapon_preset.svg", @() openUnitWeaponPresetWnd(selSlot.get()), {
         ovr = {
           size = isGamepad.get()

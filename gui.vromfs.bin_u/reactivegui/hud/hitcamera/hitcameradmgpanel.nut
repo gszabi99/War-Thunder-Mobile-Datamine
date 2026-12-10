@@ -10,8 +10,9 @@ from "%rGui/style/hudColors.nut" import hudWhiteColor, hudBlackColor, hudCoralRe
 
 
 let iconBgSizeBase = evenPx(44)
-let iconSizeBase = evenPx(30)
+let iconSizeBase = evenPx(38)
 let bigIconSizeBase = evenPx(40)
+const iconBgColor = 0x33000000
 
 const HIDDEN = -1
 const NONE = 0
@@ -171,9 +172,7 @@ function mkDmgPart(icon, iconSize, iconBgSize, status) {
             size = iconBgSize
             rendObj = ROBJ_IMAGE
             image = bgPicture
-            color = status.get() == NONE ? 0x33000000
-              : status.get() == KILLED ? 0XFF541613
-              : 0xAA000000
+            color = iconBgColor
           }
           {
             size = iconSize
@@ -204,9 +203,7 @@ function mkDmgPartWithBroken(icon, brokenIcon, iconSize, iconBgSize, status) {
             size = iconBgSize
             rendObj = ROBJ_IMAGE
             image = bgPicture
-            color = status.get() == NONE ? 0x33000000
-              : isBrokenOrKilled ? 0xFF000000
-              : 0xAA000000
+            color = iconBgColor
           }
           {
             size = iconSize

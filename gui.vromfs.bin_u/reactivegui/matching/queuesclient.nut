@@ -1,6 +1,7 @@
 from "%globalsDarg/darg_library.nut" import *
 from "dagor.time" import get_time_msec
 from "dagor.workcycle" import deferOnce, resetTimeout
+from "app" import get_game_version_str
 from "eventbus" import eventbus_send, eventbus_subscribe
 from "guiMission" import get_meta_mission_info_by_name
 from "guiOptions" import get_gui_option, addUserOption
@@ -8,7 +9,7 @@ from "matching.errors" import SERVER_ERROR_REQUEST_REJECTED, SERVER_ERROR_NOT_IN
 from "%sqstd/underscore.nut" import isEqual
 from "%appGlobals/clustersState.nut" import REACHABILITY_CHECK_TIMEOUT_SEC
 from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
-from "%appGlobals/gameModes/gameModes.nut" import allGameModes
+from "%appGlobals/gameModes/gameModes.nut" import allGameModes, gameModeQueueGroups
 from "%appGlobals/loginState.nut" import isMatchingConnected
 from "%rGui/matching/matchingApi.nut" import matchingRequest, matchingRegisterHandler, matching_subscribe
 from "%appGlobals/openForeignMsgBox.nut" import openFMsgBox
@@ -22,15 +23,17 @@ import "%appGlobals/queueState.nut" as queueState
 from "%appGlobals/squadState.nut" import isInSquad, squadMembers, isSquadLeader, squadLeaderCampaign, queueDataCheckTime
 from "%appGlobals/teams.nut" import TEAM_ANY
 from "%appGlobals/userstats/serverTime.nut" import serverTime
+from "%rGui/queue/queueGameVersion.nut" import isActualVersionNonUpdatable
 from "%rGui/battleData/queueData.nut" import queueData, isQueueDataActual, actualizeQueueData, curUnitInfo
 from "%rGui/battleData/userstatStats.nut" import isStatsActual, actualizeStats, allowSendOldStats, oldStatSendTime
+from "%rGui/style/stdColors.nut" import userlogTextColor
 from "optimalClusters.nut" import isHostsReachabilityValid, requestHostsReachability, getClustersAndHostsForQueue
 import "showMatchingError.nut" as showMatchingError
 
 
 let logQ = log_with_prefix("[QUEUE] ")
 let { curQueue, isInQueue, curQueueState, queueStates, jwtUserstat,
-  QS_REQUEST_STATS, QS_ACTUALIZE, QS_CHECK_PENALTY, QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS,
+  QS_REQUEST_STATS, QS_ACTUALIZE, QS_CHECK_GAME_VERSION, QS_CHECK_PENALTY, QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS,
     QS_JOINING, QS_IN_QUEUE, QS_LEAVING
 } = queueState
 
@@ -64,13 +67,17 @@ function actualizeSquadQueueOnce() {
   queueDataCheckTime.set(serverTime.get())
 }
 
-function findFirstGameMode(allGms, queueParams) {
+function isModeFitParams(m, queueParams) {
   let { mode = null, game_modes_list = null } = queueParams
-  if (mode != null)
-    return allGms?.findvalue(@(m) m.name == mode)
-  if (game_modes_list != null)
-    return allGms?[game_modes_list.findvalue(@(id) id in allGms)]
-  return null
+  return (mode != null && m.name == mode) || (game_modes_list != null && game_modes_list.contains(m.gameModeId))
+}
+
+function getGameModeGroupsByParams(gameModeQueueGroupsV, queueParams) {
+  let res = []
+  foreach (group in gameModeQueueGroupsV)
+    if (null != group.findvalue(@(m) isModeFitParams(m, queueParams)))
+      res.extend(group)
+  return res.sort(@(a, b) (a?.name ?? "") <=> (b?.name ?? ""))
 }
 
 function isModeInParams(modeName, allGms, queueParams) {
@@ -85,13 +92,12 @@ function isModeInParams(modeName, allGms, queueParams) {
 function tryWriteMembersData() {
   let playersUpd = {}
   let campaign = squadLeaderCampaign.get()
-  let curGm = findFirstGameMode(allGameModes.get(), curQueue.get()?.params)
-  let { penaltyId = "" } = curGm?.mission_decl
+  let modeList = getGameModeGroupsByParams(gameModeQueueGroups.get(), curQueue.get()?.params)
 
-  foreach(uid, m in squadMembers.get()) {
+  foreach (uid, m in squadMembers.get()) {
     if (uid == myUserId.get())
       continue
-    let { queueToken = "", statsToken = "", units = {} } = m
+    let { queueToken = "", statsToken = "", units = {}, gameVersion = null } = m
     if (queueToken == "") {
       logQ($"Squad member {uid} has invalid queue token. wait for validation.")
       actualizeSquadQueueOnce()
@@ -103,10 +109,10 @@ function tryWriteMembersData() {
       actualizeSquadQueueOnce()
       return
     }
+    let { crafts_info = null, penaltyEndTimeList = null } = payload
     let isSlots = (serverConfigs.get()?.campaignCfg[campaign].totalSlots ?? 0) > 0
     local unitInfo = units?[campaign]
-    let tokenUnitInfo = isSlots ? payload?.crafts_info.map(@(u) u.name)
-      : [payload?.crafts_info[0].name]
+    let tokenUnitInfo = isSlots ? crafts_info?.map(@(u) u.name) : [crafts_info?[0].name]
 
     if (!isEqual(unitInfo, tokenUnitInfo)) {
       logQ($"Squad member {uid} token unit ", tokenUnitInfo, " not same with unit ", unitInfo, ". wait for validation.")
@@ -114,8 +120,24 @@ function tryWriteMembersData() {
       return
     }
 
-    let penaltyEndTime = payload?.penaltyEndTimeList[penaltyId == "" ? campaign : penaltyId] ?? 0
-    if (penaltyEndTime > serverTime.get()) {
+    local needCheckByCampaign = false
+    foreach (mode in modeList) {
+      let { penaltyId = "", reqGameVersion = null } = mode?.mission_decl
+      if (!isActualVersionNonUpdatable(reqGameVersion, gameVersion)) {
+        openFMsgBox({ text = loc("multiplayer/queueIncorrectGameVersionSquad") })
+        curQueue.set(null)
+        return
+      }
+
+      if (penaltyId == "")
+        needCheckByCampaign = true
+      else if ((penaltyEndTimeList?[penaltyId] ?? 0) > serverTime.get()) {
+        openFMsgBox({ text = loc("multiplayer/queuePenaltySquad") })
+        curQueue.set(null)
+        return
+      }
+    }
+    if ((modeList.len() == 0 || needCheckByCampaign) && ((penaltyEndTimeList?[campaign] ?? 0) > serverTime.get())) {
       openFMsgBox({ text = loc("multiplayer/queuePenaltySquad") })
       curQueue.set(null)
       return
@@ -166,34 +188,61 @@ let queueSteps = {
 
   [QS_ACTUALIZE] = function() {
     if (isQueueDataActual.get())
-      setQueueState(QS_CHECK_PENALTY)
+      setQueueState(QS_CHECK_GAME_VERSION)
     else
       actualizeQueueData("onActiveQueueActualizeData")
   },
 
+  [QS_CHECK_GAME_VERSION] = function() {
+    let modeList = getGameModeGroupsByParams(gameModeQueueGroups.get(), curQueue.get()?.params)
+    let gameVersion = get_game_version_str()
+    foreach (mode in modeList) {
+      let { penaltyId = "", reqGameVersion = null } = mode?.mission_decl
+      if (!isActualVersionNonUpdatable(reqGameVersion, gameVersion)) {
+        curQueue.set(null)
+        openFMsgBox({
+          text = loc("multiplayer/queueIncorrectGameVersion/common", {
+            name = colorize(userlogTextColor,
+            penaltyId != ""
+              ? loc($"penaltyId/{penaltyId}")
+              : loc("penaltyId/campaign", { campaign = loc(getCampaignPresentation(mode?.campaign).headerLocId) }))
+          })
+        })
+        return
+      }
+    }
+
+    setQueueState(QS_CHECK_PENALTY)
+  },
+
   [QS_CHECK_PENALTY] = function() {
-    let curGm = findFirstGameMode(allGameModes.get(), curQueue.get()?.params)
-    let { penaltyId = "" } = curGm?.mission_decl
-    let byMissionPenaltyId = penaltyId != ""
-    if (!byMissionPenaltyId && curGm?.campaign == null)
-      return writeJwtData()
+    let modeList = getGameModeGroupsByParams(gameModeQueueGroups.get(), curQueue.get()?.params)
+    foreach (mode in modeList) {
+      let { penaltyId = "" } = mode?.mission_decl
+      let byMissionPenaltyId = penaltyId != ""
+      if (!byMissionPenaltyId && mode?.campaign == null)
+        continue
 
-    let mName = curGm?.mission_decl.missions_list.findindex(@(_) true) ?? curGm?.name ?? ""
-    if (get_meta_mission_info_by_name(mName)?.gt_ffa)
-      return writeJwtData()
+      let mName = mode?.mission_decl.missions_list.findindex(@(_) true) ?? mode?.name ?? ""
+      if (get_meta_mission_info_by_name(mName)?.gt_ffa)
+        continue
 
-    let { campaign, headerLocId } = getCampaignPresentation(curGm?.campaign)
-    let actPenaltyId = byMissionPenaltyId ? penaltyId : campaign
-    if ((servProfile.get()?.penalties[actPenaltyId].penaltyEndTime ?? 0) <= serverTime.get())
-      return writeJwtData()
+      let { campaign, headerLocId } = getCampaignPresentation(mode?.campaign)
+      let actPenaltyId = byMissionPenaltyId ? penaltyId : campaign
+      if ((servProfile.get()?.penalties[actPenaltyId].penaltyEndTime ?? 0) <= serverTime.get())
+        continue
 
-    curQueue.set(null)
-    openFMsgBox({
-      text = loc("multiplayer/queuePenalty/common",
-        { name = byMissionPenaltyId
-            ? loc($"penaltyId/{penaltyId}")
-            : loc("penaltyId/campaign", { campaign = loc(headerLocId) })})
-    })
+      curQueue.set(null)
+      openFMsgBox({
+        text = loc("multiplayer/queuePenalty/common",
+          { name = byMissionPenaltyId
+              ? loc($"penaltyId/{penaltyId}")
+              : loc("penaltyId/campaign", { campaign = loc(headerLocId) })})
+      })
+      return
+    }
+
+    writeJwtData()
   },
 
   [QS_ACTUALIZE_SQUAD] = function() {
@@ -257,7 +306,7 @@ isQueueDataActual.subscribe(function(v) {
   if (!v)
     return
   if (curQueueState.get() == QS_ACTUALIZE)
-    setQueueState(QS_CHECK_PENALTY)
+    setQueueState(QS_CHECK_GAME_VERSION)
   else if (curQueueState.get() == QS_CHECK_PENALTY)
     writeJwtData()
 })
@@ -300,7 +349,7 @@ squadMembers.subscribe(function(v) {
     tryWriteMembersData()
 })
 
-function joinQueue(params) {
+function joinQueue(params, queueContext = null) {
   if (isInQueue.get()) {
     logerr("Try to join new queue while in queue")
     return
@@ -310,7 +359,7 @@ function joinQueue(params) {
     jip = get_gui_option(USEROPT_ALLOW_JIP) ?? true
   }.__update(params)
   logQ("Request join queue: ", paramsExt)
-  curQueue.set({ state = QS_REQUEST_STATS, params = paramsExt })
+  curQueue.set({ state = QS_REQUEST_STATS, params = paramsExt, queueContext })
 }
 
 matching_subscribe("match.notify_queue_join", function(params) {

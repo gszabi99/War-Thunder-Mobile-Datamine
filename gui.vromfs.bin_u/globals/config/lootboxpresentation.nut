@@ -46,6 +46,10 @@ let customLootboxImages = {
   april_event_2026_ships      = "ui/gameuiskin/event_special_april_event_2026.avif"
   april_event_2026_air        = "ui/gameuiskin/event_special_april_event_2026.avif"
 
+  new_year_event_2027_tanks     = "ui/gameuiskin/new_year_2027_lootbox.avif"
+  new_year_event_2027_ships     = "ui/gameuiskin/new_year_2027_lootbox.avif"
+  new_year_event_2027_air       = "ui/gameuiskin/new_year_2027_lootbox.avif"
+
   halloween_event_2026_tanks = "ui/gameuiskin/halloween_2026_lootbox.avif"
   halloween_event_2026_ships = "ui/gameuiskin/halloween_2026_lootbox.avif"
   halloween_event_2026_air = "ui/gameuiskin/halloween_2026_lootbox.avif"
@@ -177,6 +181,10 @@ let customRouletteImages = {
   april_event_2026_ships = "ui/images/event_bg_event_april_2026.avif"
   april_event_2026_air   = "ui/images/event_bg_event_april_2026.avif"
 
+  new_year_event_2027_tanks     = "ui/bkg/login_bkg_new_year_2027.avif"
+  new_year_event_2027_ships     = "ui/bkg/login_bkg_new_year_2027.avif"
+  new_year_event_2027_air       = "ui/bkg/login_bkg_new_year_2027.avif"
+
   halloween_event_2026_tanks = "ui/images/event_bg_halloween_2026.avif"
   halloween_event_2026_ships = "ui/images/event_bg_halloween_2026.avif"
   halloween_event_2026_air = "ui/images/event_bg_halloween_2026.avif"
@@ -268,6 +276,10 @@ let lootboxPreviewBg = {
   april_event_2026_ships = { bg = "ui/images/event_bg_event_april_2026.avif" }
   april_event_2026_air   = { bg = "ui/images/event_bg_event_april_2026.avif" }
 
+  new_year_event_2027_tanks     = { bg = "ui/bkg/login_bkg_new_year_2027.avif", bgColor = 0xFF999999 }
+  new_year_event_2027_ships     = { bg = "ui/bkg/login_bkg_new_year_2027.avif", bgColor = 0xFF999999 }
+  new_year_event_2027_air       = { bg = "ui/bkg/login_bkg_new_year_2027.avif", bgColor = 0xFF999999 }
+
   halloween_event_2026_tanks = { bg = "ui/images/event_bg_halloween_2026.avif", bgColor = 0xFF999999 }
   halloween_event_2026_ships = { bg = "ui/images/event_bg_halloween_2026.avif", bgColor = 0xFF999999 }
   halloween_event_2026_air = { bg = "ui/images/event_bg_halloween_2026.avif", bgColor = 0xFF999999 }
@@ -327,12 +339,20 @@ let lootboxLocIdByNamePart = {
   ["_medium_season_"] = "lootbox/every_day_award_medium_pack",
   ["_big_season_"] = "lootbox/every_day_award_big_pack_1",
   ["_subbox_"] = "lootbox/lucky",
-  ["_fixed_"] = "lootbox/guaranteed"
+  ["_fixed_"] = "lootbox/guaranteed",
+  ["leagues_bronze_"] = "lootbox/leaguesBronze",
+  ["leagues_silver_"] = "lootbox/leaguesSilver",
+  ["leagues_gold_"] = "lootbox/leaguesGold",
+  ["leagues_platinum_"] = "lootbox/leaguesPlatinum"
 }
 
 let lootboxImageByNamePart = {
   ["_subbox_"] = "ui/gameuiskin/lucky_box.avif",
-  ["_fixed_"] = "ui/gameuiskin/guaranteed_box.avif"
+  ["_fixed_"] = "ui/gameuiskin/guaranteed_box.avif",
+  ["leagues_bronze_"] = "ui/gameuiskin#league_lootbox_bronze.avif",
+  ["leagues_silver_"] = "ui/gameuiskin#league_lootbox_silver.avif",
+  ["leagues_gold_"] = "ui/gameuiskin#league_lootbox_gold.avif",
+  ["leagues_platinum_"] = "ui/gameuiskin#league_lootbox_platinum.avif"
 }
 
 function getLootboxPreviewBg(name) {

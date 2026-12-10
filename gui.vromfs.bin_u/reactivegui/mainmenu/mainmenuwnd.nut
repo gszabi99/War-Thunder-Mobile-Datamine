@@ -38,6 +38,7 @@ from "%rGui/controlsMenu/gpActBtn.nut" import btnBEscUp
 import "%rGui/event/btnsOpenSpecialEvents.nut" as btnsOpenSpecialEvents
 from "%rGui/event/eventState.nut" import isFitSeasonRewardsRequirements, isEventActive, eventSeasonIdx
 import "%rGui/event/shouldShowEventMechanics.nut" as shouldShowEventMechanics
+from "%rGui/fightClub/fightClubState.nut" import FIGHT_CLUB_EVENT_ID, hasActiveFc
 from "%rGui/gameModes/newbieOfflineMissions.nut" import isNextBattleNewbieOffline
 from "%rGui/hudHints/lqTexturesWarning.nut" import lqTexturesWarningHangar
 from "%rGui/mainMenu/chooseCampaignWnd.nut" import chooseCampaignWnd
@@ -441,16 +442,25 @@ let toBattleButtonPlace = {
   flow = FLOW_VERTICAL
   children = [
     @() {
-      watch = [allow_clans, shouldShowEventMechanics]
+      watch = [allow_clans, shouldShowEventMechanics, hasActiveFc]
       size = FLEX_H
       halign = ALIGN_RIGHT
       flow = FLOW_VERTICAL
       gap = hdpx(20)
       children = [
+        !hasActiveFc.get() ? null
+          : translucentButton("ui/gameuiskin#fight_club.svg",
+              @() openSeasonScene(FIGHT_CLUB_EVENT_ID),
+              utf8ToUpper(loc("fightClub/short")),
+              null
+              {
+                iconMul = 0.65,
+                bitMask = COMMADN_STATE.LEFT
+              })
         allow_clans.get() && shouldShowEventMechanics.get() ? clansBtn() : null
         squadPanelFull
         battleItemsAndBoostersRow
-      ]
+      ].filter(@(v) v != null)
     }
     {
       size = [SIZE_TO_CONTENT, defButtonHeight]

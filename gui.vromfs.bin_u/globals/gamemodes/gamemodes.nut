@@ -51,7 +51,7 @@ let gameModeQueueGroups = Computed(function() {
     if (economicName != null)
       getSubArray(res, economicName).append(m)
   }
-  return res.filter(@(v) v.len() > 1)
+  return res
 })
 
 let getGameModeQueueGroup = @[pure, nodiscard](mode, gameModeQueueGroupsV)

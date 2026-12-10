@@ -1,5 +1,5 @@
 from "math" import max
-from "%appGlobals/currenciesState.nut" import WP, GOLD, WARBOND, EVENT_KEY, NYBOND, PLATINUM, APRILINTEL,
+from "%appGlobals/currenciesState.nut" import WP, GOLD, WARBOND, EVENT_KEY, NYBOND, NYTOKEN, PLATINUM, APRILINTEL,
   APRILMAPPIECE, APRILDOUBLON, BLACKFRIDAYBOND, HOTMAYBOND, INDEPENDENCEBOND, CHINABOND, RUSSIABOND, ANNIVERSARYBOND, ANNIVERSARYTOKEN,
   HALLOWEENBOND, HALLOWEENTOKEN, VALENTINEBOND, CANDYBOND, LOLLIPOPBOND, CHOCOLATEBOND, LUNARBOND, UKBOND, JAPANBOND, MAPTOKEN
 from "currencyPresentation.nut" import getBaseCurrency, getSeasonStr, getCurrencyBigIcon
@@ -31,9 +31,14 @@ let presentations = {
     { img = "shop_wolves_05.avif", amountAtLeast = 10000 }
   ],
   [NYBOND] = [
-    { img = "warbond_goods_christmas_01.avif", amountAtLeast = 0 }
-    { img = "warbond_goods_christmas_02.avif", amountAtLeast = 500 }
-    { img = "warbond_goods_christmas_03.avif", amountAtLeast = 1500 }
+    { img = "nybond_goods_2027_01.avif", amountAtLeast = 0 }
+    { img = "nybond_goods_2027_02.avif", amountAtLeast = 500 }
+    { img = "nybond_goods_2027_03.avif", amountAtLeast = 1500 }
+  ],
+  [NYTOKEN] = [
+    { img = "nytoken_goods_2027_01.avif", amountAtLeast = 0 }
+    { img = "nytoken_goods_2027_02.avif", amountAtLeast = 50 }
+    { img = "nytoken_goods_2027_03.avif", amountAtLeast = 150 }
   ],
   [APRILINTEL] = [
     { img = "aprilintel_goods_2026_01.avif", amountAtLeast = 0 }

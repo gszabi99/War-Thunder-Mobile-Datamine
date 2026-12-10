@@ -129,7 +129,7 @@ function resetScore() {
   scoreToShow.set(0.0)
 }
 
-function showScore(score, isAirfield) {
+function showScore(score, scoreReason) {
   clearTimer(resetScore)
   scoreAccumulated.set(scoreAccumulated.get() + score)
   scoreToShow.set((scoreAccumulated.get() - scoreShowed.get()).tointeger())
@@ -138,7 +138,7 @@ function showScore(score, isAirfield) {
       id = SCORE_HINT
       zOrder = Layers.Upper
       hType = "simpleTextWithIcon"
-      text = loc(isAirfield ? "exp_reasons/damage_airfield" : "exp_reasons/damage_zone", {score = scoreToShow.get()}),
+      text = loc($"exp_reasons/damage_{scoreReason}", {score = scoreToShow.get()}),
       icon = $"ui/gameuiskin#score_icon.svg"
       ttl = 3
     }, @(ev) ev?.id == SCORE_HINT)
@@ -147,7 +147,7 @@ function showScore(score, isAirfield) {
 }
 
 register_es("on_zone_damage_message",
-  { [EventZoneDamageMessage] = @(evt, _eid, _comp) showScore(evt.score, evt.isAirfield) },
+  { [EventZoneDamageMessage] = @(evt, _eid, _comp) showScore(evt.score, evt.scoreReason) },
   { comps_rq = [["server_player__userId", TYPE_UINT64]] })
 
 

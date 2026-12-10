@@ -3,7 +3,8 @@ from "app" import APP_ID
 from "console" import register_command
 from "dagor.workcycle" import setInterval, clearTimer, deferOnce
 from "%appGlobals/loginState.nut" import isLoggedIn
-from "%rGui/event/eventState.nut" import isEventActive
+from "%rGui/event/eventState.nut" import isEventActive, curEvent
+from "%rGui/fightClub/fightClubState.nut" import FIGHT_CLUB_EVENT_ID, allFcLbCfg, curFcId, getFcLbId
 from "%rGui/leaderboard/lbConfig.nut" import lbCfgById
 from "%rGui/leaderboard/lbStateBase.nut" import curLbData, curLbSelfRow, setLbRequestData, curLbErrName,
   refreshLbData, requestSelfRow, isLbRequestInProgress
@@ -13,13 +14,16 @@ from "%rGui/unlocks/userstat.nut" import userstatStats, mkSeasonInterval
 
 const REFRESH_PERIOD = 10.0
 const MAX_PAGE_PLACE = 1000
+const COMMON_LB_MIN_BATTLES = 5
 
 let curLbId = mkWatched(persist, "curLbId", null)
 let lbPage = mkWatched(persist, "lbPage", 0)
 let isLbBestBattlesOpened = mkWatched(persist, "isLbBestBattlesOpened", false)
 let isRefreshLbEnabled = mkWatched(persist, "isRefreshLbEnabled", false)
 
-let curLbCfg = Computed(@() lbCfgById?[curLbId.get()])
+let isFcLb = Computed(@() curEvent.get() == FIGHT_CLUB_EVENT_ID)
+let curLbCfg = Computed(@() !isFcLb.get() ? lbCfgById?[curLbId.get()]
+  : allFcLbCfg.get()?[getFcLbId(curFcId.get())])
 let lbMyPlace = Computed(@() (curLbSelfRow.get()?.idx ?? -2) + 1)
 let dbgMyPage = Watched(null)
 let lbMyPage = Computed(@() dbgMyPage.get()
@@ -95,9 +99,18 @@ function updateRefreshTimer() {
 updateRefreshTimer()
 isRefreshLbEnabled.subscribe(@(_) updateRefreshTimer())
 
+function isReady(rewardInfo, myPlace, totalPlaces) {
+  let { rType, progress } = rewardInfo
+  return myPlace <= 0 ? false
+    : progress == -1 ? true
+    : rType == "tillPlaces" ? progress >= myPlace
+    : rType == "tillPercent" && totalPlaces > 0 ? progress >= 100.0 * (myPlace - 1) / totalPlaces
+    : false
+}
+
 let ratingBattlesCount = Computed(@()
   userstatStats.get()?.stats[curLbCfg.get()?.lbTable].ratingSessions ?? -1)
-let minRatingBattles = Watched(5) 
+let minRatingBattles = Computed(@() isFcLb.get() ? 0 : COMMON_LB_MIN_BATTLES) 
 let bestBattles = Computed(@()
   userstatStats.get()?.stats[curLbCfg.get()?.lbTable]["$sessions"])
 let bestBattlesCount = Computed(@() bestBattles.get()?.len() ?? 0)
@@ -119,6 +132,7 @@ register_command(function(count, myPage, curPage) {
 return {
   isLbBestBattlesOpened
   isLbRequestInProgress
+  isFcLb
   curLbId
   curLbCfg
   curLbData
@@ -138,4 +152,7 @@ return {
   hasBestBattles
 
   isRefreshLbEnabled
+
+  isReady
+  mkIsReady = @(rewardInfo) Computed(@() isReady(rewardInfo, lbMyPlace.get(), lbTotalPlaces.get()))
 }

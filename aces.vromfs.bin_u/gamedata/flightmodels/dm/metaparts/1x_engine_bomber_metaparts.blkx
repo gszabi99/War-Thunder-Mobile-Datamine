@@ -39,6 +39,16 @@
         "cutPart": "spar_l_dm"
       },
       {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 0.7,
+        "cutPart": "spar_l_dm"
+      },
+      {
+        "conditionDamageType": "explosionBomb",
+        "conditionDamageRel": 0.7,
+        "cutPart": "spar_l_dm"
+      },
+      {
         "conditionDamageType": "collision",
         "conditionDamageRel": 0.8,
         "cutPart": "spar_l_dm"
@@ -63,6 +73,16 @@
       },
       {
         "conditionDamageType": "explosion",
+        "conditionDamageRel": 0.7,
+        "cutPart": "spar_r_dm"
+      },
+      {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 0.7,
+        "cutPart": "spar_r_dm"
+      },
+      {
+        "conditionDamageType": "explosionBomb",
         "conditionDamageRel": 0.7,
         "cutPart": "spar_r_dm"
       },
@@ -93,6 +113,16 @@
         "conditionDamageType": "explosion",
         "conditionDamageRel": 0.8,
         "cutPart": "spar_l_dm"
+      },
+      {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 0.8,
+        "cutPart": "spar_l_dm"
+      },
+      {
+        "conditionDamageType": "explosionBomb",
+        "conditionDamageRel": 0.8,
+        "cutPart": "spar_l_dm"
       }
     ]
   },
@@ -114,6 +144,16 @@
       },
       {
         "conditionDamageType": "explosion",
+        "conditionDamageRel": 0.8,
+        "cutPart": "spar_r_dm"
+      },
+      {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 0.8,
+        "cutPart": "spar_r_dm"
+      },
+      {
+        "conditionDamageType": "explosionBomb",
         "conditionDamageRel": 0.8,
         "cutPart": "spar_r_dm"
       }
@@ -145,6 +185,22 @@
           "spar_r_dm",
           "spar_l_dm"
         ]
+      },
+      {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 1.5,
+        "cutPart": [
+          "spar_r_dm",
+          "spar_l_dm"
+        ]
+      },
+      {
+        "conditionDamageType": "explosionBomb",
+        "conditionDamageRel": 1.5,
+        "cutPart": [
+          "spar_r_dm",
+          "spar_l_dm"
+        ]
       }
     ]
   },
@@ -162,6 +218,16 @@
     "effect": [
       {
         "conditionDamageType": "explosion",
+        "conditionDamageRel": 1.4,
+        "cutPart": "tail_dm"
+      },
+      {
+        "conditionDamageType": "explosionGun",
+        "conditionDamageRel": 1.4,
+        "cutPart": "tail_dm"
+      },
+      {
+        "conditionDamageType": "explosionBomb",
         "conditionDamageRel": 1.4,
         "cutPart": "tail_dm"
       },

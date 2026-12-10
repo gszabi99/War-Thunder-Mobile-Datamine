@@ -13,11 +13,10 @@ from "%rGui/mainMenu/gamercard.nut" import mkCurrenciesBtns
 from "%rGui/mainMenu/mainMenuState.nut" import isMainMenuAttached
 from "%rGui/navState.nut" import registerScene, setSceneBg
 from "%rGui/news/newsState.nut" import openNewsWndTagged
-from "%rGui/seasonScene/seasonHelpWnd.nut" import hasSeasonHelpWnd
 import "%rGui/seasonScene/seasonSceneContentCfg.nut" as sceneContentCfg
 from "%rGui/seasonScene/seasonSceneState.nut" import seasonSceneOpenCounter, seasonTabs, seasonTabIdx, seasonPageId,
   newsTag, PASS_OBSOLETE_SCENE, openSeasonTab, closeSeasonScene, bgScene, bgUnits, registerSeasonTabClose,
-  SEASON_SCENE_ID, openSeasonHelpWnd
+  SEASON_SCENE_ID
 from "%rGui/squad/squadChatBtn.nut" import squadChatBtn
 from "%rGui/style/gradients.nut" import mkGradientCtorRadial, gradTexSize
 from "%rGui/style/stdAnimations.nut" import wndSwitchAnim
@@ -152,10 +151,9 @@ let seasonHeader = headerGradientWithRightBlock(
     })
     function() {
       let pageId = seasonPageId.get()
-      let isVisible = sceneContentCfg?[pageId].isVisible
-      let hasHelpWnd = hasSeasonHelpWnd(pageId) && (isVisible?.get() ?? false)
+      let { isHelpAvailable = Watched(true), openHelp = null } = sceneContentCfg?[pageId]
       return {
-        watch = [newsTag, seasonPageId, isVisible].filter(@(v) v != null)
+        watch = [newsTag, seasonPageId, isHelpAvailable]
         flow = FLOW_HORIZONTAL
         valign = ALIGN_CENTER
         gap = hdpx(40)
@@ -166,7 +164,7 @@ let seasonHeader = headerGradientWithRightBlock(
             text = curEventLoc.get()
             ...fontBig
           }
-          hasHelpWnd ? infoEllipseButton(@() openSeasonHelpWnd(pageId))
+          openHelp != null && isHelpAvailable.get() ? infoEllipseButton(openHelp)
             : newsTag.get() == null ? null
             : infoEllipseButton(@() openNewsWndTagged(newsTag.get()))
         ]

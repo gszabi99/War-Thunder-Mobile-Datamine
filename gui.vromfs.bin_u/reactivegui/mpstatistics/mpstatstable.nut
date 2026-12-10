@@ -27,12 +27,12 @@ from "%rGui/textFormatByLang.nut" import decimalFormat
 const STICKY_UPPER = 0x01
 const STICKY_BELOW = 0x02
 
-const cellTextColor = Color(255, 255, 255)
-const unitDeadTextColor = Color(56, 56, 56, 56)
+const cellTextColor = 0xFFFFFFFF
+const unitDeadTextColor = 0x38383838
 let rowBgLocalPlayerColor = selectColor
 let rowStickyBgLocalPlayerColor = selectColor
-const rowBgOddColor = Color(20, 20, 20, 20)
-const rowBgEvenColor = Color(0, 0, 0, 0)
+const rowBgOddColor = 0x14141414
+const rowBgEvenColor = 0
 
 const tableWidth = hdpx(1000)
 const oneTeamBattleTableWidth = hdpx(1200)
@@ -41,6 +41,7 @@ const rowHeadIconSize = hdpx(44)
 const avatarHeight = rowHeight - hdpx(2)
 const squadLabelWidth = hdpx(34)
 const squadLabelHeight = hdpx(41)
+const fcIconSize = hdpxi(32)
 
 const singleMasteryTierSize = hdpxi(29)
 
@@ -119,12 +120,24 @@ function mkSquadLabel(player, color){
   })
 }
 
+function mkFcIcon(p) {
+  let { fc_units = null, unitName = null } = p
+  return fc_units == null ? null
+    : {
+        size = fcIconSize
+        rendObj = ROBJ_IMAGE
+        image = Picture($"ui/gameuiskin#fight_club_colored.svg:{fcIconSize}")
+        picSaturate = unitName == "" || unitName in fc_units ? 1.0 : 0.0
+      }
+}
+
 let mkPlayerName = @(player, teamColor, halign = null) {
   size = FLEX_H
   valign = ALIGN_CENTER
   flow = FLOW_HORIZONTAL
   gap = hdpx(5)
   children = [
+    mkFcIcon(player)
     premiumMark(player)
     player.isBot ? null : mkPlayerClanIcon(player.userId)
     {

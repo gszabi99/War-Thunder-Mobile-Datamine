@@ -2122,8 +2122,6 @@
         "bomb_pylon4",
         "tank_l",
         "tank_r",
-        "m3_cannon_r",
-        "m3_cannon_l",
         "m39_cannon_r",
         "m39_cannon_r",
         "an_ale2_pod_001",
@@ -2734,6 +2732,7 @@
             "iconType": "gun_12mm",
             "name": "browning_50m",
             "hasMirrored": false,
+            "isDefault": true,
             "ShowNodes": {
               "node": [
                 "m3_cannon_r",

@@ -1,6 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
-from "%sqstd/time.nut" import secondsToTimeSimpleString, TIME_DAY_IN_SECONDS
-from "%appGlobals/timeToText.nut" import secondsToHoursLoc
+from "%appGlobals/timeToText.nut" import secondsToHoursLoc, secondsToHoursOrSimpleString
 from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/style/gradients.nut" import simpleHorGrad
 
@@ -18,8 +17,8 @@ function mkTimer(endsAtTimeW, ovr = {}, childOvr = {}, shouldSwitchToSimpleStrin
   let timeText = Computed(function() {
     let timeLeft = (endsAtTimeW.get() ?? 0) - serverTime.get()
     return timeLeft <= 0 ? ""
-    : timeLeft >= TIME_DAY_IN_SECONDS || !shouldSwitchToSimpleString ? secondsToHoursLoc(timeLeft)
-    : secondsToTimeSimpleString(timeLeft)
+      : shouldSwitchToSimpleString ? secondsToHoursOrSimpleString(timeLeft)
+      : secondsToHoursLoc(timeLeft)
   })
 
   return @() {
@@ -40,6 +39,29 @@ function mkTimer(endsAtTimeW, ovr = {}, childOvr = {}, shouldSwitchToSimpleStrin
   }.__update(ovr)
 }
 
+let mkTimerBlockByText = @(text, childOvr = {}) {
+  pos = [-(saBorders[0]), 0]
+  children = text == "" ? null
+    : {
+        rendObj = ROBJ_IMAGE
+        image = simpleHorGrad
+        color = 0x80000000
+        flipX = true
+        padding = [hdpx(5), saBorders[0], hdpx(5), saBorders[0]]
+        flow = FLOW_HORIZONTAL
+        valign = ALIGN_CENTER
+        gap = hdpx(10)
+        children = [
+          timerIcon
+          {
+            rendObj = ROBJ_TEXT
+            text
+          }.__update(fontTinyAccented)
+        ]
+        ...childOvr
+      }
+}
+
 function mkTimerBlock(endsAtTimeW, ovr = {}, childOvr = {}) {
   let timeText = Computed(function() {
     let timeLeft = (endsAtTimeW.get() ?? 0) - serverTime.get()
@@ -48,29 +70,13 @@ function mkTimerBlock(endsAtTimeW, ovr = {}, childOvr = {}) {
 
   return @() {
     watch = timeText
-    pos = [-(saBorders[0]), 0]
-    children = timeText.get() == "" ? null
-      : {
-          rendObj = ROBJ_IMAGE
-          image = simpleHorGrad
-          color = 0x80000000
-          flipX = true
-          padding = [hdpx(5), saBorders[0], hdpx(5), saBorders[0]]
-          flow = FLOW_HORIZONTAL
-          valign = ALIGN_CENTER
-          gap = hdpx(10)
-          children = [
-            timerIcon
-            {
-              rendObj = ROBJ_TEXT
-              text = timeText.get()
-            }.__update(fontTinyAccented)
-          ]
-        }.__update(childOvr)
-  }.__update(ovr)
+    ...mkTimerBlockByText(timeText.get(), childOvr)
+    ...ovr
+  }
 }
 
 return {
   mkTimer
   mkTimerBlock
+  mkTimerBlockByText
 }

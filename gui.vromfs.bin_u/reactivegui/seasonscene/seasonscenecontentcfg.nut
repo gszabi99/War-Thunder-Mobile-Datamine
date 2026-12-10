@@ -6,10 +6,12 @@ from "%appGlobals/rewardType.nut" import G_CURRENCY
 from "%rGui/battlePass/battlePassWnd.nut" import mkBattlePassContent
 from "%rGui/battlePass/battlePassObsoleteState.nut" import hasBpRewardsToReceive, battlePassGoods, bpFreeRewardsUnlock,
   bpPaidRewardsUnlock, bpProgressUnlock
+import "%rGui/collections/collectionsHelpContent.nut" as collectionsHelpContent
 import "%rGui/collections/collectionScene.nut" as collectionScene
 from "%rGui/collections/collectionsState.nut" import mkCollectionHasUnseen
 from "%rGui/battlePass/battlePassState.nut" import curBpPages, curBpId, seenBattlePassPages, activeBattlePassesCfg,
   battlePasses
+import "%rGui/battlePass/bpHelpContent.nut" as bpHelpContent
 from "%rGui/battlePass/eventPassState.nut" import hasEpRewardsToReceive, hasEpRewardsToReceiveByTableId,
   eventsPassList, allEventPassGoods, eventFreeRewardsUnlock, eventPaidRewardsUnlock, eventProgressUnlock
 from "%rGui/battlePass/operationPassState.nut" import hasOPRewardsToReceive, operationPassGoods, OP_EVENT_ID,
@@ -20,17 +22,21 @@ from "%rGui/battlePass/passState.nut" import visibleTabs, BATTLE_PASS, OPERATION
 from "%rGui/event/eventState.nut" import curEventCurrencies, MAIN_EVENT_ID, specialEvents, unseenLootboxes,
   unseenLootboxesShowOnce, subEventsByMain
 from "%rGui/event/eventWnd.nut" import eventWnd, hasEventWndSquadPanel
-from "%rGui/event/treeEvent/treeEventWnd.nut" import treeEventMapWnd, contentOverlayShadeColor
+import "%rGui/event/treeEvent/treeEventHelpContent.nut" as treeEventHelpContent
 from "%rGui/event/treeEvent/treeEventState.nut" import curEventMapCurrencies, mkEventMapHasUnseen
+from "%rGui/event/treeEvent/treeEventWnd.nut" import treeEventMapWnd, contentOverlayShadeColor
 from "%rGui/event/gmEventState.nut" import curGmList, openedGmEventId, getGameModePresentationByMode
 from "%rGui/event/gmEventWnd.nut" import gmEventWnd, hasGmEventSquadPanel
-from "%rGui/leaderboard/lbWnd.nut" import lbScene
+from "%rGui/fightClub/fightClubRewardsWnd.nut" import fightClubRewardsWnd, openFcInfo
+from "%rGui/fightClub/fcHistoryScene.nut" import fcHistoryScene, fcHistoryHeader
+from "%rGui/leaderboard/lbWnd.nut" import lbScene, lbRightHeader
 from "%rGui/quests/questsState.nut" import questsCfg, curTabParams, progressUnlockByTab, hasUnseenQuestsBySection,
   hasRewardQuestsBySection, progressUnlockBySection
 import "%rGui/quests/questsWnd.nut" as questsWndCtor
 from "%rGui/seasonScene/seasonSceneState.nut" import QUESTS_TAB, EVENT_SHOP_TAB, LOOTBOX_TAB, BATTLE_TAB,
   BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, LEADERBOARD_TAB, questTabsByEventId, isSeasonTabVisible, seasonShopId,
-  COLLECTION_TAB, BATTLE_TAB_MODE_IDX, PASS_OBSOLETE_SCENE, PASS_SCENE, openSeasonTab
+  COLLECTION_TAB, BATTLE_TAB_MODE_IDX, PASS_OBSOLETE_SCENE, PASS_SCENE, openSeasonTab, FC_REWARDS_TAB,
+  FC_LEADERBOARD_TAB, FC_HISTORY_TAB, openSeasonHelpWnd
 from "%rGui/shop/eventShopState.nut" import getShopIdForEventId
 from "%rGui/shop/lootboxPreviewState.nut" import isEventWndLootboxOpen, closeEventWndLootbox
 from "%rGui/shop/shopState.nut" import hasUnseenGoodsByShop, goodsByShop, soonGoodsByShop, soonPersonalGoodsByShop,
@@ -56,6 +62,12 @@ let contentCfgDefaults = {
   mkHasUnseen = null 
   sceneShadeColor = null 
   hasSquadPanel = null 
+
+  isHelpAvailable = Watched(true) 
+  openHelp = null 
+
+  helpContent = null 
+  helpBg = null 
 }
 
 let getQuestTabs = @(eventId, subEventsByMainV)
@@ -113,6 +125,7 @@ let sceneContentCfg = {
       }
     }
     content = @() mkBattlePassContent(@() backToTab.set(PASS_SCENE))
+    ...bpHelpContent
     mkHasUnseen = @(eventId) Computed(function() {
       let eId = eventId.get()
       let bpId = activeBattlePassesCfg.get().findindex(@(c) c.meta?.event_id == eId)
@@ -246,25 +259,49 @@ let sceneContentCfg = {
       return res
     })
     content = @() treeEventMapWnd
+    ...treeEventHelpContent
     sceneShadeColor = contentOverlayShadeColor
     mkHasUnseen = mkEventMapHasUnseen
+  },
+  [FC_REWARDS_TAB] = {
+    icon = "ui/gameuiskin#icon_shop.svg"
+    label = "mainmenu/rewardsList"
+    content = @() fightClubRewardsWnd
+    openHelp = openFcInfo
+  },
+  [FC_LEADERBOARD_TAB] = {
+    icon = "ui/gameuiskin#prizes_icon.svg"
+    label = "mainmenu/titleLeaderboards"
+    content = @() lbScene
+    openHelp = openFcInfo
+  },
+  [FC_HISTORY_TAB] = {
+    icon = "ui/gameuiskin#menu_stats.svg"
+    label = "fightClub/ratingHistory"
+    content = @() fcHistoryScene
+    openHelp = openFcInfo
+    headerRightCtor = @() fcHistoryHeader
   },
   [LEADERBOARD_TAB] = {
     icon = "ui/gameuiskin#prizes_icon.svg"
     label = "mainmenu/titleLeaderboards"
     content = @() lbScene
+    headerRightCtor = @() lbRightHeader
   },
   [COLLECTION_TAB] = {
     icon = "ui/gameuiskin#collection.svg"
     label = "collection"
     content = @() collectionScene
     mkHasUnseen = mkCollectionHasUnseen
+    ...collectionsHelpContent
   },
 }
   .map(function(c, id) {
     let cfg = contentCfgDefaults.__merge(c, { isVisible = isSeasonTabVisible[id].watched })
     cfg.icon = cfg.icon instanceof Watched ? cfg.icon : Watched(cfg.icon)
     cfg.label = cfg.label instanceof Watched ? cfg.label : Watched(cfg.label)
+    if (cfg.helpContent != null && cfg.openHelp == null)
+      cfg.openHelp = @() openSeasonHelpWnd(id)
     return cfg
   })
 

@@ -1,10 +1,41 @@
 from "%globalsDarg/darg_library.nut" import *
+from "blkGetters" import get_modifications_blk
 from "console" import register_command
 from "vehicleModel" import getUnitFileName
-from "%sqstd/datablock.nut" import blkOptFromPath
+from "%sqstd/datablock.nut" import blkOptFromPath, eachBlock
 
 
-let detailsCache = persist("detailsCache", @() {})
+let detailsCache = persist("unitBlkDetailsCache", @() {})
+const modEffectByStat = { mass = "changeMass" }
+
+let sumEffect = @(effects, effectId) effects?.getAllByName(effectId).reduce(@(sum, v) sum + v, 0.0) ?? 0.0
+
+function readUnitModEffects(modifications) {
+  if (modifications == null)
+    return const {}
+
+  let defaultMods = get_modifications_blk()?.modifications
+  let changes = {}
+  eachBlock(modifications, function(mod, modId) {
+    let defaults = defaultMods?[modId]
+    let effects = mod?.effects ?? defaults?.effects
+    let localDisableEffects = mod?.disableModEffects
+    let disableEffects = localDisableEffects == null || localDisableEffects.isEmpty()
+      ? defaults?.disableModEffects : localDisableEffects
+    let isInverted = mod?.invertEnableLogic ?? defaults?.invertEnableLogic ?? false
+    foreach (effectId in modEffectByStat) {
+      let change = sumEffect(effects, effectId)
+      let disableChange = sumEffect(disableEffects, effectId)
+      if (change != 0 || disableChange != 0)
+        getSubArray(changes, effectId).append({
+          modId
+          whenEnabled = isInverted ? disableChange : change
+          whenDisabled = isInverted ? change : disableChange
+        })
+    }
+  })
+  return freeze(changes)
+}
 
 function loadUnitBlkDetails(unitName) {
   let unitBlk = blkOptFromPath(getUnitFileName(unitName))
@@ -15,6 +46,7 @@ function loadUnitBlkDetails(unitName) {
     hasShipSmokeScreen = "ship_smoke_screen_system_mod" in modifications
     hasFuel = ForceFiniteFuel0 || ForceFiniteFuel1 || ForceFiniteFuel2
     hasBoosterFuelTimer = hudBoosterFuelTimer
+    modEffects = readUnitModEffects(modifications)
   }
 }
 
@@ -29,4 +61,5 @@ register_command(@(unitName) log($"Unit {unitName} blk details: ", getUnitBlkDet
 
 return {
   getUnitBlkDetails
+  modEffectByStat
 }

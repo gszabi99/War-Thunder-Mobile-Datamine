@@ -220,6 +220,8 @@ let nickFrames = {
   five_stars_china_2026 = @(n) $"⋾{n}⋾"
   bear_paw_russia_2026 = @(n) $"〈{n}⌰"
   ushanka_russia_2026 = @(n) $"⌱{n}⌱"
+  winter_hat_and_scarf_ny_27 = @(n) $"⌸{n}⌹"
+  gift_boxes_ny_27 = @(n) $"⌺{n}⌻"
 }
 
 let frameNick = @(nick, frameId) nickFrames?[frameId](nick) ?? nick

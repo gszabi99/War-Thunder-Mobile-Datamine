@@ -3956,6 +3956,93 @@
   "mech_hit_lasergun": {
     "fx": "mech_hit_lasergun_cmps_fx"
   },
+  "airship_explosion": {
+    "fx": "explosion_air_selfexplosion_big_cmps_fx",
+    "sfxPathStudio": "toon/effects",
+    "sfxEvent": "zeppelin_destroy",
+    "soundEnableDistance": 5000.0
+  },
+  "explosion_cartoon_big": {
+    "fx": "explosion_cartoon_big_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/explosions",
+    "sfxEvent": "misl_explosion_ground",
+    "soundEnableDistance": 5000.0
+  },
+  "explosion_cartoon_med": {
+    "fx": "explosion_cartoon_med_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/explosions",
+    "sfxEvent": "misl_explosion_ground",
+    "soundEnableDistance": 3000.0
+  },
+  "explosion_cartoon_small": {
+    "fx": "explosion_cartoon_small_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/explosions",
+    "sfxEvent": "misl_explosion_ground",
+    "soundEnableDistance": 1500.0
+  },
+  "muzzle_air_8mm_cartoon": {
+    "fx": "muzzle_air_8mm_cartoon_cmps_fx",
+    "soundEnableDistance": 100.0
+  },
+  "muzzle_air_20mm_cartoon": {
+    "fx": "muzzle_air_20mm_cartoon_cmps_fx",
+    "soundEnableDistance": 100.0
+  },
+  "muzzle_air_40mm_cartoon": {
+    "fx": "muzzle_air_40mm_cartoon_cmps_fx",
+    "soundEnableDistance": 100.0
+  },
+  "water_air_leak_cartoon": {
+    "fx": "water_air_leak_cartoon_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/effects"
+  },
+  "fire_big_crash_cartoon_big": {
+    "fx": "fire_big_crash_cartoon_big_cmps_fx",
+    "sfxPath": "tanks/explosions_tanks",
+    "sfxPathStudio": "aircraft/effects",
+    "sfxEvent": "fire",
+    "soundEnableDistance": 400.0
+  },
+  "fire_big_crash_cartoon_med": {
+    "fx": "fire_big_crash_cartoon_med_cmps_fx",
+    "sfxPath": "tanks/explosions_tanks",
+    "sfxPathStudio": "aircraft/effects",
+    "sfxEvent": "fire",
+    "soundEnableDistance": 300.0
+  },
+  "fire_pieces_cartoon": {
+    "fx": "fire_pieces_cartoon_cmps_fx",
+    "sfxPathStudio": "aircraft/effects",
+    "sfxEvent": "fire",
+    "soundEnableDistance": 400.0
+  },
+  "fire_rocket_tail_cartoon": {
+    "fx": "fire_rocket_tail_cartoon_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/effects"
+  },
+  "smoke_tail_cartoon_a": {
+    "fx": "smoke_tail_cartoon_a_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/effects",
+    "soundEnableDistance": 700.0
+  },
+  "smoke_tail_cartoon_b": {
+    "fx": "smoke_tail_cartoon_b_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/effects",
+    "soundEnableDistance": 700.0
+  },
+  "smoke_tail_cartoon_c": {
+    "fx": "smoke_tail_cartoon_c_cmps_fx",
+    "sfxPath": "sounds/effects",
+    "sfxPathStudio": "aircraft/effects",
+    "soundEnableDistance": 700.0
+  },
   "aerobatics_smoke_fxs": {
     "smoke_fx": [
       {

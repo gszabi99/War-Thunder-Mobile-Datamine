@@ -10,7 +10,8 @@ from "%appGlobals/gameModes/gameModes.nut" import allGameModes
 from "%appGlobals/pServer/bqClient.nut" import sendNewbieBqEvent
 from "%appGlobals/pServer/campaign.nut" import curCampaign, sharedStatsByCampaign
 from "%appGlobals/queueState.nut" import isInQueue, curQueueState, curQueue, queueInfo, QS_LEAVING, QS_ACTUALIZE,
-  QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS, QS_NOT_IN_QUEUE, QS_JOINING, QS_IN_QUEUE, QS_CHECK_PENALTY, QS_REQUEST_STATS
+  QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS, QS_NOT_IN_QUEUE, QS_JOINING, QS_IN_QUEUE, QS_CHECK_PENALTY, QS_REQUEST_STATS,
+  QS_CHECK_GAME_VERSION
 from "%appGlobals/sessionLobbyState.nut" import isInJoiningGame
 from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
@@ -26,6 +27,7 @@ import "%rGui/loading/complexScreens/helpEventBattleRoyale.nut" as helpEventBatt
 import "%rGui/loading/complexScreens/helpEventChristmas2.nut" as helpEventChristmas2
 import "%rGui/loading/complexScreens/helpEventHalloween.nut" as helpEventHalloween
 import "%rGui/loading/complexScreens/helpEventPirates.nut" as helpEventPirates
+import "%rGui/loading/complexScreens/helpEventTaleSpin.nut" as helpEventTaleSpin
 import "%rGui/loading/complexScreens/helpEventWalkers.nut" as helpEventWalkers
 import "%rGui/loading/complexScreens/helpShipParts.nut" as helpShipParts
 import "%rGui/loading/complexScreens/helpTankCaptureZone.nut" as helpTankCaptureZone
@@ -49,6 +51,7 @@ let queueStateLocId = {
   [QS_NOT_IN_QUEUE] = "matching/SERVER_ERROR_NOT_IN_QUEUE",
   [QS_REQUEST_STATS] = "wait/actualizeProfile",
   [QS_ACTUALIZE] = "wait/actualizeProfile",
+  [QS_CHECK_GAME_VERSION] = "wait/actualizeProfile",
   [QS_CHECK_PENALTY] = "wait/actualizeProfile",
   [QS_ACTUALIZE_SQUAD] = "wait/actualizeSquadMembersProfile",
   [QS_CHECK_HOSTS] = "wait/checkingServers",
@@ -287,6 +290,7 @@ let mkBgImageByGameMode = {
   tank_event_battle_royale = @() helpEventBattleRoyale
   plane_event_halloween_po2_race = @() helpEventHalloween
   event_1_april_mechas = @() helpEventWalkers
+  event_ny_tail_spin = @() helpEventTaleSpin
 }
 
 let bgImage = @() {

@@ -1,6 +1,7 @@
 from "%globalsDarg/darg_library.nut" import *
 from "dagor.time" import get_time_msec
 from "math" import fabs
+from "app" import get_game_version_str
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%sqstd/timers.nut" import debounce
 from "%sqstd/underscore.nut" import isEqual
@@ -42,7 +43,7 @@ let squadJoinTime = mkWatched(persist, "squadJoinTime", 0)
 
 let myExtDataRW = {}
 let myDataRemote = hardPersistWatched("myDataRemoteWatch", {})
-let myDataLocal = Watched({})
+let myDataLocal = Watched({ gameVersion = get_game_version_str() })
 let canFetchSquad = keepref(Computed(@() isMatchingOnline.get() && isContactsLoggedIn.get()))
 
 

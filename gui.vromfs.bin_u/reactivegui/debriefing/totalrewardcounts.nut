@@ -3,9 +3,12 @@ from "math" import round
 from "sound_wt" import playSound
 from "%appGlobals/config/boostersPresentation.nut" import getBoosterIcon
 from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
+from "%appGlobals/config/clanLeaguePresentation.nut" import leagues
 from "%appGlobals/config/subsPresentation.nut" import mkSubsIcon
 from "%appGlobals/currenciesState.nut" import WP, GOLD
-from "%rGui/components/currencyComp.nut" import mkCurrencyComp, mkExp, CS_COMMON, CS_SMALL
+from "%rGui/clans/clanWarActivityState.nut" import activityLeague
+from "%rGui/clans/clanWarState.nut" import startClanWarRefresh, stopClanWarRefresh
+from "%rGui/components/currencyComp.nut" import mkCurrencyComp, mkCurrencyText, mkExp, CS_COMMON, CS_SMALL
 from "%rGui/components/levelBlockPkg.nut" import playerExpColor, unitExpColor, slotExpColor
 from "%rGui/debriefing/debrUtils.nut" import getBestUnitName, getUnit, getUnitRewards, getSlotExpByUnit
 import "%rGui/debriefing/tryPremiumButton.nut" as mkTryPremiumButton
@@ -265,6 +268,8 @@ function getRewardsInfo(preset, debrData) {
     totalGoldWithoutPremium
     totalWithAds
     totalGoldsWithAds
+    clanWarGold = debrData?.clanWarGold ?? 0
+    clanWarPoints = debrData?.clanWarPoints ?? 0
   }
 }
 
@@ -289,7 +294,7 @@ let CS_DEBR_REWARD_TOTAL = CS_COMMON.__merge({ fontStyle = fontTotal, iconSize =
 
 let ovrCtorWp = { valueCtor = @(value) mkCurrencyComp($"+ {decimalFormat(value)}", WP, CS_DEBR_REWARD) }
 let ovrCtorWpTotal = {
-  getVal = @(ri) { wp = ri.total, gold = ri.totalGoldWithoutPremium }
+  getVal = @(ri) { wp = ri.total, gold = ri.totalGoldWithoutPremium + ri.clanWarGold }
   valueCtor = @(value) [
     mkCurrencyComp(value.wp, WP, CS_DEBR_REWARD_TOTAL)
     value.gold == 0
@@ -298,7 +303,7 @@ let ovrCtorWpTotal = {
   ]
 }
 let ovrCtorWpPremTotal = {
-  getVal = @(ri) {wp = ri.totalWithPrem, gold = ri.totalGoldWithPremium}
+  getVal = @(ri) {wp = ri.totalWithPrem, gold = ri.totalGoldWithPremium + ri.clanWarGold}
   valueCtor = @(value)
     [mkCurrencyComp(value.wp, WP, CS_DEBR_REWARD_TOTAL),
       value.gold == 0
@@ -308,7 +313,7 @@ let ovrCtorWpPremTotal = {
 }
 
 let ovrCtorWpTotalAdsBonus = {
-  getVal = @(ri) { wp = ri.totalWithAds, gold = ri.totalGoldsWithAds }
+  getVal = @(ri) { wp = ri.totalWithAds, gold = ri.totalGoldsWithAds + ri.clanWarGold }
   valueCtor = @(value) [
     mkCurrencyComp($"{decimalFormat(value.wp)}", WP, CS_DEBR_REWARD_TOTAL)
     value.gold == 0
@@ -317,6 +322,32 @@ let ovrCtorWpTotalAdsBonus = {
   ]
 }
 let ovrCtorGold = { valueCtor = @(value) mkCurrencyComp($"+ {value}", GOLD, CS_DEBR_REWARD.__merge({ textColor = premiumTextColor })) }
+let leagueTrophyImg = Computed(@() leagues?[activityLeague.get()].trophyImg)
+let startLeagueRefresh = @() startClanWarRefresh("debriefingClanWarPoints")
+let stopLeagueRefresh = @() stopClanWarRefresh("debriefingClanWarPoints")
+let leagueTrophyIcon = {
+  key = startLeagueRefresh
+  onAttach = startLeagueRefresh
+  onDetach = stopLeagueRefresh
+  children = @() leagueTrophyImg.get() == null ? { watch = leagueTrophyImg } : {
+    watch = leagueTrophyImg
+    size = CS_DEBR_REWARD.iconSize
+    rendObj = ROBJ_IMAGE
+    image = Picture($"ui/gameuiskin#{leagueTrophyImg.get()}:{CS_DEBR_REWARD.iconSize}:{CS_DEBR_REWARD.iconSize}:P")
+    keepAspect = KEEP_ASPECT_FIT
+  }
+}
+let ovrCtorClanWarPoints = {
+  valueCtor = @(value) {
+    flow = FLOW_HORIZONTAL
+    valign = ALIGN_CENTER
+    gap = CS_DEBR_REWARD.iconGap
+    children = [
+      value.isTraining ? null : leagueTrophyIcon
+      mkCurrencyText($"+ {decimalFormat(value.points)}", CS_DEBR_REWARD)
+    ]
+  }
+}
 let ovrCtorExpPlayer = { valueCtor = @(value) mkExp($"+ {decimalFormat(value)}", playerExpColor, CS_DEBR_REWARD) }
 let ovrCtorExpPlayerTotal = { valueCtor = @(value) mkExp(value, playerExpColor, CS_DEBR_REWARD_TOTAL) }
 
@@ -344,6 +375,23 @@ let cfgRowGold = {
   getVal = @(ri) ri.totalGoldWithoutPremium
   getLabelText = @(_ri) loc("debriefing/rewards/premiumVehicle")
   getLabelIcon = @(_ri) iconPremVehicle
+}
+
+let cfgRowClanWarGold = {
+  needShow = @(ri) ri.clanWarGold != 0
+  getVal = @(ri) ri.clanWarGold
+  getLabelText = @(_ri) loc("debriefing/rewards/clanWarTraining")
+  getLabelIcon = @(_ri) null
+}
+
+let isClanWarTraining = @(ri) ri.clanWarGold > 0 
+
+let cfgRowClanWarPoints = {
+  needShow = @(ri) ri.clanWarPoints != 0
+  getVal = @(ri) { points = ri.clanWarPoints, isTraining = isClanWarTraining(ri) }
+  getLabelText = @(ri) loc(isClanWarTraining(ri) ? "debriefing/rewards/clanWarActivityPoints"
+    : "debriefing/rewards/clanWarPoints")
+  getLabelIcon = @(_ri) null
 }
 
 let cfgRowBasic = {
@@ -397,6 +445,8 @@ let cfgRowWithAds = {
 let rewardRowsCfg = {
   [REWARDS_SCORES] = @(isAdsBefore) [
     cfgRowGold.__merge(ovrCtorGold)
+    { ...cfgRowClanWarGold, ...ovrCtorGold }
+    { ...cfgRowClanWarPoints, ...ovrCtorClanWarPoints }
     cfgRowBasic.__merge(ovrCtorWp)
     cfgRowBooster.__merge(ovrCtorWp)
     cfgRowStreaks.__merge(ovrCtorWp)

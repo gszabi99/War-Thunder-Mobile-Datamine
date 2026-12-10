@@ -264,6 +264,7 @@ let skinsByTag = {
     "sw_camo_space_strv_122"
     "cn_camo_space_ztz_96a_prot"
     "ussr_camo_polar_t_72b3_2011"
+    "pzkpfw_e_100_skin_ny_27"
     "uk_camo_polar_arjun_mk1"
   ],
 
@@ -375,6 +376,7 @@ let skinsByTag = {
     "camo_small_bicolor_spots"
     "camo_multicolor_arctic"
     "camo_yamal_pr20380"
+    "ussr_modern_camo_pr1164"
 
     "camo_redblack_spots"
     "camo_multicolor_waves"
@@ -384,6 +386,7 @@ let skinsByTag = {
     "camo_blackblue_brokenglass"
     "camo_bicolor_geometry"
     "camo_ceremonial_clemenceau"
+    "fr_camo_ny_27_alsace"
 
     "camo_lightblue_splotch"
     "camo_dark_spots"
@@ -542,6 +545,7 @@ let skinsByTag = {
     "usa_f4u_1c"
     "usa_f4u_4b"
     "usa_f4u_1a_decals"
+    "usa_f11f_1_late_santa"
     "usa_f_86f25_ice"
     "usa_f_86f25_swans"
     "usa_f_80_camo_silver"

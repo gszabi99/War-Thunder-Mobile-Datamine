@@ -16,8 +16,6 @@ const AVAILABILITY = "availability"
 let gradesSettingscfg = {
   locTitle = "clans/manage/changeGrade"
   valToString = getGradeLocId
-  btnMinWidth = hdpx(400)
-  col = 3
 }
 
 let languagesCfg = {}

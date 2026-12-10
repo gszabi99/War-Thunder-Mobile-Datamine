@@ -19,6 +19,7 @@ local safeAreaW = SAFEAREA_DEFAULT
 let systemSafeAreaH = getSafeAreaVert()
 let safeAreaH = isFinite(systemSafeAreaH) ? min(SAFEAREA_DEFAULT, systemSafeAreaH) : SAFEAREA_DEFAULT
 
+let debugSafeAreaShow = hardPersistWatched("debugSafeAreaShow", false)
 let debugSafeAreaW = hardPersistWatched("debugSafeAreaW", null)
 
 
@@ -51,6 +52,7 @@ return {
   safeAreaH
 
   debugSafeAreaW
+  debugSafeAreaShow
   SAFEAREA_DEFAULT
   SAFEAREA_W_DYNAMICISLAND
   SAFEAREA_W_PIXEL9

@@ -10,7 +10,7 @@ from "%appGlobals/pServer/campaign.nut" import curCampaign
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler
 from "%appGlobals/pServer/profile.nut" import curUnit, curUnits
 from "%appGlobals/rentalState.nut" import rentals
-from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, isReady
+from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, isReady, squadLeaderCampaign
 from "%appGlobals/timeToText.nut" import secondsToHoursLoc
 from "%appGlobals/updater/addonsState.nut" import hasAddons, unitSizes
 from "%appGlobals/updater/campaignAddons.nut" import getCampaignPkgsForNewbieSingle
@@ -25,12 +25,13 @@ from "%rGui/gameModes/gameModeState.nut" import randomBattleMode, shouldStartNew
 from "%rGui/gameModes/newbieOfflineMissions.nut" import newbieOfflineMissions, startCurNewbieMission, newbieLocalMP,
   isNextBattleNewbieOffline
 from "%rGui/gameModes/startOfflineMode.nut" import startTestFlight, startNewbieOfflineBattle
-from "%rGui/queue/penaltyComps.nut" import battleBtnCampaign, penaltyTimerIcon
+from "%rGui/queue/blockerComps.nut" import blockersIndicator
 import "%rGui/queue/queuePenaltyWnd.nut" as tryOpenQueuePenaltyWnd
+from "%rGui/queue/queueGameVersion.nut" import tryOpenQueueGameVersionWnd
 import "%rGui/shop/missingPremiumAccWnd.nut" as showNoPremMessageIfNeed
 import "%rGui/shop/offerMissingUnitItemsMessage.nut" as offerMissingUnitItemsMessage
 from "%rGui/squad/readyCheck.nut" import needReadyCheckButton, initiateReadyCheck, isReadyCheckSuspended
-import "%rGui/squad/setReady.nut" as setReady
+from "%rGui/squad/setReady.nut" import setReady, showChangeCampaignMsg
 from "%rGui/state/matchingRank.nut" import mkMRankRange
 from "%rGui/tutorial/tutorialMissions.nut" import firstBattleTutor, needFirstBattleTutor, startTutor
 from "%rGui/unit/hangarUnit.nut" import hangarUnit
@@ -38,6 +39,7 @@ from "%rGui/updater/randomBattleModeAddons.nut" import isNeedAddonsForRandomBatt
 from "types" import Table
 
 
+let battleReqGameVersion = Computed(@() randomBattleMode.get()?.mission_decl.reqGameVersion)
 let randomBattleButtonDownloading = Watched({})
 
 let queueCurRandomBattleMode = @() eventbus_send("queueToGameMode", { modeId = randomBattleMode.get()?.gameModeId })
@@ -51,8 +53,8 @@ let battleBtnOvr = {
   ovr = commonOvr
   hotkeys = hotkeyX
 }
-let battleBtnPenaltyOvr = @(campaign, penaltyId = "") {
-  ovr = commonOvr.__merge({ children = penaltyTimerIcon(campaign, penaltyId) })
+let battleBtnPenaltyOvr = @(reqGameVersion, campaign, penaltyId = "") {
+  ovr = commonOvr.__merge({ children = blockersIndicator(reqGameVersion, campaign, penaltyId) })
   hotkeys = hotkeyX
 }
 let toBattleText = utf8ToUpper(loc("mainmenu/toBattle/short"))
@@ -116,11 +118,11 @@ let isNeedDownloadForOfflineNewbieBattle = Computed(function() {
 function mkRandomBattlesButton(toBattleFunc) {
   let ovr = mkDownloadingOvr("randomBattle", isNeedAddonsForRandomBattle)
   return @() {
-    watch = [isNeedAddonsForRandomBattle, curCampaign]
+    watch = [isNeedAddonsForRandomBattle, curCampaign, battleReqGameVersion]
     children = mkCustomButton(
       toBattleContent,
       toBattleFunc,
-      mergeStyles(mergeStyles(battleBtnPenaltyOvr(curCampaign.get()), ovr),
+      mergeStyles(mergeStyles(battleBtnPenaltyOvr(battleReqGameVersion.get(), curCampaign.get()), ovr),
         isNeedAddonsForRandomBattle.get() ? buttonStyles.COMMON : buttonStyles.BATTLE))
   }.__update(ovr)
 }
@@ -130,33 +132,35 @@ function mkRentBattlesButton(rentalCd, campaign, toBattleFunc) {
   let leftTime = Computed(@()
     max(0, (rentals.get()?[campaign].entryTime ?? 0) + rentalCd - serverTime.get()))
   let defToBattleText = utf8ToUpper(loc("mainmenu/toBattle/try"))
-  let penaltyOvr = battleBtnPenaltyOvr(campaign)
   return function() {
     let hasCooldown = leftTime.get() > 0
     let leftTimeText = secondsToHoursLoc(leftTime.get())
     return {
-      watch = [isNeedAddonsForRandomBattle, leftTime]
+      watch = [isNeedAddonsForRandomBattle, leftTime, battleReqGameVersion]
       children = (isNeedAddonsForRandomBattle.get() || hasCooldown ? textButtonCommon : textButtonPrimary)(
         !hasCooldown ? defToBattleText
           : "\n".join([defToBattleText, $"{loc("icon/timer")}{leftTimeText}"])
         @() hasCooldown ? openMsgBox({ text = loc("mainmenu/toBattle/restrict/cooldown", { time = leftTimeText }) }) : toBattleFunc(),
-        mergeStyles(hasCooldown ? battleBtnOvr : penaltyOvr, ovr))
+        mergeStyles(hasCooldown ? battleBtnOvr : battleBtnPenaltyOvr(battleReqGameVersion.get(), campaign), ovr))
     }.__update(ovr)
   }
 }
 
-function mkToBattleButtonNoAddons(toBattleFunc, battleMode, ovr = {}) {
-  let missionName = Computed(@() battleMode.get()?.mission_decl.missions_list.findindex(@(_) true) ?? "")
-  let isGtFfa = Computed(@() get_meta_mission_info_by_name(missionName.get())?.gt_ffa ?? false)
+function mkToBattleButtonNoAddons(toBattleFunc, battleMode, ovr = {}, text = toBattleText) {
+  let isGtFfa = Computed(function() {
+    let missionName = battleMode.get()?.mission_decl.missions_list.findindex(@(_) true) ?? ""
+    return get_meta_mission_info_by_name(missionName)?.gt_ffa ?? false
+  })
   return @() {
     watch = [battleMode, isGtFfa]
     children = battleMode.get() == null ? null
       : textButtonBattle(
-          toBattleText,
+          text,
           toBattleFunc,
-          mergeStyles(isGtFfa.get()
-              ? battleBtnOvr
-              : battleBtnPenaltyOvr(battleMode.get()?.campaign, battleMode.get()?.mission_decl.penaltyId ?? ""),
+          mergeStyles(
+            isGtFfa.get() ? battleBtnOvr
+              : battleBtnPenaltyOvr(battleMode.get()?.mission_decl.reqGameVersion, battleMode.get()?.campaign,
+                  battleMode.get()?.mission_decl.penaltyId ?? ""),
             ovr))
   }
 }
@@ -168,16 +172,21 @@ function toRandomBattle() {
     logerr($"Unable to start battle because no units (unit in hangar = {hangarUnit.get()?.name})")
 }
 
+let readyToRandomBattle = @() showNoPremMessageIfNeed(@() offerMissingUnitItemsMessage(curUnits.get(), @() setReady(true)))
+
 const cbRandomBattleId = "onResetPenaltyToRandomBattle"
+const cbReadyRandomBattleId = "onResetPenaltyReadyToRandomBattle"
 const cbReadyId = "onResetPenaltyReady"
 registerHandler(cbRandomBattleId, @(res) res?.error == null ? toRandomBattle() : null)
+registerHandler(cbReadyRandomBattleId, @(res) res?.error == null ? readyToRandomBattle() : null)
 registerHandler(cbReadyId, @(res, context) res?.error == null
   ? showNoPremMessageIfNeed(@() offerMissingUnitItemsMessage(curUnits.get(), @() setReady(true, context?.mGMode)))
   : null)
 
 let toBattleButton_RandomBattles = mkRandomBattlesButton(function() {
   sendNewbieBqEvent("pressToBattleButton", { status = "online_battle", params = randomBattleMode.get()?.name ?? "" })
-  if (tryOpenQueuePenaltyWnd(battleBtnCampaign.get(), randomBattleMode.get(), cbRandomBattleId))
+  if (tryOpenQueueGameVersionWnd(randomBattleMode.get()?.campaign, randomBattleMode.get())
+        || tryOpenQueuePenaltyWnd(randomBattleMode.get()?.campaign, randomBattleMode.get(), cbRandomBattleId))
     return
   toRandomBattle()
 })
@@ -232,30 +241,41 @@ let startOfflineMissionButton = @() {
 
 let readyOvr = mkDownloadingOvr("squadReady", isNeedAddonsForRandomBattle)
 let readyButtonRandomBattles = @() {
-  watch = isNeedAddonsForRandomBattle
+  watch = [isNeedAddonsForRandomBattle, battleReqGameVersion]
   children = (isNeedAddonsForRandomBattle.get() ? textButtonCommon : textButtonBattle)(
     utf8ToUpper(loc("mainmenu/btnReady")),
     function() {
-      if (tryOpenQueuePenaltyWnd(battleBtnCampaign.get(), randomBattleMode.get(), cbReadyId))
+      if (curCampaign.get() != squadLeaderCampaign.get()) {
+        showChangeCampaignMsg()
         return
-      showNoPremMessageIfNeed(@() offerMissingUnitItemsMessage(curUnits.get(), @() setReady(true)))
+      }
+      if (tryOpenQueueGameVersionWnd(randomBattleMode.get()?.campaign, randomBattleMode.get())
+            || tryOpenQueuePenaltyWnd(randomBattleMode.get()?.campaign, randomBattleMode.get(), cbReadyRandomBattleId))
+        return
+      readyToRandomBattle()
     },
-    { hotkeys = hotkeyX, ovr = { children = penaltyTimerIcon() } })
+    { hotkeys = hotkeyX, ovr = { children = blockersIndicator(battleReqGameVersion.get()) } })
 }.__update(readyOvr)
 
 let readyButtonNoAddons = @(battleMode) function() {
   let mGMode = battleMode.get()
+  let { campaign = null, mission_decl = null } = mGMode
+  let { reqGameVersion = null, penaltyId = "" } = mission_decl
   return {
     watch = battleMode
     children = battleMode.get() == null ? null
       : textButtonBattle(
           utf8ToUpper(loc("mainmenu/btnReady")),
           function() {
-            if (tryOpenQueuePenaltyWnd(battleBtnCampaign.get(), mGMode, cbReadyId))
+            if (tryOpenQueueGameVersionWnd(campaign ?? randomBattleMode.get()?.campaign, mGMode)
+                  || tryOpenQueuePenaltyWnd(campaign ?? randomBattleMode.get()?.campaign, mGMode, cbReadyId))
               return
             showNoPremMessageIfNeed(@() setReady(true, mGMode))
           },
-          { hotkeys = hotkeyX, ovr = { children = penaltyTimerIcon() } })
+          {
+            hotkeys = hotkeyX,
+            ovr = { children = blockersIndicator(reqGameVersion, campaign, penaltyId) }
+          })
   }.__update(readyOvr)
 }
 
@@ -282,18 +302,19 @@ let toBattleButtonForRandomBattles = @() {
     : textButtonCommon(toBattleText, @() openMsgBox({ text = loc("msg/noGameModes") }), { hotkeys = hotkeyX })
 }
 
-function mkToBattleButtonWithSquadManagement(toBattleFunc, bModeOrId = null, ovr = {}) {
+function mkToBattleButtonWithSquadManagement(toBattleFunc, bModeOrId = null, ovr = {}, text = toBattleText) {
   let battleMode = bModeOrId == null ? randomBattleMode
     : bModeOrId instanceof Watched ? bModeOrId
     : bModeOrId instanceof Table ? Watched(bModeOrId)
     : Computed(@() allGameModes.get()?[bModeOrId])
-  let toBattleButton = mkToBattleButtonNoAddons(toBattleFunc, battleMode, ovr)
+  let toBattleButton = mkToBattleButtonNoAddons(toBattleFunc, battleMode, ovr, text)
+  let readyButton = bModeOrId == null ? readyButtonRandomBattles : readyButtonNoAddons(battleMode)
   return @() {
     watch = [ needReadyCheckButton, isReadyCheckSuspended, isSquadLeader, isInSquad, isReady ]
     children = needReadyCheckButton.get() && isReadyCheckSuspended.get() ? readyCheckButtonInactive
       : needReadyCheckButton.get() ? readyCheckButton
       : isSquadLeader.get() ? toBattleButton
-      : isInSquad.get() && !isReady.get() ? readyButtonNoAddons(battleMode)
+      : isInSquad.get() && !isReady.get() ? readyButton
       : isInSquad.get() && isReady.get() ? notReadyButton
       : toBattleButton
   }

@@ -1,5 +1,9 @@
+from "dagor.workcycle" import deferOnce
+from "eventbus" import eventbus_subscribe
+from "unitCalculcation" import calculate_mod_or_weapon_effect
 from "%globalsDarg/darg_library.nut" import *
 from "%appGlobals/currenciesState.nut" import WP
+from "%appGlobals/loginState.nut" import isLoggedIn
 from "%appGlobals/pServer/bqClient.nut" import sendNewbieBqEvent
 from "%appGlobals/pServer/campaign.nut" import campConfigs
 from "%appGlobals/pServer/pServerApi.nut" import enable_unit_mod
@@ -18,6 +22,7 @@ require("%rGui/onlyAfterLogin.nut")
 
 
 const MOD_NOT_AVAILABLE = -1
+const WEAPONRY_EFFECT_RESULT_EVENT = "unitModsWeaponryEffectResult"
 let slotModKey = @[pure, nodiscard](idx) $"unit_mods_slot_mod_{idx}"
 
 let isUnitModsOpen = mkWatched(persist, "isUnitModsOpen", false)
@@ -64,6 +69,54 @@ let curMod = Computed(@() mods.get()?[curModId.get()])
 let isCurModPurchased = Computed(@() unitMods.get()?[curModId.get()] != null)
 let isCurModEnabled = Computed(@() unitMods.get()?[curModId.get()] == true)
 let isCurModLocked = Computed(@() (curMod.get()?.reqLevel ?? 0) > (unit.get()?.level ?? 0))
+
+let cachedEffects = Watched({})
+let pendingWeaponryEffects = {}
+
+let curWeaponryEffects = Computed(@() isUnitModAttached.get() ? cachedEffects.get()?[curMod.get()?.name] : null)
+
+function resetWeaponryEffects() {
+  pendingWeaponryEffects.clear()
+  cachedEffects.set({})
+}
+
+function updateWeaponryEffects() {
+  let uName = unitName.get()
+  let modName = curMod.get()?.name
+  if (!isUnitModAttached.get() || uName == null || modName == null || modName in cachedEffects.get()
+      || pendingWeaponryEffects.findvalue(@(name) name == modName) != null)
+    return
+
+  let reqId = calculate_mod_or_weapon_effect(uName, modName, true, WEAPONRY_EFFECT_RESULT_EVENT)
+  if (reqId != 0)
+    pendingWeaponryEffects[reqId] <- modName
+}
+
+eventbus_subscribe(WEAPONRY_EFFECT_RESULT_EVENT, function onWeaponryEffectResult(res) {
+  let modName = pendingWeaponryEffects.$rawdelete(res.reqId)
+  let result = res?.result
+  if (modName == null || result == null)
+    return
+
+  let effects = result?.arcade ?? const {}
+  cachedEffects.mutate(@(cache) cache[modName] <- effects)
+})
+
+isLoggedIn.subscribe(@(_) resetWeaponryEffects())
+
+function onWeaponryEffectsChanged(_) {
+  resetWeaponryEffects()
+  deferOnce(updateWeaponryEffects)
+}
+unitName.subscribe(onWeaponryEffectsChanged)
+unitMods.subscribe(onWeaponryEffectsChanged)
+curMod.subscribe(@(_) deferOnce(updateWeaponryEffects))
+
+function setUnitModAttached(isAttached) {
+  isUnitModAttached.set(isAttached)
+  if (isAttached)
+    deferOnce(updateWeaponryEffects)
+}
 
 let iconCfg = Computed(@() iconsCfg?[unit.get()?.unitType] ?? iconsCfg.tank)
 
@@ -148,7 +201,12 @@ curModCategoryId.subscribe(function(v) {
     return
   curBulletId.set(null)
   changeBulletTabWithUnseenTrigger(null)
-  curModId.set(modsSorted.get().findvalue(@(m) unitMods.get()?[m.name] == true)?.name)
+  let sortedMods = modsSorted.get()
+  let ownedMods = unitMods.get()
+  let selectedMod = sortedMods.findvalue(@(m) ownedMods?[m.name] == true)
+    ?? sortedMods.findvalue(@(m) ownedMods?[m.name] == false)
+    ?? (isOwn.get() ? null : sortedMods.findvalue(@(m) m?.isDefault == true))
+  curModId.set(selectedMod?.name)
 })
 
 isUnitModsOpen.subscribe(@(v) sendNewbieBqEvent(v ? "openUnitModificationsWnd" : "closeUnitModificationsWnd"))
@@ -158,6 +216,7 @@ return {
   closeUnitModsWnd
   isUnitModsOpen
   isUnitModAttached
+  setUnitModAttached
   slotModKey
 
   curModCategoryId
@@ -168,6 +227,7 @@ return {
   isCurModPurchased
   isCurModEnabled
   isCurModLocked
+  curWeaponryEffects
 
   mods
   modsSort

@@ -4,6 +4,7 @@ from "console" import register_command
 from "dagor.random" import rnd_int
 from "eventbus" import eventbus_subscribe
 from "hudAircraftStates" import use_mgun_as_cannon_by_trigger
+from "mission" import get_mission_time
 from "%globalScripts/sharedEnums.nut" import AirThrottleMode, AirParamsMain, AirParamsTertiary
 from "%globalsDarg/interop.nut" import registerInteropFunc
 from "%rGui/hudState.nut" import isUnitAlive, isUnitDelayed, playerUnitName
@@ -150,8 +151,25 @@ registerInteropFunc("updateBombs", @(tb) BombsState.set(tb))
 registerInteropFunc("updateRockets", @(tb) RocketsState.set(tb))
 
 registerInteropFunc("updateAam", function(tb) {
-  if (AamState.get().count != tb.count)
-    AamState.set(AamState.get().__merge(tb))
+  let { count, seconds = -1 } = tb
+  let p = AamState.get()
+  let prevSeconds = p?.seconds ?? -1
+  local { time, endTime } = p
+  if ("endTime" in tb) {
+    time = tb.time
+    endTime = tb.endTime
+  }
+  else if (seconds < 0) {
+    time = -1
+    endTime = -1
+  }
+  else if (seconds != prevSeconds) {
+    endTime = get_mission_time() + seconds + 1
+    if (seconds > prevSeconds)
+      time = seconds + 1
+  }
+  if (p.count != count || prevSeconds != seconds || p.time != time || p.endTime != endTime)
+    AamState.set(p.__merge(tb, { time, endTime }))
 })
 
 registerInteropFunc("updateTorpedoes", @(tb) TorpedoesState.set(tb))

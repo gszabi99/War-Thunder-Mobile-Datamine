@@ -22,6 +22,16 @@
     "meta_parts_hp_regen__delayAfterDamage": 10.0,
     "meta_parts_hp_regen__limitFixed:u16": {}
   },
+  "airship_hud_target": {
+    "airship_hud__isTarget": false,
+    "airship_hud__hp": 1.0,
+    "airship_hud__army": 0,
+    "_replicated": [
+      "airship_hud__isTarget",
+      "airship_hud__hp",
+      "airship_hud__army"
+    ]
+  },
   "base_ship_hp_repair": {
     "meta_parts_hp_repair__nextAtTime": 0.0,
     "meta_parts_hp_repair__progress": 0.0,
@@ -274,6 +284,35 @@
   "wtm_player": {
     "_use": "player",
     "server_player__template": "wtm_server_player"
+  },
+  "fight_club_player": {
+    "_use": "replicating",
+    "fc_id": "",
+    "fc_playerId": -1,
+    "fc_seasonIdx": 0,
+    "fc_rank": 0,
+    "fc_todayMul": 0.0,
+    "fc_userId:u64": {
+      "value": -1
+    },
+    "fc_units:object": {},
+    "_group": [
+      {
+        "_replicate": true,
+        "fc_rating": 0.0
+      },
+      {
+        "_tags": "server",
+        "fc_sameTargetMulDecrease": 0.0,
+        "fc_sameTargetMulMin": 0.0,
+        "fc_isDesertionApplied": false,
+        "fc_enemyMuls:object": {},
+        "fc_deserterDeathAppliesToUserId:u64": {
+          "value": -1
+        },
+        "fc_log:array": {}
+      }
+    ]
   },
   "player_profile_applied": {
     "appliedExp": 0,

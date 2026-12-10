@@ -40,6 +40,7 @@ let lbRewards = Computed(function() {
         foreach (rType, _ in lbRewardsTypes)
           foreach(place, r in rewardCfg?[rType] ?? {})
             resModeRewards.append({
+              table = rewardsBlock.table
               season = index
               rType, modeId, category,
               progress = place.tointeger()
@@ -54,14 +55,17 @@ let lbRewards = Computed(function() {
   return res
 })
 
-let curLbRewards = Computed(@() lbRewards.get()?[curLbCfg.get()?.gameMode] ?? [])
+let curLbRewards = Computed(function() {
+  let { gameMode = null, lbTable = null } = curLbCfg.get()
+  return lbRewards.get()?[gameMode].filter(@(v) v.table == lbTable) ?? []
+})
 
 let curLbTimeRange = Computed(function() {
-  let { gameMode = null } = curLbCfg.get()
-  if (gameMode == null)
+  let { gameMode = null, lbTable = null } = curLbCfg.get()
+  if (gameMode == null || lbTable == null)
     return null
   foreach(data in seasonRewards.get()?.current ?? [])
-    if (null != data?.modes.findvalue(@(v) v == gameMode))
+    if (lbTable == data?.table && null != data?.modes.findvalue(@(v) v == gameMode))
       return { start = data?.start, end = data?.end }
   return null
 })
