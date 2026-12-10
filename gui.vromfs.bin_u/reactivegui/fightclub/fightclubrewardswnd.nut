@@ -369,6 +369,7 @@ function mkInfoText() {
     let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
     let bonus = roundForUi((dailyRatingMul - 1) * 100)
     return {
+      watch = [curFcCfg, todayMul]
       size = FLEX_H
       padding = bigSpace
       children = msgBoxText(
@@ -380,7 +381,7 @@ function mkInfoText() {
               dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
             }),
           loc("lb/seasonRewards/desc"))
-        { watch = [curFcCfg, todayMul], size = FLEX_H })
+        { size = FLEX_H })
     }
   }
 }

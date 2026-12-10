@@ -693,7 +693,7 @@
         "explosionBombDamageMult": 0.44
       },
       "body_dm": {
-        "hp": 200000.0,
+        "hp": 160000.0,
         "explosionGunDamageMult": 0.0,
         "explosionBombDamageMult": 0.44,
         "dmgState": 0.8
@@ -702,7 +702,7 @@
   },
   "MetaParts": {
     "body": {
-      "hp": 100000.0,
+      "hp": 80000.0,
       "maxDamageMode": true,
       "part": [
         "turret_01_side_dm",

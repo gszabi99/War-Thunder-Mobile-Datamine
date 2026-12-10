@@ -95,13 +95,12 @@ function openClanActivityInfoWnd() {
 
   addModalWindowWithHeader(CLAN_ACTIVITY_INFO_WND_UID,
     loc("clanWars"),
-    mkClanWarTextBlock(loc("clanWar/activityInfo", locParams),
-      {
-        size = const [hdpx(1100), SIZE_TO_CONTENT]
-        padding = const [hdpx(40), hdpx(80), hdpx(80), hdpx(80)]
-        halign = ALIGN_LEFT
-        ...fontSmallShaded
-      })
+    {
+      size = const [hdpx(1100), SIZE_TO_CONTENT]
+      padding = const [hdpx(40), hdpx(80), hdpx(80), hdpx(80)]
+      children = mkClanWarTextBlock(loc("clanWar/activityInfo", locParams),
+        { halign = ALIGN_LEFT, ...fontSmallShaded })
+    }
   )
 }
 

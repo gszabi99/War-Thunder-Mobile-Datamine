@@ -10,7 +10,7 @@ from "%rGui/clans/clanWarState.nut" import warClans, openedLeagueRewardsCampaign
   curClanWarSeason, isClanWarActive, clanWarCampaign, selectClanWarCampaign, hasUnclaimedClanWarReward,
   myClanWarPlace, curClanWarLeagueNames, canJoinClanWar, isClanWarCampaignChoiceReady, warDisplayInfo,
   startClanWarRefresh, stopClanWarRefresh, isWarInfoLoadFailed, prevClanWarInfo, isClanWarLoading,
-  clanWarCampaignChoiceEndTime
+  clanWarCampaignChoiceEndTime, getClanWarLeagueName, prevClanWarCampaign, curClanWarInfo
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
 from "%rGui/clans/components/clanComps.nut" import mkClanWarTextBlock, getLoadFailedText, mkClanWarTimer
 from "%rGui/clans/components/clanLeagueImage.nut" import mkLeagueImage
@@ -152,7 +152,11 @@ let devider = {
   color = 0xFF808080
 }
 
-let mkClanRow = @(clan, idx, clans) {
+let lbLeagueName = Computed(@() isClanWarActive.get() ? getClanWarLeagueName(curClanWarInfo.get(), clanWarCampaign.get())
+  : getClanWarLeagueName(prevClanWarInfo.get(), prevClanWarCampaign.get()))
+
+let mkClanRow = @(clan, idx, clans) @() {
+  watch = lbLeagueName
   size = FLEX_H
   rendObj = ROBJ_BOX
   behavior = Behaviors.Button
@@ -163,8 +167,8 @@ let mkClanRow = @(clan, idx, clans) {
   padding = const[0, blockGap, 0, 0]
   valign = ALIGN_CENTER
   children = [
-    idx == 0 ? mkUpMark()
-      : idx == clans.len() - 1 ? mkDownMark()
+    idx == 0 && lbLeagueName.get() != leaguesOrder[leaguesOrder.len() - 1].name ? mkUpMark()
+      : idx == clans.len() - 1 && lbLeagueName.get() != leaguesOrder[0].name ? mkDownMark()
       : markCell
     mkPlaceIcon(idx + 1, clanPlaceIconSize)
     mkClanBadgePreview(Watched(mkClanBadge(clan?.textFields)), clanAvatarSize)
