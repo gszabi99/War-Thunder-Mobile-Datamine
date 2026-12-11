@@ -2,9 +2,11 @@ from "%globalsDarg/darg_library.nut" import *
 from "math" import pow
 from "dagor.workcycle" import setInterval, clearTimer
 from "%sqstd/string.nut" import utf8ToUpper
+from "%sqstd/math.nut" import getRomanNumeral
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/pServer/pServerApi.nut" import buy_fight_club_membership, fightClubMembershipInProgress
 from "%appGlobals/pServer/campaign.nut" import campProfile
+import "%appGlobals/pServer/servProfile.nut" as servProfile
 from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
 from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%appGlobals/userstats/serverTimeDay.nut" import getDay
@@ -339,9 +341,26 @@ let fightClubRewardsWnd = {
                     function() {
                       let fcId = curFcId.get()
                       let fcSeasonIdx = curFcSeasonIdx.get()
+                      let mRank = ranks[fcSeasonIdx]
+                      let { campaign = null } = curFcCfg.get()
+                      let { allUnits = {} } = serverConfigs.get()
+                      let hasUnitOfRank = null != servProfile.get()?.units.findindex(
+                        @(_, name) allUnits?[name].campaign == campaign && allUnits?[name].mRank == mRank)
+                      let question = loc("shop/needMoneyQuestion",
+                        { item = colorize(userlogTextColor, loc("fightClub/membership")) })
                       openMsgBoxPurchase({
-                        text = loc("shop/needMoneyQuestion",
-                          { item = colorize(userlogTextColor, loc("fightClub/membership")) }),
+                        text = hasUnitOfRank ? question
+                          : msgBoxText("\n\n".concat(loc("fc/msg/noUnitsOfRank", { rank = "<rank/>" }), question),
+                              {
+                                size = FLEX_H
+                                embed = {
+                                  rank = {
+                                    size = [calc_str_box(getRomanNumeral(mRank), fontWtMedium)[0],
+                                      get_font_metrics(fontWtMedium.font, fontWtMedium.fontSize).ascent]
+                                    children = mkGradRank(mRank)
+                                  }
+                                }
+                              }),
                         price = { price, currencyId }
                         purchase = @() buy_fight_club_membership(fcId, fcSeasonIdx, currencyId, price)
                         bqInfo = mkBqPurchaseInfo(PURCH_SRC_FIGHT_CLUB, PURCH_TYPE_FIGHT_CLUB_MEMBERSHIP,

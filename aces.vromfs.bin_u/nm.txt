@@ -67224,3 +67224,5 @@ explosionBombDamageMult
 ap_i_t/ap_i_t/ap_i_t/he_frag_i/he_frag_i/
 l_39_za_art_thailand_3color_teal_100_anniv_c*
 gamedata/weapons/torpedoes/ussr_450mm_45_36nu_1939_torpedo_air.blk
+fc_increaseOnlyBeforeRating
+fc_baseRatingMul

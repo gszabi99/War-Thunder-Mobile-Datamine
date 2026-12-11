@@ -305,6 +305,8 @@
         "_tags": "server",
         "fc_sameTargetMulDecrease": 0.0,
         "fc_sameTargetMulMin": 0.0,
+        "fc_increaseOnlyBeforeRating": 0.0,
+        "fc_baseRatingMul": 1.0,
         "fc_isDesertionApplied": false,
         "fc_enemyMuls:object": {},
         "fc_deserterDeathAppliesToUserId:u64": {

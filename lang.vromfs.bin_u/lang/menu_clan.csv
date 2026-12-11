@@ -269,10 +269,10 @@ A win in a clan battle earns {winPointsColored} {winPoints=point/points}. A loss
 Between clan wars, you earn {breakGoldPerPointColored} {breakGoldPerPoint=Golden Eagle/Golden Eagles} per {activityPointsColored} activity {activityPoints=point/points}.
 During a clan war, clans compete in leagues based on the total points they earn during the war.
 At the end of the war, all clan members who took part receive rewards based on their clan's league rank.";"Тренировка и клановая война чередуются {days=каждый/каждые/каждые} {daysColored} {days=день/дня/дней}.
-Минимальное число участников клана для клановой войны — {minClanMembersColored}.
+Минимальное число участников клана для клановой войны – {minClanMembersColored}.
 За период можно выйти в клановый бой до {battlesColored} {battles=раза/раз/раз}.
-Каждая победа в клановом бою вознаграждает {winPointsColored} {winPoints=очко/очка/очков}, а поражение {battlePointsColored} {battlePoints=очко/очка/очков}.
-В период тренировки очки дают золото в количестве {breakGoldPerPointColored} {breakGoldPerPoint=золота/золота/золота} за {activityPointsColored} {activityPoints=очко/очка/очков} активности.
+Каждая победа в клановом бою приносит {winPointsColored} {winPoints=очко/очка/очков}, а поражение – {battlePointsColored} {battlePoints=очко/очка/очков}.
+В период тренировки очки дают золото в количестве {breakGoldPerPointColored} {breakGoldPerPoint=Золотого Орла/Золотых Орлов/Золотых Орлов} за {activityPointsColored} {activityPoints=очко/очка/очков} активности.
 Во время клановой войны кланы соревнуются в лигах по суммарным очкам, заработанным каждым кланом за период войны.
 По итогам клановой войны все члены клана, принявшие в ней участие, получают награды в зависимости от места клана в рейтинге лиги.";"Training and clan wars alternate every {daysColored} {days=day/days}.
 The minimum clan size to join a clan war is {minClanMembersColored}.
