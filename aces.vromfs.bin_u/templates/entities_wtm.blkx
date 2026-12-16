@@ -261,7 +261,8 @@
       "stats__damage": 0.0,
       "stats__score": 0.0,
       "stats__flagsDelivered": 0,
-      "stats__bomberKills": 0
+      "stats__bomberKills": 0,
+      "stats__airshipDamage": 0.0
     }
   },
   "wtm_server_player": {
@@ -307,6 +308,7 @@
         "fc_sameTargetMulMin": 0.0,
         "fc_increaseOnlyBeforeRating": 0.0,
         "fc_baseRatingMul": 1.0,
+        "fc_deserterDeathRatingMul": 1.0,
         "fc_isDesertionApplied": false,
         "fc_enemyMuls:object": {},
         "fc_deserterDeathAppliesToUserId:u64": {

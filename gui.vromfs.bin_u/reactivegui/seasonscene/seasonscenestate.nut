@@ -12,7 +12,6 @@ from "%appGlobals/config/fightClubPresentation.nut" import getFightClubPresentat
 from "%appGlobals/loginState.nut" import isOnlineSettingsAvailable
 from "%appGlobals/openForeignMsgBox.nut" import openFMsgBox
 from "%appGlobals/pServer/profile.nut" import hasProfileUnits
-from "%appGlobals/permissions.nut" import has_leaderboard
 from "%rGui/account/resetProfileDetector.nut" import subscribeResetProfile
 from "%rGui/battlePass/battlePassObsoleteState.nut" import bpProgressUnlock
 from "%rGui/battlePass/battlePassState.nut" import activeBattlePassesCfg, curBpId
@@ -52,7 +51,6 @@ let BATTLE_TAB_MODE_IDX = {
   [BATTLE_TAB_2] = 1,
   [BATTLE_TAB_3] = 2,
 }
-const LEADERBOARD_TAB = "leaderboard_tab"
 const FC_REWARDS_TAB = "fc_rewards_tab"
 const FC_LEADERBOARD_TAB = "fc_leaderboard"
 const FC_HISTORY_TAB = "fc_history"
@@ -70,10 +68,10 @@ let openedSeasonHelpWndId = mkWatched(persist, "openedSeasonHelpWndId", null)
 let isSeasonSceneTop = Computed(@() scenesOrder.get()?[scenesOrder.get().len() - 1] == SEASON_SCENE_ID)
 
 let seasonTabs = [ QUESTS_TAB, BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, COLLECTION_TAB,
-  PASS_SCENE, PASS_OBSOLETE_SCENE, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
+  PASS_SCENE, PASS_OBSOLETE_SCENE, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
 ]
-let seasonTabPriority = [ PASS_SCENE, PASS_OBSOLETE_SCENE, QUESTS_TAB, BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3,
-  MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, LEADERBOARD_TAB, EVENT_SHOP_TAB
+let seasonTabPriority = [ BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3, PASS_SCENE, PASS_OBSOLETE_SCENE, QUESTS_TAB,
+  MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
 ]
 
 let questTabsByEventId = {
@@ -181,12 +179,6 @@ let isSeasonTabVisible = {
   [FC_HISTORY_TAB] = {
     calcByEventId = @(id) id == FIGHT_CLUB_EVENT_ID && hasPurchasedActiveFc.get()
     watched = Computed(@() curEvent.get() == FIGHT_CLUB_EVENT_ID && hasPurchasedActiveFc.get())
-  },
-  [LEADERBOARD_TAB] = {
-    calcByEventId = @(id) id == MAIN_EVENT_ID && shouldShowEventMechanics.get() && has_leaderboard.get()
-       && isEventActive.get()
-    watched = Computed(@() curEvent.get() == MAIN_EVENT_ID && shouldShowEventMechanics.get() && has_leaderboard.get()
-      && isEventActive.get())
   },
 }
 
@@ -354,10 +346,15 @@ function openShopByGoods(goods, openEventShopCb = null) {
 function openGmEventWnd(eventName) {
   if (eventName not in separateEventModes.get())
     return
-  let eventId = specialEventsWithTree.get().findindex(@(event) event.eventName == eventName)
-  if (eventId != null)
-    return openSeasonScene(eventId, MAP_TAB)
-  openSeasonScene(eventName)
+
+  let treeEventId = specialEventsWithTree.get().findindex(@(event) event.eventName == eventName)
+  if (treeEventId != null)
+    return openSeasonScene(treeEventId, MAP_TAB)
+
+  let eventId = specialEvents.get().findindex(@(event) event.eventName == eventName)
+  let priorityTab = eventId != null ? seasonTabPriority.findvalue(@(v) isSeasonTabVisible[v].calcByEventId(eventId))
+    : null
+  openSeasonScene(eventId ?? eventName, priorityTab)
 }
 
 function resetAllSeasonHelpWndSeen() {
@@ -387,7 +384,6 @@ return {
   FC_REWARDS_TAB
   FC_LEADERBOARD_TAB
   FC_HISTORY_TAB
-  LEADERBOARD_TAB
   COLLECTION_TAB
   SEASON_SCENE_ID
   questTabsByEventId

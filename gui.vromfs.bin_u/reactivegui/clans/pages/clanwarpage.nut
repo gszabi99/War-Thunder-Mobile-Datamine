@@ -82,7 +82,7 @@ function header() {
     padding = blockGap
     children = !hasWarInfo && !hasReward ? null
       : [
-          mkLeagueImage(league, campaign, myClanWarPlace.get())
+          hasWarInfo ? mkLeagueImage(league, campaign, myClanWarPlace.get()) : null
           {
             size = FLEX_H
             flow = FLOW_VERTICAL
@@ -316,9 +316,9 @@ let clanWarProgress = {
   ]
 }
 
-let showProgress = Computed(@() (hasUnclaimedClanWarReward.get() && prevClanWarInfo.get() != null)
+let showProgress = Computed(@() (hasUnclaimedClanWarReward.get() && (isClanWarActive.get() || prevClanWarInfo.get() != null))
   || (clanWarCampaign.get() != null && !isCampaignPickerOpen.get()
-    && (curClanWarSeason.get()?.isActive || isClanWarCampaignChoiceReady.get())))
+    && (isClanWarActive.get() || isClanWarCampaignChoiceReady.get())))
 
 let pageKey = {}
 

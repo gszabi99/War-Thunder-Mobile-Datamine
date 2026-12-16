@@ -3,8 +3,10 @@ from "%globalScripts/ecs.nut" import *
 from "%sqstd/string.nut" import splitStringBySize
 from "%appGlobals/sqevents.nut" import mkCmdSetClanJwtId
 from "%appGlobals/profileStates.nut" import myUserId
+from "%appGlobals/clanConsts.nut" import DEFAULT_TOKEN_LIFE_SEC
 from "%appGlobals/userstats/serverTime.nut" import getServerTime
-from "%rGui/clans/clanToken.nut" import clanToken, TOKEN_LIFE_SEC, isClanTokenForCurrent, subscribeClanTokenNeed
+from "%rGui/clans/clanToken.nut" import clanToken, subscribeClanTokenNeed
+from "%rGui/clans/currentClanState.nut" import currentClanId
 
 
 let logC = log_with_prefix("[CLAN_JWT_SENDER] ")
@@ -13,16 +15,14 @@ let isClanIdReceived = Watched(false)
 let serverPlayerEid = Watched(null)
 
 let needSendClanToken = Computed(@() !isClanIdReceived.get() && serverPlayerEid.get() != null)
-let needRequestClanToken = keepref(Computed(@() needSendClanToken.get() && clanToken.get() == null))
-
-subscribeClanTokenNeed("clanJwtSender", needRequestClanToken)
+subscribeClanTokenNeed("clanJwtSender", needSendClanToken)
 
 function sendJwt() {
   let { jwt = null, payload = null } = clanToken.get()
-  if (jwt == null || !needSendClanToken.get() || !isClanTokenForCurrent.get())
+  if (jwt == null || !needSendClanToken.get() || payload?.clanId != currentClanId.get())
     return
 
-  if ((payload?.iat ?? 0) + TOKEN_LIFE_SEC - getServerTime() <= 0) {
+  if ((payload?.iat ?? 0) + DEFAULT_TOKEN_LIFE_SEC <= getServerTime()) {
     logC($"Token is old on send clan id")
     return
   }

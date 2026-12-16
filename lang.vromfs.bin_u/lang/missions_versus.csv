@@ -1,6 +1,6 @@
 "<ID|readonly|noverify>";"<English>";"<French>";"<Italian>";"<German>";"<Spanish>";"<Russian>";"<Ukrainian>";"<Polish>";"<Portuguese>";"<Turkish>";"<Czech>";"<Greek>";"<Indonesian>";"<Thai>";"<Korean>";"<Chinese>";"<Japanese>";"<TChinese>";"<Comments>";"<max_chars>"
 "missions/winter";"— winter";"— hiver";"— inverno";"— Winter";"— invierno";"— зима";"— зима";"— zima";"— inverno";"— kış";"— zima";"— winter";"— musim dingin";"— winter";"— 겨울";"— 冬\t季";"— 冬";"— 冬\t季";;
-"missions/_Dom";"[Domination]";"[Domination]";"[Predominio]";"[Vorherrschaft]";"Dominación";"[Превосходство]";"[Панування]";"[Dominacja]";"[Domination]";"[Domination]";"[Nadvláda]";"[Κυριαρχία]";"[Dominasi]";"[ยึดครอง]";"[우세 점령]";"【战\t区\t控\t制\t】";"支配";"【戰\t區\t控\t制\t】";;
+"missions/_Dom";"[Domination]";"[Domination]";"[Predominio]";"[Vorherrschaft]";"[Dominación]";"[Превосходство]";"[Панування]";"[Dominacja]";"[Domination]";"[Domination]";"[Nadvláda]";"[Κυριαρχία]";"[Dominasi]";"[ยึดครอง]";"[우세 점령]";"【战\t区\t控\t制\t】";"支配";"【戰\t區\t控\t制\t】";;
 "missions/_Dom1";"[Domination #1]";"[Domination #1]";"[Predominio #1]";"[Vorherrschaft #1]";"[Dominación #1]";"[Превосходство #1]";"[Домінування #1]";"[Dominacja #1]";"[Domínio #1]";"[Hakimiyet #1]";"[Nadvláda #1]";"[Domination #1]";"[Dominasi #1]";"[Domination #1]";"[우세 점령 #1]";"【战\t区\t控\t制\t】\t#1";"[支配 #1]";"【戰\t區\t控\t制 #1\t】";;
 "missions/_Dom2";"[Domination #2]";"[Domination #2]";"[Predominio #2]";"[Vorherrschaft #2]";"[Dominación #2]";"[Превосходство #2]";"[Домінування #2]";"[Dominacja #2]";"[Domínio #2]";"[Hakimiyet #2]";"[Nadvláda #2]";"[Domination #2]";"[Dominasi #2]";"[Domination #2]";"[우세 점령 #2]";"【战\t区\t控\t制\t】\t#2";"[支配 #2]";"【戰\t區\t控\t制 #2\t】";;
 "missions/_Dom3";"[Domination #3]";"[Domination #3]";"[Predominio #3]";"[Vorherrschaft #3]";"[Dominación #3]";"[Превосходство #3]";"[Домінування #3]";"[Dominacja #3]";"[Domínio #3]";"[Hakimiyet #3]";"[Nadvláda #3]";"[Domination #3]";"[Dominasi #3]";"[Domination #3]";"[우세 점령 #3]";"【战\t区\t控\t制\t】\t#3";"[支配 #3]";"【戰\t區\t控\t制 #3\t】";;
@@ -28,10 +28,10 @@ In 'Vorherrschaft' kämpfen die Teams um die Kontrolle über drei Zielgebiete au
 Missionsziele:
 - Erobere und Halte die Zielgebiete ╸,╹,╺";"
 
-En modo [Domination] los equipos luchan por el control de tres puntos estratégicos en el mapa.
+En el modo [Dominación] los equipos luchan por el control de tres puntos estratégicos del lugar.
 
-Objetivos de las fuerzas de tierra:
-- Capturar y mantener la ventaja por puntos capturados ╸,╹,╺";"
+Objetivos de las fuerzas terrestres:
+- Capturar y mantener la ventaja en los puntos capturados ╸,╹,╺";"
 
 В режиме [Превосходство] команды сражаются за контроль над тремя стратегическими точками локации.
 
@@ -87,7 +87,7 @@ Target angkatan darat:
 • 摧\t毁\t敌\t方\t的\t地\t面\t部\t队
 • 攻\t占\t并\t防\t守\t战\t区 ╸,╹,╺";"
 
-[支配] モードでは、\tチーム\t同士で\t3ヵ\t所の\t地上\tゾーンの\t支配権をめぐって\t戦います。\t
+[支配] モードでは、\tチーム\t同士で\t3ヵ\t所の\t戦略地点の\t支配権をめぐって\t戦います。\t
 
 地上部隊の\t目標: 
 - ゾーン ╸,╹,╺ を\t占領して\t維持せよ";"
@@ -97,7 +97,7 @@ Target angkatan darat:
 任\t務\t目\t標：
 • 摧\t毀\t敵\t方\t的\t地\t面\t部\t隊
 • 攻\t占\t並\t防\t守\t戰\t區 ╸,╹,╺";;
-"missions/_Conq";"[Conquest]";"[Conquest]";"[Conquista]";"[Eroberung]";"Conquista";"[Захват]";"[Захоплення]";"[Podbój]";"[Conquest]";"[Fetih]";"[Obsazování]";"[Κατάκτηση]";"[Penaklukan]";"[พิชิต]";"[거점 점령]";"【战\t区\t争\t夺\t】";"制圧";"【戰\t區\t爭\t奪\t】";;
+"missions/_Conq";"[Conquest]";"[Conquest]";"[Conquista]";"[Eroberung]";"[Conquista]";"[Захват]";"[Захоплення]";"[Podbój]";"[Conquest]";"[Fetih]";"[Obsazování]";"[Κατάκτηση]";"[Penaklukan]";"[พิชิต]";"[거점 점령]";"【战\t区\t争\t夺\t】";"制圧";"【戰\t區\t爭\t奪\t】";;
 "missions/_Conq/desc";"
 
 In [Conquest] mode teams fight for control over one strategic point.
@@ -120,10 +120,10 @@ In 'Eroberung' kämpfen die Teams um die Kontrolle über ein Zielgebiet auf der 
 Missionsziele:
 - Erobere und Halte das Zielgebiet ╸";"
 
-En modo [Conquest] los equipos luchan por el control de un punto estratégico.
+En el modo [Conquista] los equipos luchan por el control de un punto estratégico.
 
-Objetivos de las fuerzas de tierra:
-- Capturar y asegurar el punto ╸";"
+Objetivos de las fuerzas terrestres:
+- Capturar y mantener el punto ╸";"
 
 В режиме [Захват] команды сражаются за контроль над одной стратегической точкой.
 
@@ -178,7 +178,7 @@ Target angkatan darat:
 • 摧\t毁\t敌\t方\t的\t地\t面\t部\t队
 • 攻\t占\t并\t防\t守\t战\t区 ╸";"
 
-[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t地上\tゾーンの\t支配権をめぐって\t戦います。\t
+[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t戦略地点の\t支配権をめぐって\t戦います。\t
 
  地上部隊の\t目標:
 - ゾーン ╸ を\t占領して\t維持せよ";"
@@ -188,7 +188,7 @@ Target angkatan darat:
 任\t務\t目\t標：
 • 摧\t毀\t敵\t方\t的\t地\t面\t部\t隊
 • 攻\t占\t並\t防\t守\t戰\t區 ╸";;
-"missions/_Bttl";"[Battle]";"[Battle]";"[Battaglia]";"[Schlacht]";"Batalla";"[Сражение]";"[Битва]";"[Bitwa]";"[Battle]";"[Muharebe]";"[Bitva]";"[Μάχη]";"[Pertempuran]";"[ต่อสู้]";"[전투]";"【战\t区\t攻\t陷\t】";"バトル";"【戰\t區\t攻\t陷\t】";;
+"missions/_Bttl";"[Battle]";"[Battle]";"[Battaglia]";"[Schlacht]";"[Batalla]";"[Сражение]";"[Битва]";"[Bitwa]";"[Battle]";"[Muharebe]";"[Bitva]";"[Μάχη]";"[Pertempuran]";"[ต่อสู้]";"[전투]";"【战\t区\t攻\t陷\t】";"バトル";"【戰\t區\t攻\t陷\t】";;
 "missions/_Bttl/desc";"
 
 In [Battle] mode, each of the teams begins with one strategic point captured. If one of the teams manages to re-capture another team's point, it wins instantly.
@@ -215,11 +215,11 @@ Missionsziele:
 - Erobere das feindliche Zielgebiet <color=@teamRedColor>╶</color>
 - Halte das verbündete Gebiet <color=@teamBlueColor>╶</color>";"
 
-En modo [Battle] cada equipo empieza con un punto estratégico capturado. Si uno de los equipos consigue capturar el punto contrario, gana instantáneamente.
+En el modo [Batalla] cada uno de los equipos comienza con un punto estratégico capturado. Si uno de los equipos consigue volver a capturar el punto de otro equipo, gana al instante.
 
 Objetivos de las fuerzas terrestres:
 - Capturar el punto enemigo <color=@teamRedColor>╶</color>
-- Prevenir la captura del punto aliado <color=@teamBlueColor>╶</color>";"
+- Impedir la captura del punto aliado <color=@teamBlueColor>╶</color>";"
 
 В режиме [Сражение] команды изначально имеют по одной стратегической точке. Захват точки, принадлежащей противоположной команде, приносит мгновенную победу.
 
@@ -298,7 +298,7 @@ Target angkatan darat:
 • 摧\t毀\t敵\t方\t的\t地\t面\t部\t隊
 • 防\t守\t己\t方\t戰\t區 <color=@teamBlueColor>\t╶\t</color>
 • 攻\t占\t敵\t方\t戰\t區 <color=@teamRedColor>\t╶\t</color>";;
-"missions/_Conq1";"[Conquest #1]";"[Conquest #1]";"[Conquista] #1";"[Eroberung #1]";"[Conquista] #1";"[Захват #1]";"[Захоплення №1]";"[Podbój #1]";"[Conquest #1]";"[Fetih #1]";"[Obsazování #1]";"[Κατάκτηση #1]";"[Penaklukan #1]";"[พิชิต #1]";"[거점 점령 #1]";"【战\t区\t争\t夺\t】\t#1";"[制圧] #1";"【戰\t區\t爭\t奪\t】\t#1";;
+"missions/_Conq1";"[Conquest #1]";"[Conquest #1]";"[Conquista] #1";"[Eroberung #1]";"[Conquista #1]";"[Захват #1]";"[Захоплення №1]";"[Podbój #1]";"[Conquest #1]";"[Fetih #1]";"[Obsazování #1]";"[Κατάκτηση #1]";"[Penaklukan #1]";"[พิชิต #1]";"[거점 점령 #1]";"【战\t区\t争\t夺\t】\t#1";"[制圧] #1";"【戰\t區\t爭\t奪\t】\t#1";;
 "missions/_Conq1/desc";"
 
 In [Conquest] mode teams fight for control over one strategic point.
@@ -321,10 +321,10 @@ In 'Eroberung' kämpfen die Teams um die Kontrolle über ein Zielgebiet auf der 
 Missionsziele:
 - Erobere und Halte das Zielgebiet ╸";"
 
-En modo [Conquest] los equipos luchan por el control de un punto estratégico.
+En el modo [Conquista] los equipos luchan por el control de un punto estratégico.
 
-Objetivos de las fuerzas de tierra:
-- Capturar y asegurar el punto ╸";"
+Objetivos de las fuerzas terrestres:
+- Capturar y mantener el punto ╸";"
 
 В режиме [Захват] команды сражаются за контроль над одной стратегической точкой.
 
@@ -382,7 +382,7 @@ Target angkatan darat:
 • 摧\t毁\t敌\t方\t的\t地\t面\t部\t队
 • 攻\t占\t并\t防\t守\t战\t区 ╸";"
 
-[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t地上\tゾーンの\t支配権をめぐって\t戦います。\t
+[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t戦略地点の\t支配権をめぐって\t戦います。\t
 
  地上部隊の\t目標:
 - ゾーン ╸ を\t占領して\t維持せよ";"
@@ -392,7 +392,7 @@ Target angkatan darat:
 任\t務\t目\t標：
 • 摧\t毀\t敵\t方\t的\t地\t面\t部\t隊
 • 攻\t占\t並\t防\t守\t戰\t區 ╸";;
-"missions/_Conq2";"[Conquest #2]";"[Conquest #2]";"[Conquista] #2";"[Eroberung #2]";"[Conquista] #2";"[Захват #2]";"[Захоплення №2]";"[Podbój #2]";"[Conquest #2]";"[Fetih #2]";"[Obsazování #2]";"[Κατάκτηση #2]";"[Penaklukan #2]";"[พิชิต #2]";"[거점 점령 #2]";"【战\t区\t争\t夺\t】\t#2";"[制圧] #2";"【戰\t區\t爭\t奪\t】\t#2";;
+"missions/_Conq2";"[Conquest #2]";"[Conquest #2]";"[Conquista] #2";"[Eroberung #2]";"[Conquista #2]";"[Захват #2]";"[Захоплення №2]";"[Podbój #2]";"[Conquest #2]";"[Fetih #2]";"[Obsazování #2]";"[Κατάκτηση #2]";"[Penaklukan #2]";"[พิชิต #2]";"[거점 점령 #2]";"【战\t区\t争\t夺\t】\t#2";"[制圧] #2";"【戰\t區\t爭\t奪\t】\t#2";;
 "missions/_Conq2/desc";"
 
 In [Conquest] mode, teams fight for control over one strategic point.
@@ -415,10 +415,10 @@ In 'Eroberung' kämpfen die Teams um die Kontrolle über ein Zielgebiet auf der 
 Missionsziele:
 - Erobere und Halte das Zielgebiet ╸";"
 
-En modo [Conquest] los equipos luchan por el control de un punto estratégico.
+En el modo [Conquista], los equipos luchan por el control de un punto estratégico.
 
-Objetivos de las fuerzas de tierra:
-- Capturar y asegurar el punto ╸";"
+Objetivos de las fuerzas terrestres:
+- Capturar y mantener el punto ╸";"
 
 В режиме [Захват] команды сражаются за контроль над одной стратегической точкой.
 
@@ -474,7 +474,7 @@ Target angkatan darat:
 • 摧\t毁\t敌\t方\t的\t地\t面\t部\t队
 • 攻\t占\t并\t防\t守\t战\t区 ╸";"
 
-[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t地上\tゾーンの\t支配権をめぐって\t戦います。\t
+[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t戦略地点の\t支配権をめぐって\t戦います。\t
 
  地上部隊の\t目標:
 - ゾーン ╸ を\t占領して\t維持せよ";"
@@ -484,7 +484,7 @@ Target angkatan darat:
 任\t務\t目\t標：
 • 摧\t毀\t敵\t方\t的\t地\t面\t部\t隊
 • 攻\t占\t並\t防\t守\t戰\t區 ╸";;
-"missions/_Conq3";"[Conquest #3]";"[Conquest #3]";"[Conquista] #3";"[Eroberung #3]";"[Conquista] #3";"[Захват #3]";"[Захоплення №3]";"[Podbój #3]";"[Conquest #3]";"[Fetih #3]";"[Obsazování #3]";"[Κατάκτηση #3]";"[Penaklukan #3]";"[พิชิต #3]";"[거점 점령 #3]";"【战\t区\t争\t夺\t】\t#3";"[制圧] #3";"【戰\t區\t爭\t奪\t】\t#3";;
+"missions/_Conq3";"[Conquest #3]";"[Conquest #3]";"[Conquista] #3";"[Eroberung #3]";"[Conquista #3]";"[Захват #3]";"[Захоплення №3]";"[Podbój #3]";"[Conquest #3]";"[Fetih #3]";"[Obsazování #3]";"[Κατάκτηση #3]";"[Penaklukan #3]";"[พิชิต #3]";"[거점 점령 #3]";"【战\t区\t争\t夺\t】\t#3";"[制圧] #3";"【戰\t區\t爭\t奪\t】\t#3";;
 "missions/_Conq3/desc";"
 
 In [Conquest] mode, teams fight for control over one strategic point.
@@ -507,10 +507,10 @@ In 'Eroberung' kämpfen die Teams um die Kontrolle über ein Zielgebiet auf der 
 Missionsziele:
 - Erobere und Halte das Zielgebiet ╸";"
 
-En modo [Conquest] los equipos luchan por el control de un punto estratégico.
+En el modo [Conquista], los equipos luchan por el control de un punto estratégico.
 
-Objetivos de las fuerzas de tierra:
-- Capturar y asegurar el punto ╸";"
+Objetivos de las fuerzas terrestres:
+- Capturar y mantener el punto ╸";"
 
 В режиме [Захват] команды сражаются за контроль над одной стратегической точкой.
 
@@ -568,7 +568,7 @@ Target angkatan darat:
 • 摧\t毁\t敌\t方\t的\t地\t面\t部\t队
 • 攻\t占\t并\t防\t守\t战\t区 ╸";"
 
-[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t地上\tゾーンの\t支配権をめぐって\t戦います。\t
+[制圧] モードでは、\tチーム\t同士で\t1\tカ\t所の\t戦略地点の\t支配権をめぐって\t戦います。\t
 
  地上部隊の\t目標:
 - ゾーン ╸ を\t占領して\t維持せよ";"
@@ -768,7 +768,7 @@ Target angkatan darat:
 "missions/_GS/heavy_tank";"[Ground Strike ⋣]";"[Attaque au sol ⋣]";"[Attacco al suolo ⋣]";"[Bodenangriff ⋣]";"[Ataque a Tierra ⋣]";"[Штурмовка ⋣]";"[Штурмування ⋣]";"[Atak na cele naziemne ⋣]";"[Ground Strike ⋣]";"[Kara Saldırısı ⋣]";"[Nálet ⋣]";"[Χτύπημα εδάφους ⋣]";"[Serangan Darat ⋣]";"[จู่โจมภาคพื้นดิน ⋣]";"[지상 공격 ⋣]";"【对\t地\t攻\t击 ⋣\t】";"[地上攻撃 ⋣]";"【對\t地\t攻\t擊 ⋣\t】";;
 "missions/_GS/heavy_tank_ship";"[Ground Strike ⋣/⋩]";"[Attaque au sol ⋣/⋩]";"[Attacco al suolo ⋣/⋩]";"[Bodenangriff ⋣/⋩]";"[Ataque a Tierra ⋣/⋩]";"[Штурмовка ⋣/⋩]";"[Штурмування ⋣/⋩]";"[Atak na cele naziemne ⋣/⋩]";"[Ground Strike ⋣/⋩]";"[Kara Saldırısı ⋣/⋩]";"[Nálet ⋣/⋩]";"[Χτύπημα εδάφους ⋣/⋩]";"[Serangan Darat ⋣/⋩]";"[จู่โจมภาคพื้นดิน ⋣/⋩]";"[지상 공격 ⋣/⋩]";"【对\t地\t攻\t击 ⋣\t/\t⋩\t】";"[地上攻撃 ⋣/⋩]";"【對\t地\t攻\t擊 ⋣\t/\t⋩\t】";;
 "missions/_GS/ship";"[Ground Strike ⋩]";"[Attaque au sol ⋩]";"[Attacco al suolo ⋩]";"[Bodenangriff ⋩]";"[Ataque a Tierra ⋩]";"[Штурмовка ⋩]";"[Штурмування ⋩]";"[Atak na cele naziemne ⋩]";"[Ataque ao solo ⋩]";"[Kara Saldırısı ⋩]";"[Nálet ⋩]";"[Χτύπημα εδάφους ⋩]";"[Serangan Darat ⋩]";"[จู่โจมภาคพื้นดิน ⋩]";"[지상 공격 ⋩]";"【对\t地\t攻\t击 ⋩\t】";"[地上攻撃 ⋩]";"【對\t地\t攻\t擊 ⋩\t】";;
-"missions/_GS/desc";"In [Ground Strike] mode, teams should destroy indicated targets and fulfil other tasks in order to win. Every destroyed unit affects the result!";"Dans le mode [Attaque au sol], les équipes devront détruire les cibles indiquées et compléter les tâches afin de gagner. Chaque unité détruite affecte le résultat!";"In modalità [Attacco al suolo] le squadre devono distruggere i bersagli indicati e soddisfare le altre missioni per vincere.Ciascuna unità distrutta influisce sul risultato!";"Im Modus [Bodenangriff] sollten Teams angezeigte Ziele zerstören und andere Aufgaben erfüllen, um zu gewinnen. Jede zerstörte Einheit beeinflusst das Ergebnis!";"En el modo [Ataque a Tierra] los equipos deben destruir los objetivos indicados y completar otras tareas para ganar. Cada unidad destruida afecta el resultado.";"В режиме [Штурмовка] команды должны уничтожать отмеченные цели и выполнять сопутствующие задания для достижения победы. Каждая уничтоженная единица техники влияет на результат!";"У режимі [Штурмування] команди повинні знищувати зазначені цілі і виконувати супутні завдання для досягнення перемоги. Кожна знищена одиниця техніки впливає на результат!";"W misji [Atak na Cele Naziemne] celem jest zniszczenie wskazanych celów oraz wypełnienie pozostałych zadań. Liczy się każda zniszczona jednostka!";"In [Ground Strike] mode, teams should destroy indicated targets and fulfil other tasks in order to win. Every destroyed unit affects the result!";"[Kara Saldırısı] modunda takımlar kazanmak için belirtilmiş hedefleri yok etmeli ve diğer görevleri de tamamlamalıdır. Her yok edilen birim sonucu etkiler!";"V režimu [Nálet] musí týmy zničit určené cíle a splnit další úkoly, aby vyhrály. Každá zničená jednotka ovlivňuje výsledek!";"Στη λειτουργία [Χτύπημα εδάφους], οι ομάδες πρέπει να καταστρέψουν τους στόχους που υποδεικνύονται και να ολοκληρώσουν κι άλλες αποστολές για να κερδίσουν. Κάθε μονάδα που καταστρέφεται επηρεάζει το αποτέλεσμα!";"Dalam mode [Serangan Darat], tim harus menghancurkan target yang ditunjukkan dan memenuhi berbagai tugas lain untuk menang. Setiap unit yang dihancurkan akan memengaruhi hasil!";"ในโหมด [จู่โจมภาคพื้นดิน] แต่ละทีมจะต้องทำลายเป้าหมายที่ระบุและทำงานอีกอย่างหนึ่งให้สำเร็จเพื่อคว้าชัยชนะ พาหนะที่ถูกทำลายทั้งหมดจะส่งผลต่อผลลัพธ์!";"[지상 공격] 모드에서, 팀들은 지정된 목표를 격파하고 다른 임무를 완료해야 승리할 수 있다. 모든 파괴한 적은 결과에 영향을 미칩니다!";"在\t【对\t地\t攻\t击\t】\t模\t式\t中，\t玩\t家\t必\t须\t摧\t毁\t敌\t军\t的\t地\t面\t目\t标，\t并\t完\t成\t一\t系\t列\t任\t务\t才\t能\t获\t胜。\t你\t所\t摧\t毁\t的\t每\t一\t个\t单\t位\t都\t将\t影\t响\t战\t争\t进\t程！";"[地上攻撃]モードでは、\tチームの\t勝利のために\t指定された\tターゲットの\t破壊や\t他の\tタスクを\t実行する\t必要があります。\t 破壊された\tユニットの\t数が\t勝敗に\t影響します！";"在\t【對\t地\t攻\t擊\t】\t模\t式\t中，\t玩\t家\t必\t須\t摧\t毀\t敵\t軍\t的\t地\t面\t目\t標，\t並\t完\t成\t一\t系\t列\t任\t務\t才\t能\t獲\t勝。\t你\t所\t摧\t毀\t的\t每\t一\t個\t單\t位\t都\t將\t影\t響\t戰\t爭\t進\t程！";;
+"missions/_GS/desc";"In [Ground Strike] mode, teams should destroy indicated targets and fulfil other tasks in order to win. Every destroyed unit affects the result!";"Dans le mode [Attaque au sol], les équipes devront détruire les cibles indiquées et compléter les tâches afin de gagner. Chaque unité détruite affecte le résultat!";"In modalità [Attacco al suolo] le squadre devono distruggere i bersagli indicati e soddisfare le altre missioni per vincere.Ciascuna unità distrutta influisce sul risultato!";"Im Modus [Bodenangriff] sollten Teams angezeigte Ziele zerstören und andere Aufgaben erfüllen, um zu gewinnen. Jede zerstörte Einheit beeinflusst das Ergebnis!";"En el modo [Ataque a Tierra], los equipos deben destruir los objetivos indicados y cumplir otras tareas para ganar. ¡Cada unidad destruida afecta al resultado!";"В режиме [Штурмовка] команды должны уничтожать отмеченные цели и выполнять сопутствующие задания для достижения победы. Каждая уничтоженная единица техники влияет на результат!";"У режимі [Штурмування] команди повинні знищувати зазначені цілі і виконувати супутні завдання для досягнення перемоги. Кожна знищена одиниця техніки впливає на результат!";"W misji [Atak na Cele Naziemne] celem jest zniszczenie wskazanych celów oraz wypełnienie pozostałych zadań. Liczy się każda zniszczona jednostka!";"In [Ground Strike] mode, teams should destroy indicated targets and fulfil other tasks in order to win. Every destroyed unit affects the result!";"[Kara Saldırısı] modunda takımlar kazanmak için belirtilmiş hedefleri yok etmeli ve diğer görevleri de tamamlamalıdır. Her yok edilen birim sonucu etkiler!";"V režimu [Nálet] musí týmy zničit určené cíle a splnit další úkoly, aby vyhrály. Každá zničená jednotka ovlivňuje výsledek!";"Στη λειτουργία [Χτύπημα εδάφους], οι ομάδες πρέπει να καταστρέψουν τους στόχους που υποδεικνύονται και να ολοκληρώσουν κι άλλες αποστολές για να κερδίσουν. Κάθε μονάδα που καταστρέφεται επηρεάζει το αποτέλεσμα!";"Dalam mode [Serangan Darat], tim harus menghancurkan target yang ditunjukkan dan memenuhi berbagai tugas lain untuk menang. Setiap unit yang dihancurkan akan memengaruhi hasil!";"ในโหมด [จู่โจมภาคพื้นดิน] แต่ละทีมจะต้องทำลายเป้าหมายที่ระบุและทำงานอีกอย่างหนึ่งให้สำเร็จเพื่อคว้าชัยชนะ พาหนะที่ถูกทำลายทั้งหมดจะส่งผลต่อผลลัพธ์!";"[지상 공격] 모드에서, 팀들은 지정된 목표를 격파하고 다른 임무를 완료해야 승리할 수 있다. 모든 파괴한 적은 결과에 영향을 미칩니다!";"在\t【对\t地\t攻\t击\t】\t模\t式\t中，\t玩\t家\t必\t须\t摧\t毁\t敌\t军\t的\t地\t面\t目\t标，\t并\t完\t成\t一\t系\t列\t任\t务\t才\t能\t获\t胜。\t你\t所\t摧\t毁\t的\t每\t一\t个\t单\t位\t都\t将\t影\t响\t战\t争\t进\t程！";"[地上攻撃]モードでは、\tチームの\t勝利のために\t指定された\tターゲットの\t破壊や\t他の\tタスクを\t実行する\t必要があります。\t 破壊された\tユニットの\t数が\t勝敗に\t影響します！";"在\t【對\t地\t攻\t擊\t】\t模\t式\t中，\t玩\t家\t必\t須\t摧\t毀\t敵\t軍\t的\t地\t面\t目\t標，\t並\t完\t成\t一\t系\t列\t任\t務\t才\t能\t獲\t勝。\t你\t所\t摧\t毀\t的\t每\t一\t個\t單\t位\t都\t將\t影\t響\t戰\t爭\t進\t程！";;
 "missions/_NTdm_WTM";"[┚ Encounter]";"[┚ Encounter]";"[┚ Scontro]";"[┚ Zusammenstoß]";"[┚ Encuentro]";"[┚ Столкновение]";"[┚ Зіткнення]";"[┚ Starcie]";"[┚ Encontro]";"[┚ Karşılaşma]";"[┚ Střetnutí]";"[┚ Συμπλοκή]";"[┚ Konfrontasi]";"[เผชิญหน้า ┚]";"[┚조우전]";"【┚ 海\t上\t交\t锋\t】";"[┚ 会戦]";"【┚ 海\t上\t交\t鋒\t】";;
 "missions/_NTdm_WTM/desc";"
 
@@ -883,49 +883,49 @@ There can be only one!";"배틀 로얄은 ""자유 전투"" 모드의 변형입�
 "missions/_v1_race_inverted";"[Reversed #1]";"[Inversé #1]";"[#1 Invertita]";"[Umgekehrte #1]";"[Invertida #1]";"[Обратный #1]";"[Зворотний #1]";"[Odwrócony #1]";"[Invertida #1]";"[Tersten #1]";"[Obrácený #1]";"[Reversed #1]";"[Terbalik #1]";"[Reversed #1]";"[리버스 #1]";"【一\t号\t赛\t道 • 反\t向\t】";"[逆走 #1]";"【一\t號\t賽\t道 • 反\t向\t】";;
 "missions/_v2_race_straight";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"[#2]";"【二\t号\t赛\t道\t】";"[#2]";"【二\t號\t賽\t道\t】";;
 "missions/_v2_race_inverted";"[Reversed #2]";"[Inversé #2]";"[#2 Invertita]";"[Umgekehrte #2]";"[Invertida #2]";"[Обратный #2]";"[Зворотний #2]";"[Odwrócony #2]";"[Invertida #2]";"[Tersten #2]";"[Obrácený #2]";"[Reversed #2]";"[Terbalik #2]";"[Reversed #2]";"[리버스 #2]";"【二\t号\t赛\t道 • 反\t向\t】";"[逆走 #2]";"【二\t號\t賽\t道 • 反\t向\t】";;
-"missions/_v1_race_straight/desc";"Track 1, default";"Circuit 1, défaut";"Tracciato 1, normale";"Strecke 1, standard";"Pista 1, por defecto";"Трасса 1, стандартный маршрут";"Траса 1, звичайний маршрут";"Trasa 1, domyślna";"Pista 1, predefinida";"Parkur 1, varsayılan";"Trať 1, standardní";"Track 1, default";"Lintasan 1, standar";"Track 1, default";"트랙 1, 기본 방향";"赛\t道\t一，\t默\t认\t方\t向";"トラック\t1、\tデフォルト";"賽\t道\t一，\t默\t認\t方\t向";;
-"missions/_v1_race_inverted/desc";"Track 1, reversed";"Circuit 1, inversé";"Tracciato 1, inverso";"Strecke 1, umgekehrt";"Pista 1, invertida";"Трасса 1, обратный маршрут";"Траса 1, зворотний маршрут";"Trasa 1, odwrócona";"Pista 1, invertida";"Parkur 1, ters";"Trať 1, protisměr";"Track 1, reversed";"Lintasan 1, terbalik";"Track 1, reversed";"트랙 1, 반대 방향";"赛\t道\t一，\t反\t方\t向";"トラック\t1、\t逆走";"賽\t道\t一，\t反\t方\t向";;
-"missions/_v2_race_straight/desc";"Track 2, default";"Circuit 2, défaut";"Tracciato 2, normale";"Strecke 2, standard";"Pista 2, por defecto";"Трасса 2, стандартный маршрут";"Траса 2, звичайний маршрут";"Trasa 2, domyślna";"Pista 2, predefinida";"Parkur 2, varsayılan";"Trať 2, standardní";"Track 2, default";"Lintasan 2, standar";"Track 2, default";"트랙 2, 기본 방향";"赛\t道\t二，\t默\t认\t方\t向";"トラック\t2、\tデフォルト";"賽\t道\t二，\t默\t認\t方\t向";;
-"missions/_v2_race_inverted/desc";"Track 2, reversed";"Circuit 2, inversé";"Tracciato 2, inverso";"Strecke 2, umgekehrt";"Pista 2, invertida";"Трасса 2, обратный маршрут";"Траса 2, зворотний маршрут";"Trasa 2, odwrócona";"Pista 2, invertida";"Parkur 2, ters";"Trať 2, protisměr";"Track 2, reversed";"Lintasan 2, terbalik";"Track 2, reversed";"트랙 2, 반대 방향";"赛\t道\t二，\t反\t方\t向";"トラック\t2、\t逆走";"賽\t道\t二，\t反\t方\t向";;
-"missions/_v3_race_straight/desc";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Трасса 3, стандартный маршрут";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";"Track 3, default";;
-"missions/_v4_race_straight/desc";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Трасса 4, стандартный маршрут";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";"Track 4, default";;
-"missions/_v5_race_straight/desc";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Трасса 5, стандартный маршрут";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";"Track 5, default";;
-"missions/airship_assault";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Атака дирижабля]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";"[Airship Attack]";;
+"missions/_v1_race_straight/desc";"Track 1, default";"Circuit 1, défaut";"Tracciato 1, normale";"Strecke 1, standard";"Pista 1, por defecto";"Трасса 1, стандартный маршрут";"Траса 1, звичайний маршрут";"Trasa 1, domyślna";"Pista 1, predefinida";"Parkur 1, varsayılan";"Trať 1, standardní";"Track 1, default";"Lintasan 1, standar";"Track 1, default";"트랙 1, 기본 방향";"赛\t道\t一，\t默\t认\t方\t向";"コース\t1、\t通常";"賽\t道\t一，\t默\t認\t方\t向";;
+"missions/_v1_race_inverted/desc";"Track 1, reversed";"Circuit 1, inversé";"Tracciato 1, inverso";"Strecke 1, umgekehrt";"Pista 1, invertida";"Трасса 1, обратный маршрут";"Траса 1, зворотний маршрут";"Trasa 1, odwrócona";"Pista 1, invertida";"Parkur 1, ters";"Trať 1, protisměr";"Track 1, reversed";"Lintasan 1, terbalik";"Track 1, reversed";"트랙 1, 반대 방향";"赛\t道\t一，\t反\t方\t向";"コース\t1、\t逆走";"賽\t道\t一，\t反\t方\t向";;
+"missions/_v2_race_straight/desc";"Track 2, default";"Circuit 2, défaut";"Tracciato 2, normale";"Strecke 2, standard";"Pista 2, por defecto";"Трасса 2, стандартный маршрут";"Траса 2, звичайний маршрут";"Trasa 2, domyślna";"Pista 2, predefinida";"Parkur 2, varsayılan";"Trať 2, standardní";"Track 2, default";"Lintasan 2, standar";"Track 2, default";"트랙 2, 기본 방향";"赛\t道\t二，\t默\t认\t方\t向";"コース\t2、\t通常";"賽\t道\t二，\t默\t認\t方\t向";;
+"missions/_v2_race_inverted/desc";"Track 2, reversed";"Circuit 2, inversé";"Tracciato 2, inverso";"Strecke 2, umgekehrt";"Pista 2, invertida";"Трасса 2, обратный маршрут";"Траса 2, зворотний маршрут";"Trasa 2, odwrócona";"Pista 2, invertida";"Parkur 2, ters";"Trať 2, protisměr";"Track 2, reversed";"Lintasan 2, terbalik";"Track 2, reversed";"트랙 2, 반대 방향";"赛\t道\t二，\t反\t方\t向";"コース\t2、\t逆走";"賽\t道\t二，\t反\t方\t向";;
+"missions/_v3_race_straight/desc";"Track 3, default";"Circuit 3, défaut";"Tracciato 3, normale";"Strecke 3, standard";"Pista 3, predeterminada";"Трасса 3, стандартный маршрут";"Траса 3, звичайний маршрут";"Trasa 3, domyślna";"Pista 3, predefinição";"Parkur 3, varsayılan";"Track 3, default";"Track 3, default";"Lintasan 3, standar";"Track 3, default";"트랙 3, 기본 방향";"赛\t道\t三，\t默\t认\t方\t向";"コース\t3、\t通常";"賽\t道\t三，\t默\t認\t方\t向";;
+"missions/_v4_race_straight/desc";"Track 4, default";"Circuit 4, défaut";"Tracciato 4, normale";"Strecke 4, standard";"Pista 4, predeterminada";"Трасса 4, стандартный маршрут";"Траса 4, звичайний маршрут";"Trasa 4, domyślna";"Pista 4, predefinição";"Parkur 4, varsayılan";"Track 4, default";"Track 4, default";"Lintasan 4, standar";"Track 4, default";"트랙 4, 기본 방향";"赛\t道\t四，\t默\t认\t方\t向";"コース\t4、\t通常";"賽\t道\t四，\t默\t認\t方\t向";;
+"missions/_v5_race_straight/desc";"Track 5, default";"Circuit 5, défaut";"Tracciato 5, normale";"Strecke 5, standard";"Pista 5, predeterminada";"Трасса 5, стандартный маршрут";"Траса 5, звичайний маршрут";"Trasa 5, domyślna";"Pista 5, predefinição";"Parkur 5, varsayılan";"Track 5, default";"Track 5, default";"Lintasan 5, standar";"Track 5, default";"트랙 5, 기본 방향";"赛\t道\t五，\t默\t认\t方\t向";"コース\t5、\t通常";"賽\t道\t五，\t默\t認\t方\t向";;
+"missions/airship_assault";"[Airship Attack]";"[Attaque de Dirigeable]";"[Attacco all'Aerobase]";"[Luftschiffangriff]";"[Ataque de Dirigible]";"[Атака дирижабля]";"[Атака на дирижабль]";"[Atak na sterowiec]";"[Ataque ao Dirigível]";"[Hava Gemisi Saldırısı]";"[Airship Attack]";"[Airship Attack]";"[Serangan Kapal Udara]";"[Airship Attack]";"[비행선 공격]";"【突\t袭\t飞\t艇\t】";"[飛行船襲撃]";"【突\t襲\t飛\t艇\t】";;
 "missions/airship_assault/desc";"
 
 In [Airship Attack], teams must destroy the enemy airship.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+En [Attaque de Dirigeable], les équipes doivent détruire le dirigeable ennemi.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+Nell' [Attacco all'Aerobase] le squadre devono distruggere l'aerobase nemica.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+In [Luftschiffangriff] müssen Teams das feindliche Luftschiff zerstören.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+En [Ataque de Dirigible] los equipos deben destruir el dirigible enemigo.";"
 
 В режиме [Атака дирижабля] команды должны уничтожить вражеский дирижабль.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+У режимі [Атака на дирижабль] команди мають знищити дирижабль противника.";"
+
+W trybie [Atak na sterowiec] drużyny muszą zniszczyć wrogi sterowiec.";"
+
+Em [Ataque ao Dirigível], as equipas têm de destruir o dirigível inimigo.";"
+
+[Hava Gemisi Saldırısı] modunda takımlar, düşman hava gemisini imha etmelidir.";"
 
 In [Airship Attack], teams must destroy the enemy airship.";"
 
 In [Airship Attack], teams must destroy the enemy airship.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+Dalam [Serangan Kapal Udara], tim harus menghancurkan kapal udara musuh.";"
 
 In [Airship Attack], teams must destroy the enemy airship.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+[비행선 공격] 모드에서, 양 측은 적 비행선을 격파해야 합니다.";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+在\t【突\t袭\t飞\t艇\t】\t模\t式\t下，\t双\t方\t队\t伍\t必\t须\t摧\t毁\t敌\t方\t空\t中\t母\t舰。";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
+[飛行船襲撃]では、\t敵\tチームの\t飛行船を\t破壊することが\t目標となります。";"
 
-In [Airship Attack], teams must destroy the enemy airship.";"
-
-In [Airship Attack], teams must destroy the enemy airship.";"
-
-In [Airship Attack], teams must destroy the enemy airship.";"
-
-In [Airship Attack], teams must destroy the enemy airship.";;
+在\t【突\t襲\t飛\t艇\t】\t模\t式\t下，\t雙\t方\t隊\t伍\t必\t須\t摧\t毀\t敵\t方\t空\t中\t母\t艦。";;
 "MODES_LANG_KEEP_IT_ALWAYS_FIRST";;;;;;;;;;;;;;;;;;;"";

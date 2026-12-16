@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/globalState.nut" import hardPersistWatched
+from "%appGlobals/clanConsts.nut" import DEFAULT_TOKEN_LIFE_SEC
 from "%appGlobals/clientState/clientState.nut" import isInMenu
 from "%appGlobals/permissions.nut" import allow_clans_chat
 from "%rGui/chat/chatState.nut" import joinClanChat, leaveChat, chatLogs, kickFromClanChat, mkChatHasUnseen,
@@ -42,7 +43,7 @@ matchingRegisterHandler("onClanChatJoin", function(r, context) {
   joinedClanChatInfo.set({ clanId, chatId })
 })
 
-subscribeClanTokenNeed("clanChat", needClanToken)
+subscribeClanTokenNeed("clanChat", needClanToken, DEFAULT_TOKEN_LIFE_SEC)
 
 function joinCurClanChat() {
   if (needJoinChat.get())

@@ -284,7 +284,9 @@ let columnsByCampaign = {
     { headerIcon = "ui/gameuiskin#stats_bomber_destroyed.svg", getText = @(p) p?.bomberKills ?? 0,
       isVisible = @(_, cr) (cr?.missionProgressType ?? "") == "airGS", titleId = "stats/bomberKills" }
     { headerIcon = "ui/gameuiskin#air_defence_destroyed_icon.svg", getText = @(p) decimalFormat(p.aiGroundKills + p.aiNavalKills),
-      titleId = "stats/aiGroundNavalKills" }
+      isVisible = @(_, cr) (cr?.missionProgressType ?? "") != "airship", titleId = "stats/aiGroundNavalKills" }
+    { headerIcon = "ui/gameuiskin#objective_zeppelin_outline.svg", getText = @(p) $"{(100 * (p?.airshipDamage ?? 0.0)).tointeger()}%",
+      isVisible = @(_, cr) (cr?.missionProgressType ?? "") == "airship", titleId = "stats/airshipDamage" }
   ]
 }
 

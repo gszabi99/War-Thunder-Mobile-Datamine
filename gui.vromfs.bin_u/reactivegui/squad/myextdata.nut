@@ -8,10 +8,11 @@ from "%appGlobals/pServer/campaign.nut" import curCampaign
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 import "%appGlobals/pServer/servProfile.nut" as servProfile
 from "%appGlobals/queueState.nut" import myQueueToken, jwtUserstat
-from "%appGlobals/squadState.nut" import myClustersRTT, queueDataCheckTime, isInSquad
+from "%appGlobals/squadState.nut" import myClustersRTT, queueDataCheckTime, isInSquad, isSquadLeader
 from "%appGlobals/updater/addonsState.nut" import hasAddons, unitSizes
 from "%appGlobals/updater/gameModeAddons.nut" import missingUnitResourcesByRank, allUnitsRanks, getModeAddonsInfo,
   maxReleasedUnitRanks
+from "%rGui/battleData/queueData.nut" import queueClanToken
 from "%rGui/decorators/decoratorState.nut" import chosenDecoratorsHash
 from "%rGui/gameModes/gameModeState.nut" import ovrUnitsGameModes
 from "%rGui/squad/downloadCheck.nut" import wantedModeId, downloadCheckTime
@@ -93,6 +94,10 @@ let readyOvrGameModes = Computed(function(prev) {
   return prevIfEqual(prev, res)
 })
 
+let squadClanToken = keepref(Computed(@() isInSquad.get() && !isSquadLeader.get() && !isInBattle.get()
+  ? queueClanToken.get()
+  : null))
+
 bindSquadROVar("campaign", curCampaign)
 bindSquadROVar("units", curUnits)
 bindSquadROVar("unitInfos", curUnitInfos)
@@ -103,6 +108,7 @@ bindSquadROVar("inBattle", isInBattle)
 bindSquadROVar("readyCheckTime", readyCheckTime)
 bindSquadROVar("mRankCheckTime", mRankCheckTime)
 bindSquadROVar("queueDataCheckTime", queueDataCheckTime)
+bindSquadROVar("clanToken", squadClanToken)
 bindSquadROVar("clustersRTT", myClustersRTT)
 bindSquadROVar("battleMods", myBattleMods)
 bindSquadROVar("chosenDecoratorsHash", chosenDecoratorsHash)

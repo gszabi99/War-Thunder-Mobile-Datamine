@@ -208,6 +208,7 @@ return {
   currentClan
   currentClanId
   hasConfirmedClan
+  isClanInfoUpToDate = isActual
   myClanGrade
   myClanJoinTime
   myClanFastProgressAccess

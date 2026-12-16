@@ -3,7 +3,7 @@ from "%globalsDarg/darg_library.nut" import *
 from "dagor.localize" import doesLocTextExist
 from "sound_wt" import startSound, stopSound
 from "%sqstd/math.nut" import roundToDigits
-from "%appGlobals/config/campaignPresentation.nut" import campaignPresentations, getCampaignPresentation
+from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
 from "%appGlobals/itemsState.nut" import orderByItems
 from "%rGui/components/currencyComp.nut" import mkCurrencyImage
 from "%rGui/components/playerPlaceIcon.nut" import playerPlaceIconSize, mkPlaceIcon
@@ -94,20 +94,14 @@ let mkFcDiffCount = @(uid, value, printVal, startTime) mkAnimatedCount(uid, valu
       : textColor
   })
 
-let labelLbCommon = colon.concat(loc("lb/bestBattles"), loc("lb/overall_rating"))
-let labelLbShips = colon.concat(loc("lb/bestBattles"), loc(campaignPresentations.ships.unitsLocId))
-let labelLbTanks = colon.concat(loc("lb/bestBattles"), loc(campaignPresentations.tanks.unitsLocId))
-let labelLbAir = colon.concat(loc("lb/bestBattles"), loc(campaignPresentations.air.unitsLocId))
-let toLbRating = @(v) (0.01 * v + 0.5).tointeger()
 let damageZoneTons = @(v) roundToDigits(v * KG_TO_TONS, 3)
 
-let getValIfPositive = @(val, convertFunc = @(v) v) (val ?? 0) > 0 ? convertFunc(val) : null
+let getValIfPositive = @(val) (val ?? 0) > 0 ? val : null
 let isFFA = @(debrData) !!((debrData?.gameType ?? 0) & (GT_FFA_DEATHMATCH | GT_FFA))
 let isBattleRoyale = @(debrData) !!((debrData?.gameType ?? 0) & GT_FFA)
 let isRace = @(debrData) !!((debrData?.gameType ?? 0) & GT_RACE)
 let getPlayerPlaceLabel = @(debrData) loc(isFFA(debrData) ? "multiplayer/place" : "debriefing/PlayerPlace")
 let isFcBattle = @(debrData) (debrData?.fightClubResult.id ?? "") != ""
-let hasUserstatMode = @(debrData, mode) !isFcBattle(debrData) && (debrData?.userstatModes.contains(mode) ?? false)
 
 let getFcRatingDiff = @(debrData) !isFcBattle(debrData) ? null
   : roundForUi(
@@ -122,18 +116,6 @@ let rowLifeTime =
 let rowPlace =
   { getLoc = getPlayerPlaceLabel, getVal = @(_, player) player?.place, valueCtor = playerPlaceCtor }
 
-let rowLbShips = { getLoc = @(_) labelLbShips, getVal = @(debrData, _) hasUserstatMode(debrData, "ships")
-  ? getValIfPositive(debrData?.userstat.toAdd.ships_rating, toLbRating)
-  : null }
-let rowLbTanks = { getLoc = @(_) labelLbTanks, getVal = @(debrData, _) hasUserstatMode(debrData, "tanks")
-  ? getValIfPositive(debrData?.userstat.toAdd.tanks_rating, toLbRating)
-  : null }
-let rowLbAir = { getLoc = @(_) labelLbAir, getVal = @(debrData, _) hasUserstatMode(debrData, "air")
-  ? getValIfPositive(debrData?.userstat.toAdd.air_rating, toLbRating)
-  : null }
-let rowLbCommon = { getLoc = @(_) labelLbCommon, getVal = @(debrData, _) hasUserstatMode(debrData, "battle_common")
-  ? getValIfPositive(debrData?.userstat.toAdd.wp_rating, toLbRating)
-  : null }
 let rowFcDiff = { locId = "lb/fightClubRating", getVal = @(debrData, _) getFcRatingDiff(debrData),
   printVal = @(v) v > 0 ? $"+{decimalFormat(v)}" : decimalFormat(v),
   valueCtor = mkFcDiffCount }
@@ -144,8 +126,6 @@ let statsByCamp = {
     { locId = "debriefing/NavalKills", getVal = @(_, player) player?.navalKills ?? 0 }
     rowLifeTime
     rowFcDiff
-    rowLbShips
-    rowLbCommon
     rowPlace
   ],
   tanks = [
@@ -155,8 +135,6 @@ let statsByCamp = {
     { locId = "debriefing/Captures", getVal = @(debrData, player) isFFA(debrData) ? null : (player?.captures ?? 0) }
     rowLifeTime
     rowFcDiff
-    rowLbTanks
-    rowLbCommon
     rowPlace
   ],
   air = [
@@ -166,8 +144,6 @@ let statsByCamp = {
     { locId = "debriefing/Damage", getVal = @(_, player) getValIfPositive(player?.damageZone), printVal = damageZoneTons }
     rowLifeTime
     rowFcDiff
-    rowLbAir
-    rowLbCommon
     rowPlace
   ],
 }

@@ -10,8 +10,8 @@ from "%appGlobals/gameModes/gameModes.nut" import allGameModes
 from "%appGlobals/pServer/bqClient.nut" import sendNewbieBqEvent
 from "%appGlobals/pServer/campaign.nut" import curCampaign, sharedStatsByCampaign
 from "%appGlobals/queueState.nut" import isInQueue, curQueueState, curQueue, queueInfo, QS_LEAVING, QS_ACTUALIZE,
-  QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS, QS_NOT_IN_QUEUE, QS_JOINING, QS_IN_QUEUE, QS_CHECK_PENALTY, QS_REQUEST_STATS,
-  QS_CHECK_GAME_VERSION
+  QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS, QS_ACTUALIZE_CLAN_TOKENS, QS_NOT_IN_QUEUE, QS_JOINING, QS_IN_QUEUE,
+  QS_CHECK_PENALTY, QS_REQUEST_STATS, QS_CHECK_GAME_VERSION
 from "%appGlobals/sessionLobbyState.nut" import isInJoiningGame
 from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
@@ -55,6 +55,7 @@ let queueStateLocId = {
   [QS_CHECK_PENALTY] = "wait/actualizeProfile",
   [QS_ACTUALIZE_SQUAD] = "wait/actualizeSquadMembersProfile",
   [QS_CHECK_HOSTS] = "wait/checkingServers",
+  [QS_ACTUALIZE_CLAN_TOKENS] = "wait/joiningQueue",
   [QS_JOINING] = "wait/joiningQueue",
   [QS_IN_QUEUE] = "yn1/waiting_time",
   [QS_LEAVING] = "wait/queueLeave",

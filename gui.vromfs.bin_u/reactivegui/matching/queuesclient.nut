@@ -1,11 +1,11 @@
 from "%globalsDarg/darg_library.nut" import *
 from "dagor.time" import get_time_msec
-from "dagor.workcycle" import deferOnce, resetTimeout
+from "dagor.workcycle" import clearTimer, deferOnce, resetTimeout
 from "app" import get_game_version_str
 from "eventbus" import eventbus_send, eventbus_subscribe
 from "guiMission" import get_meta_mission_info_by_name
 from "guiOptions" import get_gui_option, addUserOption
-from "matching.errors" import SERVER_ERROR_REQUEST_REJECTED, SERVER_ERROR_NOT_IN_QUEUE
+from "matching.errors" import SERVER_ERROR_INTERNAL, SERVER_ERROR_REQUEST_REJECTED, SERVER_ERROR_NOT_IN_QUEUE
 from "%sqstd/underscore.nut" import isEqual
 from "%appGlobals/clustersState.nut" import REACHABILITY_CHECK_TIMEOUT_SEC
 from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
@@ -23,8 +23,10 @@ import "%appGlobals/queueState.nut" as queueState
 from "%appGlobals/squadState.nut" import isInSquad, squadMembers, isSquadLeader, squadLeaderCampaign, queueDataCheckTime
 from "%appGlobals/teams.nut" import TEAM_ANY
 from "%appGlobals/userstats/serverTime.nut" import serverTime
+from "%rGui/clans/clanToken.nut" import clanToken, refreshClanToken
+from "%rGui/clans/currentClanState.nut" import hasConfirmedClan
 from "%rGui/queue/queueGameVersion.nut" import isActualVersionNonUpdatable
-from "%rGui/battleData/queueData.nut" import queueData, isQueueDataActual, actualizeQueueData, curUnitInfo
+from "%rGui/battleData/queueData.nut" import queueData, queueClanToken, isQueueDataActual, actualizeQueueData, curUnitInfo
 from "%rGui/battleData/userstatStats.nut" import isStatsActual, actualizeStats, allowSendOldStats, oldStatSendTime
 from "%rGui/style/stdColors.nut" import userlogTextColor
 from "optimalClusters.nut" import isHostsReachabilityValid, requestHostsReachability, getClustersAndHostsForQueue
@@ -34,9 +36,13 @@ import "showMatchingError.nut" as showMatchingError
 let logQ = log_with_prefix("[QUEUE] ")
 let { curQueue, isInQueue, curQueueState, queueStates, jwtUserstat,
   QS_REQUEST_STATS, QS_ACTUALIZE, QS_CHECK_GAME_VERSION, QS_CHECK_PENALTY, QS_ACTUALIZE_SQUAD, QS_CHECK_HOSTS,
-    QS_JOINING, QS_IN_QUEUE, QS_LEAVING
+    QS_ACTUALIZE_CLAN_TOKENS, QS_JOINING, QS_IN_QUEUE, QS_LEAVING
 } = queueState
 
+
+const CLAN_TOKEN_WAIT_SEC = 15
+const CLAN_TOKEN_EXPIRED = "MATCH.CLAN_TOKEN_EXPIRED"
+const CLAN_TOKEN_INVALID = "MATCH.CLAN_TOKEN_INVALID"
 
 let isSquadActualizeSend = mkWatched(persist, "isSquadActualizeSend", false)
 let USEROPT_ALLOW_JIP = addUserOption("USEROPT_ALLOW_JIP")
@@ -47,6 +53,49 @@ curQueueState.subscribe(@(v) logQ($"Queue state changed to: {queueStates.findind
 
 let setQueueState = @(state) curQueue.mutate(@(q) q.state = state)
 let destroyQueue = @() curQueue.set(null)
+
+let waitingForClanTokens = keepref(Computed(@() curQueueState.get() == QS_ACTUALIZE_CLAN_TOKENS))
+
+function failClanTokenEnqueue(reason) {
+  logerr($"[QUEUE] Clan token error: {reason}")
+  showMatchingError({ error = SERVER_ERROR_INTERNAL })
+  destroyQueue()
+}
+
+function tryEnqueue(waitTimedOut) {
+  let queue = curQueue.get()
+  if (queue?.state != QS_ACTUALIZE_CLAN_TOKENS)
+    return
+
+  let myUid = myUserId.get().tostring()
+  let members = squadMembers.get()
+  let players = {}
+  foreach (uid, player in queue.params.players) {
+    let isLocalPlayer = uid == myUid
+    let member = isLocalPlayer ? null : members?[uid.tointeger()]
+    if (!isLocalPlayer && member == null)
+      continue
+
+    let jwt = isLocalPlayer ? queueClanToken.get() : member?.clanToken
+    let hasClanToken = type(jwt) == "string" && jwt != ""
+    if (!hasClanToken && isLocalPlayer && hasConfirmedClan.get()) {
+      if (waitTimedOut)
+        failClanTokenEnqueue($"Clan token wait timed out for player {uid}")
+      return
+    }
+
+    players[uid] <- hasClanToken ? { ...player, clanToken = jwt } : player
+  }
+
+  setQueueState(QS_JOINING)
+  matchingRequest("match.enqueue", { ...queue.params, players }, { id = "onJoinQueue", params = queue.params, players })
+}
+
+let trySendEnqueueRequest = @() tryEnqueue(false)
+let clanTokenWaitTimeout = @() tryEnqueue(true)
+waitingForClanTokens.subscribe(@(active) active ? null : clearTimer(clanTokenWaitTimeout))
+queueClanToken.subscribe(@(_) deferOnce(trySendEnqueueRequest))
+hasConfirmedClan.subscribe(@(_) deferOnce(trySendEnqueueRequest))
 
 let writeJwtData = @() curQueue.mutate(function(q) {
   let { payload = {}, jwt = "" } = queueData.get()
@@ -161,7 +210,7 @@ function addClustersInfoAndContinue() {
     q.params = q.params.__merge(can_send_hosts_reachability_to_matching.get() && hasDeniedHosts
       ? { clusters, denied_hosts }
       : { clusters })
-    q.state = QS_JOINING
+    q.state = QS_ACTUALIZE_CLAN_TOKENS
     logQ($"Set clusters {",".join(clusters)}")
     if (hasDeniedHosts)
       logQ($"Set denied_hosts {",".join(denied_hosts)}")
@@ -262,9 +311,11 @@ let queueSteps = {
     }
   },
 
-  [QS_JOINING] = @() matchingRequest("match.enqueue",
-    curQueue.get().params,
-    { id = "onJoinQueue", params = curQueue.get().params }),
+  [QS_ACTUALIZE_CLAN_TOKENS] = function() {
+    trySendEnqueueRequest()
+    if (curQueue.get()?.state == QS_ACTUALIZE_CLAN_TOKENS)
+      resetTimeout(CLAN_TOKEN_WAIT_SEC, clanTokenWaitTimeout)
+  },
 
   [QS_IN_QUEUE] = function() {
     lastQueueStatsJwt.set(jwtUserstat.get()) 
@@ -275,8 +326,32 @@ let queueSteps = {
 }
 
 matchingRegisterHandler("onJoinQueue", function(response, context) {
-  if (!isInQueue.get() || !isEqual(curQueue.get()?.params, context.params))
+  let queue = curQueue.get()
+  if (queue?.state != QS_JOINING || !isEqual(queue.params, context.params))
     return
+
+  let errorId = response?.error_id
+  if (errorId == CLAN_TOKEN_EXPIRED || errorId == CLAN_TOKEN_INVALID) {
+    let myUid = myUserId.get()
+    let sentToken = context.players?[myUid.tostring()].clanToken
+    let cachedToken = clanToken.get()?.jwt
+    if (errorId == CLAN_TOKEN_EXPIRED && sentToken != null && context.players.len() == 1
+        && !(queue?.clanTokenRetried ?? false)) {
+      curQueue.mutate(function(q) {
+        q.state = QS_ACTUALIZE_CLAN_TOKENS
+        q.clanTokenRetried <- true
+      })
+      if (cachedToken == null || cachedToken == sentToken)
+        refreshClanToken()
+      return
+    }
+
+    if (errorId == CLAN_TOKEN_INVALID && sentToken != null && cachedToken == sentToken)
+      clanToken.set(null)
+    failClanTokenEnqueue($"match.enqueue returned {errorId}")
+    return
+  }
+
   if (showMatchingError(response))
     curQueue.set(null)
   else
@@ -340,6 +415,11 @@ squadMembers.subscribe(function(v) {
       leaveQueue()
       return
     }
+
+  if (curQueue.get()?.state == QS_ACTUALIZE_CLAN_TOKENS) {
+    deferOnce(trySendEnqueueRequest)
+    return
+  }
 
   if (curQueueState.get() != QS_ACTUALIZE_SQUAD)
     return

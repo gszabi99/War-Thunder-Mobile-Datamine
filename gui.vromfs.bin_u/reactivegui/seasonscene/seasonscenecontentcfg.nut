@@ -29,12 +29,12 @@ from "%rGui/event/gmEventState.nut" import curGmList, openedGmEventId, getGameMo
 from "%rGui/event/gmEventWnd.nut" import gmEventWnd, hasGmEventSquadPanel
 from "%rGui/fightClub/fightClubRewardsWnd.nut" import fightClubRewardsWnd, openFcInfo
 from "%rGui/fightClub/fcHistoryScene.nut" import fcHistoryScene, fcHistoryHeader
-from "%rGui/leaderboard/lbWnd.nut" import lbScene, lbRightHeader
+from "%rGui/leaderboard/lbWnd.nut" import lbScene
 from "%rGui/quests/questsState.nut" import questsCfg, curTabParams, progressUnlockByTab, hasUnseenQuestsBySection,
   hasRewardQuestsBySection, progressUnlockBySection
 import "%rGui/quests/questsWnd.nut" as questsWndCtor
 from "%rGui/seasonScene/seasonSceneState.nut" import QUESTS_TAB, EVENT_SHOP_TAB, LOOTBOX_TAB, BATTLE_TAB,
-  BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, LEADERBOARD_TAB, questTabsByEventId, isSeasonTabVisible, seasonShopId,
+  BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, questTabsByEventId, isSeasonTabVisible, seasonShopId,
   COLLECTION_TAB, BATTLE_TAB_MODE_IDX, PASS_OBSOLETE_SCENE, PASS_SCENE, openSeasonTab, FC_REWARDS_TAB,
   FC_LEADERBOARD_TAB, FC_HISTORY_TAB, openSeasonHelpWnd
 from "%rGui/shop/eventShopState.nut" import getShopIdForEventId
@@ -281,12 +281,6 @@ let sceneContentCfg = {
     content = @() fcHistoryScene
     openHelp = openFcInfo
     headerRightCtor = @() fcHistoryHeader
-  },
-  [LEADERBOARD_TAB] = {
-    icon = "ui/gameuiskin#prizes_icon.svg"
-    label = "mainmenu/titleLeaderboards"
-    content = @() lbScene
-    headerRightCtor = @() lbRightHeader
   },
   [COLLECTION_TAB] = {
     icon = "ui/gameuiskin#collection.svg"

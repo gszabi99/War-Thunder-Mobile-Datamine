@@ -7,10 +7,12 @@ from "dagor.system" import DBGLEVEL
 from "dagor.workcycle" import deferOnce
 from "eventbus" import eventbus_send
 from "types" import Integer
+from "%sqstd/platform.nut" import is_pc
 import "%appGlobals/config/infoPopupPresentation.nut" as getInfoPopupPresentation
 from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride
 from "%appGlobals/loginState.nut" import isOnlineSettingsAvailable
 from "%appGlobals/pServer/campaign.nut" import campConfigs, curCampaign, firstLoginTime, subscriptions
+from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 from "%appGlobals/timeoutExt.nut" import resetExtTimeout, clearExtTimer
 from "%appGlobals/userstats/serverTime.nut" import getServerTime, isServerTimeValid
 from "%rGui/shop/platformGoods.nut" import platformGoods
@@ -21,6 +23,7 @@ const SAVE_ID = "infoPopups"
 const REPEAT_SHOW_TIME_SPREAD = 28 * 24 * 3600 
 let infoPopupsCfg = Computed(@() campConfigs.get()?.infoPopups ?? [])
 let popupToShow = Watched(null)
+let debugPopup = mkWatched(persist, "debugPopup", null)
 
 function isTimeInRange(timeRange, time, spread = 0) {
   let { start = 0, end = 0 } = timeRange
@@ -64,6 +67,11 @@ function updatePopupToShow() {
     return
   }
 
+  if (debugPopup.get() != null) {
+    popupToShow.set(debugPopup.get())
+    return
+  }
+
   let time = getServerTime()
   let showed = get_local_custom_settings_blk()?[SAVE_ID]
 
@@ -75,7 +83,7 @@ function updatePopupToShow() {
     let { id, timeRange, profileCreateTime, maxShowCount = 1, minTimeBetweenShowsSec = 0,
       locations = [], publishers = [], conditions = [] } = p
 
-    if (DBGLEVEL <= 0 && !doesLocTextExist(getInfoPopupPresentation(id).locId)) 
+    if ((!is_pc || DBGLEVEL <= 0) && !doesLocTextExist(getInfoPopupPresentation(id).locId)) 
       continue
     if (locations.len() > 0 && !locations.contains(countryCode))
       continue
@@ -126,6 +134,12 @@ function markCurPopupSeen() {
   if (id == null)
     return
 
+  if (debugPopup.get() != null) {
+    debugPopup.set(null)
+    deferOnce(updatePopupToShow)
+    return
+  }
+
   let blk = get_local_custom_settings_blk()
   let savedPopup = getSavedPopup(blk?[SAVE_ID], id)
   let prevCount = getSavedShowCount(savedPopup, timeRange)
@@ -144,10 +158,22 @@ function markCurPopupSeen() {
 }
 
 register_command(function() {
+  serverConfigs.get()?.infoPopups.map(@(p) p.id).each(console_print) 
+}, "debug.info_popups.list")
+
+register_command(function(infoPopupId) {
+  let popup = serverConfigs.get()?.infoPopups.findvalue(@(p) p.id == infoPopupId)
+  if (popup == null)
+    return console_print("Unknown ID") 
+  debugPopup.set(popup)
+  updatePopupToShow()
+}, "debug.info_popups.show")
+
+register_command(function() {
   get_local_custom_settings_blk().removeBlock(SAVE_ID)
   eventbus_send("saveProfile", {})
   updatePopupToShow()
-}, "debug.reset_info_popups")
+}, "debug.info_popups.reset")
 
 return {
   popupToShow

@@ -85,7 +85,7 @@ function updateClanWarAvailability() {
   let warId = curClanWarId.get()
   let warCfg = curClanWarCfg.get()
   let season = curClanWarSeason.get()
-  if (warId == null || warCfg == null || season == null || season.isActive) {
+  if (warId == null || warCfg == null || season == null) {
     isClanWarCampaignChoiceReady.set(false)
     isPrevClanWarResultReady.set(false)
     hasUnclaimedClanWarReward.set(false)
@@ -162,10 +162,12 @@ let curClanWarLeagueNames = Computed(function() {
   return warInfo?.map(@(_, campaign) getClanWarLeagueName(warInfo, campaign))
 })
 
+let isShowingPrevWar = Computed(@() !isClanWarActive.get() && hasUnclaimedClanWarReward.get())
+
 let warDisplayInfo = Computed(function() {
-  let isClaiming = hasUnclaimedClanWarReward.get()
-  let info = isClaiming ? prevClanWarInfo.get() : curClanWarInfo.get()
-  let campaign = isClaiming ? prevClanWarCampaign.get() : clanWarCampaign.get()
+  let showPrevWar = isShowingPrevWar.get()
+  let info = showPrevWar ? prevClanWarInfo.get() : curClanWarInfo.get()
+  let campaign = showPrevWar ? prevClanWarCampaign.get() : clanWarCampaign.get()
 
   return {
     campaign
@@ -179,7 +181,7 @@ let leagueRewardsTabId = Watched(desiredRewardsTabId.get())
 desiredRewardsTabId.subscribe(@(v) leagueRewardsTabId.set(v))
 
 let myClanWarPlace = Computed(function() {
-  if (!hasUnclaimedClanWarReward.get())
+  if (!isShowingPrevWar.get())
     return null
   let idx = warClans.get().findindex(@(c) c.clanId == currentClanId.get())
 
@@ -187,7 +189,7 @@ let myClanWarPlace = Computed(function() {
 })
 
 local warInfoRequestClanId = NO_CLAN_ID
-let isTargetWarInfoMissing = Computed(@() hasUnclaimedClanWarReward.get()
+let isTargetWarInfoMissing = Computed(@() isShowingPrevWar.get()
   ? prevClanWarInfo.get() == null
   : curClanWarInfo.get() == null)
 

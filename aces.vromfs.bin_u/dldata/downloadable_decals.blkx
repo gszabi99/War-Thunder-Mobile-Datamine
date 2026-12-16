@@ -2902,5 +2902,29 @@
     "lod0": "4fokh4cvlhu54pv7ytn2llplq7tsnjbq-cq6q",
     "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
     "lod1": "yjakdrbrowbggxudh24buhysvdnxkwhe-wqq"
+  },
+  "s41_camera_decal": {
+    "category": "special",
+    "aspect_ratio": 1.0,
+    "hdr0": "RERTeEFTVDREABAAAAIAAgoAAAAIAAF1cFUFAAAAAAA=",
+    "lod0": "ge44mnfdfh2y2pcpop6zjdjpugkjvoxp-eray",
+    "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
+    "lod1": "soqz6y7on3zmenbcjpvktwlg6urr7bkx-bmty"
+  },
+  "s41_cinema_decal": {
+    "category": "special",
+    "aspect_ratio": 1.0,
+    "hdr0": "RERTeEFTVDREABAAAAIAAgoAAAAIAAF1cFUFAAAAAAA=",
+    "lod0": "dzibgyfx5n6oxc77jqyzwphdkspk265z-djma",
+    "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
+    "lod1": "hkpfyhhp3usyyeeaatvmcmx4xoyjto5u-bbqa"
+  },
+  "battle_scene_decal": {
+    "category": "common",
+    "aspect_ratio": 1.0,
+    "hdr0": "RERTeEFTVDREABAAAAIAAgoAAAAIAAF1cFUFAAAAAAA=",
+    "lod0": "ibl7kiunvsgkhum7acwjf4hgc2le2eoy-er5y",
+    "hdr1": "RERTeEFTVDREABAAAAEAAQkAAAAIABFlcFUBAAAAAAA=",
+    "lod1": "va6o2bjzp4ryiozz24f5n7vmbu5v2xju-bj3y"
   }
 }

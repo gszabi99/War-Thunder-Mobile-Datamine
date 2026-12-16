@@ -23,6 +23,7 @@ let statsByEid = mkEcsComputedEidMap({
     ["stats__score", TYPE_FLOAT],
     ["stats__flagsDelivered", TYPE_INT],
     ["stats__bomberKills", TYPE_INT],
+    ["stats__airshipDamage", TYPE_FLOAT],
   ]
 })
 
@@ -34,6 +35,7 @@ let statsRaw = keepref(Computed(function() {
       score = row.stats__score
       flagsDelivered = row.stats__flagsDelivered
       bomberKills = row.stats__bomberKills
+      airshipDamage = row.stats__airshipDamage
     }
   return res
 }))
