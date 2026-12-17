@@ -12,8 +12,7 @@ from "%sqstd/frp.nut" import subscribeAndInit
 from "%appGlobals/loginState.nut" import isLoggedIn
 from "%appGlobals/curCircuitOverride.nut" import getCurCircuitOverride
 
-
-let request_device_profile = require("appEnv")?.request_device_profile
+let request_device_profile = require_optional("appEnv")?.request_device_profile
 
 let isSent = hardPersistWatched("deviceProfile.isSent", false)
 let debugUrl = hardPersistWatched("deviceProfile.debugUrl", null)
