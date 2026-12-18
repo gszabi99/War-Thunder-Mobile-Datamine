@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "math" import pow
+from "dagor.localize" import doesLocTextExist
 from "dagor.workcycle" import setInterval, clearTimer
 from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/math.nut" import getRomanNumeral
@@ -22,7 +23,7 @@ from "%rGui/fightClub/fightClubState.nut" import fcSeasonEnd, isCurFcPurchased, 
   curFcCfg, fightClubSeason, displayedFcRatingLbMul
 from "%rGui/style/gradients.nut" import simpleVerGrad
 from "%rGui/style/listConst.nut" import selLineSize
-from "%rGui/style/stdColors.nut" import selectColor, userlogTextColor
+from "%rGui/style/stdColors.nut" import selectColor, userlogTextColor, highlightTextColor
 from "%rGui/shop/msgBoxPurchase.nut" import openMsgBoxPurchase
 from "%rGui/shop/bqPurchaseInfo.nut" import mkBqPurchaseInfo, PURCH_SRC_FIGHT_CLUB, PURCH_TYPE_FIGHT_CLUB_MEMBERSHIP
 from "%rGui/leaderboard/lbStyle.nut" import prizeIcons, countRewardsGap
@@ -384,22 +385,30 @@ function mkInfoText() {
     let day = getDay(serverTime.get(), fightClubSeason.get().start)
     return pow(curFcCfg.get()?.dailyRatingMul ?? 1, day)
   })
+  let addText = Computed(function() {
+    let addKey = $"msg/fightClubInfo/additional/{curFcCfg.get()?.campaign}"
+    return doesLocTextExist(addKey) ? loc(addKey) : ""
+  })
   return function() {
     let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
     let bonus = roundForUi((dailyRatingMul - 1) * 100)
     return {
-      watch = [curFcCfg, todayMul]
+      watch = [curFcCfg, todayMul, addText]
       size = FLEX_H
       padding = bigSpace
       children = msgBoxText(
-        "\n\n".concat(
-          loc("msg/fightClubInfo",
-            {
-              increaseOnlyBeforeRating = colorize(userlogTextColor, roundForUi(increaseOnlyBeforeRating * todayMul.get()))
-              dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
-              dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
-            }),
-          loc("lb/seasonRewards/desc"))
+        "\n\n".join(
+          [
+            loc("msg/fightClubInfo",
+              {
+                increaseOnlyBeforeRating = colorize(userlogTextColor, roundForUi(increaseOnlyBeforeRating * todayMul.get()))
+                dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
+                dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
+              }),
+            loc("lb/seasonRewards/desc"),
+            addText.get() == "" ? "" : colorize(highlightTextColor, addText.get())
+          ],
+          true)
         { size = FLEX_H })
     }
   }

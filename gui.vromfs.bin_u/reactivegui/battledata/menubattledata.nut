@@ -71,6 +71,7 @@ let profileKeysAffectData = {
   sharedStatsByCampaign = true
   sharedStatsByUnits = true
   penalties = true
+  fightClubs = true
 }
 lastProfileKeysUpdated.subscribe(function(list) {
   if (list.findvalue(@(_, k) profileKeysAffectData?[k]) != null)

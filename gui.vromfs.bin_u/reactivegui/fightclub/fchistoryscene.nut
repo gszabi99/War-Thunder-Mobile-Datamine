@@ -102,11 +102,13 @@ function mkRatingDiffCell(category, rowData) {
     children = [
       {
         size = [diffTextMinWidth, SIZE_TO_CONTENT]
-        rendObj = ROBJ_TEXT
-        color = defTxtColor
-        text = withSign(round(diff))
         halign = ALIGN_RIGHT
-        ...fontTinyShaded
+        children = {
+          rendObj = ROBJ_TEXT
+          color = defTxtColor
+          text = withSign(round(diff))
+          ...fontTinyShaded
+        }
       }
       {
         size = diffIconSize
