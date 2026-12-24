@@ -45,6 +45,27 @@ let presentations = {
       "ui/images/collections/puzzle_s38_09.avif"
     ]
   }
+  main_s41 = {
+    bg = "ui/images/collections/collection_s41_bg.avif"
+    mainScreenOffset = [100, -50]
+    puzzleBg = "ui/images/collections/collection_s41_bg_board.avif"
+    puzzleBgSize = [1160, 736]
+    puzzleBgExtensions = []
+    puzzleScreenSize = [1056, 594]
+    puzzleScreenOffset = [0, -36]
+    paginatorOffsetY = 12
+    puzzles = [
+      "ui/images/collections/puzzle_s41_01.avif"
+      "ui/images/collections/puzzle_s41_02.avif"
+      "ui/images/collections/puzzle_s41_03.avif"
+      "ui/images/collections/puzzle_s41_04.avif"
+      "ui/images/collections/puzzle_s41_05.avif"
+      "ui/images/collections/puzzle_s41_06.avif"
+      "ui/images/collections/puzzle_s41_07.avif"
+      "ui/images/collections/puzzle_s41_08.avif"
+      "ui/images/collections/puzzle_s41_09.avif"
+    ]
+  }
 }
 
 let cache = {}

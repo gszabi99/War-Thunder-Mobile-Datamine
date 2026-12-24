@@ -6,7 +6,7 @@ from "%rGui/components/spinner.nut" import spinner
 from "%rGui/leaderboard/lbRewardsState.nut" import curLbRewards
 from "%rGui/leaderboard/lbState.nut" import lbTotalPlaces, curLbData, mkIsReady, curLbCfg
 from "%rGui/leaderboard/lbRequestPoints.nut" import reqPoints, requestPlayerForPlacePoints, isRequestInProgress, getPlacePoints
-from "%rGui/leaderboard/lbStyle.nut" import lbRewardsBlockWidth, lbTableHeight, lbHeaderRowHeight, prizeIcons,
+from "%rGui/leaderboard/lbStyle.nut" import lbRewardsBlockWidth, lbTableHeight, lbHeaderRowHeight, prizeIconCtors,
   rewardStyle, lbRewardRowPadding, lbRewardsGap, rowBgOddColor, rowBgEvenColor
 from "%rGui/leaderboard/mkLbHeaderRow.nut" import lbHeaderBg
 from "%rGui/quests/rewardsComps.nut" import mkRewardsPreview
@@ -70,13 +70,7 @@ let mkPlaceTooltipContent = @(rewardInfo) function() {
 function mkPrizeInfo(rType, progress, idx, isReady) {
   let stateFlags = Watched(0)
   let key = {}
-  let imgBase = {
-    size = prizeIconSize
-    rendObj = ROBJ_IMAGE
-    keepAspect = true
-    image = idx not in prizeIcons ? null
-      : Picture($"ui/gameuiskin#{prizeIcons[idx]}:{prizeIconSize}:{prizeIconSize}:P")
-  }
+  let imgBase = prizeIconCtors?[idx](null, prizeIconSize) ?? { size = prizeIconSize }
   let isPrizeForAny = progress == -1 || (progress >= 100 && rType == "tillPercent")
   return {
     size = [prizeTextSlots * boxSize, SIZE_TO_CONTENT]

@@ -2810,7 +2810,9 @@
           ]
         }
       }
-    }
+    },
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "upgraded_skin": {
     "replace_tex": {

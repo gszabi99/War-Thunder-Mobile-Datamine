@@ -72,6 +72,10 @@ let hcUnitDmgPartsUnitInfo = Computed(function() {
 let isHcUnitHit = Computed(@() state.get().result > DM_HIT_RESULT_NONE || hcUnitDmgPartsUnitInfo.get().isKilled)
 let isHcUnitKilled = Computed(@() state.get().result >= DM_HIT_RESULT_KILL || hcUnitDmgPartsUnitInfo.get().isKilled)
 let hcDmgPartsInfo = Computed(@() hcUnitDmgPartsUnitInfo.get().parts)
+let isDmPartKilled = @(dmPart) (dmPart?.partKilled ?? false) || (dmPart?.partDead ?? false)
+  || (dmPart?.partHp ?? 1.0) <= 0
+let isDmPartBroken = @(dmPart) (dmPart?.partKilled ?? false) || (dmPart?.partDead ?? false)
+  || (dmPart?.partHp ?? 1.0) < 1.0
 
 let modifyUnitsInfo = @(units, update)
   unitsInfo.mutate(function(list) {
@@ -256,8 +260,7 @@ eventbus_subscribe("onBombMiss", function(_) {
 })
 
 
-let partsBrokenInfo = @(unitInfo) unitInfo.parts.map(@(dmList)
-  dmList.map(@(dm) (dm?.partKilled ?? false) || (dm?.partDead ?? false) || (dm?.partHp ?? 1.0) <= 0))
+let partsBrokenInfo = @(unitInfo) unitInfo.parts.map(@(dmList) dmList.map(isDmPartBroken))
 
 register_command(
   @() log("curDmgPartsInfo:", hcUnitDmgPartsUnitInfo.get())
@@ -284,4 +287,6 @@ return {
   hcRelativeHealth
   isHcUnitHit
   isHcUnitKilled
+  isDmPartKilled
+  isDmPartBroken
 }

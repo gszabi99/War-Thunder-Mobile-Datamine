@@ -9,10 +9,11 @@ from "%appGlobals/pServer/campaign.nut" import curCampaign, setCampaign
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler, set_clan_war_session_id, set_clan_war_break_session_id,
   localizePServerError
 from "%appGlobals/queueState.nut" import curQueue, isInQueue
-from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, squadLeaderState, squadId, squadMembers
+from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, squadLeaderState, squadId, squadMembers,
+  isSquadNotEmpty
 from "%rGui/clans/clanState.nut" import getClanErrorId
 from "%rGui/clans/clanWarState.nut" import curClanWarId, curClanWarCfg, curClanWarSeason, activityCampaign,
-  clanWarBattlesLeft, hasNoClanWarGroup
+  clanWarBattlesLeft, hasClanWarGroup, isClanWarActive
 from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID, myClanJoinTime
 from "%rGui/components/msgBox.nut" import openMsgBox
 from "%rGui/contacts/contact.nut" import allContacts, getContactNick
@@ -83,6 +84,21 @@ let openCurPresetMsgBox = @(battle) openMsgBox({
   ]
 })
 
+let needWarCampaignSwitch = Computed(@() curCampaign.get() != activityCampaign.get()
+  && isSquadLeader.get())
+
+let hasJoinedClanAfterWarStart = Computed(function() {
+  let season = curClanWarSeason.get()
+  return (season?.isActive ?? false) && (myClanJoinTime.get() ?? 0) > season.start
+})
+
+let canPlayClanWarBattle = Computed(@() currentClanId.get() != NO_CLAN_ID
+  && activityCampaign.get() != null
+  && clanWarBattlesLeft.get() > 0
+  && (!isClanWarActive.get() || hasClanWarGroup.get())
+  && randomBattleMode.get() != null
+  && !hasJoinedClanAfterWarStart.get())
+
 function startClanWarBattle() {
   let warId = curClanWarId.get()
   let season = curClanWarSeason.get()
@@ -98,7 +114,7 @@ function startClanWarBattle() {
     openMsgBox({ text = loc("squad/only_leader_can_queue") })
     return
   }
-  if (hasNoClanWarGroup.get()) {
+  if (isClanWarActive.get() && !hasClanWarGroup.get()) {
     openMsgBox({ text = loc("clanWar/toBattle/noGroup", { count = curClanWarCfg.get()?.minClanMembers ?? 0 }) })
     return
   }
@@ -107,14 +123,18 @@ function startClanWarBattle() {
     return
   }
 
-  if (season.isActive && (myClanJoinTime.get() ?? 0) > season.start) {
+  if (hasJoinedClanAfterWarStart.get()) {
     openMsgBox({ text = loc("error/JOINED_CLAN_AFTER_SEASON_START") })
     return
   }
 
   let battle = { warId, seasonIdx = season.idx, isActive = season.isActive, campaign }
   if (curCampaign.get() == campaign) {
-    openCurPresetMsgBox(battle)
+    let squadError = getClanWarSquadError(battle)
+    if (squadError != null)
+      openMsgBox({ text = squadError })
+    else
+      openCurPresetMsgBox(battle)
     return
   }
 
@@ -128,7 +148,8 @@ function startClanWarBattle() {
       { id = "continue", styleId = "PRIMARY", isDefault = true,
         function cb() {
           setCampaign(campaign)
-          openCurPresetMsgBox(battle)
+          if (!isSquadNotEmpty.get())
+            openCurPresetMsgBox(battle)
         }
       }
     ]
@@ -186,4 +207,10 @@ isLoggedIn.subscribe(function(isLogged) {
 })
 currentClanId.subscribe(@(_) queuedClanWarBattle.set(null))
 
-return { startClanWarBattle, getClanWarSquadError }
+return {
+  startClanWarBattle,
+  needWarCampaignSwitch,
+  canPlayClanWarBattle,
+  hasJoinedClanAfterWarStart,
+  getClanWarSquadError
+}

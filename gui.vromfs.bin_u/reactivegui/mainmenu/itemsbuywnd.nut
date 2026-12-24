@@ -33,7 +33,8 @@ const borderWidth = hdpx(2)
 let bgSize = [hdpxi(370), hdpxi(412)]
 let priceBgGrad = mkColoredGradientY(0xFF72A0D0, 0xFF588090, 12)
 
-let barterBtnOvr = { ovr = { size = [bgSize[0] + borderWidth * 2, btnHeight], minWidth = 0 } }
+let cardMaxWidth = bgSize[0] + borderWidth * 2
+let barterBtnOvr = { ovr = { size = [FLEX, btnHeight], minWidth = null } }
 let barterBtnText = utf8ToUpper(loc("item/conversion/btn_barter"))
 
 let animTrigger = @(id) $"changeItemCount_{id}"
@@ -98,8 +99,7 @@ let cardTitle = @(id) {
 let cardHeader = @(id) {
   padding = hdpx(10)
   valign = ALIGN_CENTER
-  size = FLEX_H
-  maxHeight = evenPx(60)
+  size = [FLEX, evenPx(60)]
   children = cardTitle(id)
 }
 
@@ -114,6 +114,7 @@ function itemImg(reward) {
     size = FLEX
     halign = ALIGN_CENTER
     valign = ALIGN_CENTER
+    clipChildren = true
     children = [
       mkImg(id, size, pos)
       {
@@ -136,6 +137,7 @@ function itemSlot(goodsInfo, count, limit, sf) {
     duration = 1, trigger = animTrigger(goodsInfo.itemId), easing = DoubleBlink
   }]
   return {
+    size = FLEX_H
     rendObj = ROBJ_SOLID
     color = 0xFF645858
     borderColor = 0x40FFFFFF
@@ -143,10 +145,16 @@ function itemSlot(goodsInfo, count, limit, sf) {
     padding = hdpx(2)
     children = [
       sf & S_HOVER ? bgHiglight : null
-      mkBgParticles(bgSize)
+      {
+        size = FLEX
+        halign = ALIGN_CENTER
+        clipChildren = true
+        children = mkBgParticles(bgSize)
+      }
       {
         rendObj = ROBJ_IMAGE
-        size = bgSize
+        size = [FLEX, bgSize[1]]
+        keepAspect = KEEP_ASPECT_FILL
         image = Picture($"ui/gameuiskin/shop_bg_slot.avif:{bgSize[0]}:{bgSize[1]}:P")
       }
       {
@@ -191,6 +199,7 @@ function itemCard(goodsInfo, count, hasLimitReached) {
 
   return @() {
     watch = stateFlags
+    size = FLEX_H
     behavior = Behaviors.Button
     flow = FLOW_VERTICAL
     sound = const { click  = "click" }
@@ -200,6 +209,7 @@ function itemCard(goodsInfo, count, hasLimitReached) {
     children = [
       @() {
         watch = campConfigs
+        size = FLEX_H
         children = [
           itemSlot(
             goodsInfo,
@@ -218,14 +228,16 @@ function itemCard(goodsInfo, count, hasLimitReached) {
 function mkUseCheckbox(itemId) {
   let isDisabled = Computed(@() servProfile.get()?.items[itemId].isDisabled ?? false)
   let hasSpinner = Computed(@() itemActivationInProgress.get() == itemId)
-  return mkActivationCheckbox(isDisabled, hasSpinner, @() toggle_item_activation(itemId, !isDisabled.get()))
+  return mkActivationCheckbox(isDisabled, hasSpinner, @() toggle_item_activation(itemId, !isDisabled.get()),
+    fontVeryTinyAccentedShaded)
 }
 
 let mkGoods = @(goods) @() {
   watch = goods
-  flow = FLOW_HORIZONTAL
+  size = FLEX_H
   vplace = ALIGN_CENTER
-  hplace = ALIGN_CENTER
+  flow = FLOW_HORIZONTAL
+  halign = ALIGN_CENTER
   gap = hdpx(50)
   children = goods.get().map(function(g) {
     let hasBarter = Computed(@() null != (campConfigs.get()?.itemConversionsCfg ?? {})
@@ -245,6 +257,8 @@ let mkGoods = @(goods) @() {
       key = count
       onAttach = @() count.subscribe(startCountAnim)
       onDetach = @() count.unsubscribe(startCountAnim)
+      size = FLEX_H
+      maxWidth = cardMaxWidth
       flow = FLOW_VERTICAL
       gap = hdpx(12)
       children = [
@@ -285,11 +299,7 @@ function mkContent() {
 
     children = [
       gamercardPannel(currencysIds)
-      {
-        hplace = ALIGN_CENTER
-        vplace = ALIGN_CENTER
-        children = mkGoods(goodsForPurchase)
-      }
+      mkGoods(goodsForPurchase)
     ]
     animations = wndSwitchAnim
   })

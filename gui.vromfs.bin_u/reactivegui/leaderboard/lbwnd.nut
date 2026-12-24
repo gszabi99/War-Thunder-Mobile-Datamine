@@ -12,9 +12,10 @@ from "%rGui/components/paginator.nut" import mkPaginator
 from "%rGui/components/playerPlaceIcon.nut" import mkPlaceIconSmall
 from "%rGui/components/spinner.nut" import spinner, spinnerOpacityAnim
 from "%rGui/components/textButton.nut" import mkCustomButton, mergeStyles
-from "%rGui/components/timerBlock.nut" import mkTimerBlockByText
+from "%rGui/components/timerBlock.nut" import mkTimerBlockByText, mkTimerBlock
 from "%rGui/fightClub/fcChoiceTabs.nut" import tabH, fcChoiceTabs, separatorLine
-from "%rGui/fightClub/fightClubState.nut" import displayedFcRatingLbMul, fightClubSeason, isCurFcPurchased
+from "%rGui/fightClub/fightClubState.nut" import displayedFcRatingLbMul, fightClubSeason, isCurFcPurchased, fcTimerEnd,
+  fcTimerLabel
 from "%rGui/leaderboard/lbCategory.nut" import RANK, NAME, PRIZE, FC_PRIZE
 from "%rGui/leaderboard/lbCommonCells.nut" import defTxtColor, rankCellWidth, styleByCategory, mkLbTextCell, mkNameCell
 from "%rGui/leaderboard/lbConfig.nut" import lbCfgOrdered
@@ -25,7 +26,7 @@ from "%rGui/leaderboard/lbState.nut" import curLbId, curLbData, curLbSelfRow, cu
   isRefreshLbEnabled, lbPage, lbMyPage, lbPaginatorLastPage, isDbgFakePages, lbTotalPlaces, isLbRequestInProgress,
   minRatingBattles, bestBattlesCount, hasBestBattles, isLbBestBattlesOpened, isFcLb
 from "%rGui/leaderboard/lbStyle.nut" import lbTableHeight, lbVGap, lbRowHeight, lbDotsRowHeight, lbPageRows,
-  rowBgOddColor, rowBgEvenColor, prizeIcons, lbRewardsBlockWidth
+  rowBgOddColor, rowBgEvenColor, prizeIconCtors, lbRewardsBlockWidth
 from "%rGui/leaderboard/mkLbHeaderRow.nut" import mkLbHeaderRow, headerIconHeight, lbHeaderBg
 from "%rGui/squad/squadChatBtn.nut" import squadChatBtn
 from "%rGui/squad/squadChatState.nut" import isInSquadChat
@@ -93,6 +94,8 @@ function timerBlock() {
   }
 }
 
+let fcTimerBlock = mkTimerBlock(fcTimerEnd, {}, {}, fcTimerLabel)
+
 let lbTabs = {
   size = FLEX_H
   children = mkHorizontalTabsSelectedText(
@@ -105,7 +108,8 @@ let lbTabs = {
 let tabsPaginator = @() {
   watch = needPaginator
   size = [flex(2), FLEX]
-  halign = ALIGN_CENTER
+  flow = FLOW_HORIZONTAL
+  halign = ALIGN_RIGHT
   valign = ALIGN_CENTER
   children = !needPaginator.get() ? null
     : paginator
@@ -140,13 +144,7 @@ function mkPrizeCell(category, rowData) {
     size = [flex(category.relWidth), SIZE_TO_CONTENT]
     halign = ALIGN_CENTER
     vplace = ALIGN_CENTER
-    children = {
-      size = headerIconHeight
-      rendObj = ROBJ_IMAGE
-      image = rewardIdx.get() not in prizeIcons ? null
-        : Picture($"ui/gameuiskin#{prizeIcons[rewardIdx.get()]}:{headerIconHeight}:{headerIconHeight}:P")
-      keepAspect = true
-    }
+    children = prizeIconCtors?[rewardIdx.get()](null, headerIconHeight) ?? { size = headerIconHeight }
   }
 }
 
@@ -502,7 +500,10 @@ let lbScene = {
   onDetach = @() isRefreshLbEnabled.set(false)
 
   children = [
-    timerBlock
+    @() {
+      watch = isFcLb
+      children = isFcLb.get() ? fcTimerBlock : timerBlock
+    }
     @() {
       watch = [hasCurLbRewards, isFcLb]
       size = FLEX

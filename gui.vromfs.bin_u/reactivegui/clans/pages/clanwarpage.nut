@@ -188,7 +188,7 @@ let mkClanRow = @(clan, idx, clans) @() {
           size = pointsIconSize
           rendObj = ROBJ_IMAGE
           keepAspect = true
-          image = Picture($"ui/gameuiskin#leaderboard_trophy_01.avif:{pointsIconSize}:{pointsIconSize}:P")
+          image = Picture($"ui/gameuiskin#clan_point.avif:{pointsIconSize}:{pointsIconSize}:P")
         },
         {
           size = FLEX

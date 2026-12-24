@@ -2391,6 +2391,16 @@ return {
       "": "isr_camo_sandgreen",
       "forest": "isr_camo_green"
     },
+    "il_merkava_mk_4b": {
+      "": "fr_camo_winter_green_white",
+      "desert": "isr_camo_threecolor",
+      "forest": "isr_camo_green"
+    },
+    "il_merkava_mk_4b_prem": {
+      "": "il_camo_cinema_merkava_mk_4b",
+      "forest": "isr_camo_green",
+      "winter": "fr_camo_winter_green_white"
+    },
     "il_namer_tsrikhon": {
       "": "isr_camo_sandgray",
       "desert": "isr_camo_sandgreen"
@@ -2786,6 +2796,10 @@ return {
     },
     "jp_destroyer_rckt_takatsuki": {
       "upgraded": "camo_asiatic_forest"
+    },
+    "jp_frigate_rckt_mogami": {
+      "darkblue_waves_bp": "camo_darkblue_waves",
+      "upgraded": "jp_camo_7_samurai_jp_frigate_rckt_mogami"
     },
     "jp_icv_ifv_prototype": {
       "": "jp_camo_modern_green",
@@ -3386,9 +3400,17 @@ return {
     "meteor_fmk8_reaper": {
       "": "ussr_i_180s_red"
     },
+    "mig-15": {
+      "": "ussr_i_15_1935_moscow",
+      "camo": "ussr_yak_9_normandia"
+    },
     "mig-15_ns23": {
       "": "ussr_i_15_1935_moscow",
       "upgraded": "ussr_i_180s_red"
+    },
+    "mig-15_prem": {
+      "": "ussr_mig_15_cinema",
+      "camo": "ussr_i_15_1935_moscow"
     },
     "mig-9": {
       "": "ussr_la_11_standard",

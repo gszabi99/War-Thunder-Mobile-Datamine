@@ -2917,7 +2917,9 @@
           }
         }
       }
-    }
+    },
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "default_skin": {
     "replace_tex": {

@@ -2166,7 +2166,8 @@
     "art_support_highcaliber": {},
     "tank_smoke_screen_low_cooldown": {},
     "tank_smoke_screen_long_duration": {},
-    "tank_engine_smoke_screen_system": {}
+    "tank_engine_smoke_screen_system": {},
+    "new_tank_vertical_aiming": {}
   },
   "upgraded_skin": {
     "replace_tex": {

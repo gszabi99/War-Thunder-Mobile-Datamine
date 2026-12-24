@@ -56,6 +56,8 @@ seasonSceneOpenCounter.subscribe(function(v) {
 function mkSeasonTab(tabName, tabConfig, isActive) {
   let isUnseen = tabConfig?.mkHasUnseen(curEvent)
   let tabHighlightImage = tabHighlight()
+  let iconSizeMul = tabConfig?.iconSizeMul ?? 1
+  let iconSize = iconSizeMul == 1 ? bottomPanelIconSize : (bottomPanelIconSize * iconSizeMul + 0.5).tointeger()
   return {
     key = tabConfig?.key
     size = FLEX_V
@@ -83,10 +85,15 @@ function mkSeasonTab(tabName, tabConfig, isActive) {
         children = [
           @() {
             watch = tabConfig.icon
-            size = bottomPanelIconSize
-            rendObj = ROBJ_IMAGE
-            image = Picture($"{tabConfig.icon.get()}:{bottomPanelIconSize}:P")
-            keepAspect = true
+            size = bottomPanelIconSize 
+            halign = ALIGN_CENTER
+            valign = ALIGN_CENTER
+            children = {
+              size = iconSize
+              rendObj = ROBJ_IMAGE
+              image = Picture($"{tabConfig.icon.get()}:{iconSize}:P")
+              keepAspect = true
+            }
           }
           @() {
             watch = tabConfig.label

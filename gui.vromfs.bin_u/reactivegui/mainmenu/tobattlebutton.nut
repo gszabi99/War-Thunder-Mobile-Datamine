@@ -91,7 +91,7 @@ function mkDownloadingOvr(key, isDownloading) {
 }
 
 let isNeedDownloadForOfflineNewbieBattle = Computed(function() {
-  if (isNextBattleNewbieOffline.get() == null)
+  if (!isNextBattleNewbieOffline.get())
     return false
   if (null != getCampaignPkgsForNewbieSingle(curCampaign.get()).findvalue(@(a) !(hasAddons.get()?[a] ?? true)))
     return true

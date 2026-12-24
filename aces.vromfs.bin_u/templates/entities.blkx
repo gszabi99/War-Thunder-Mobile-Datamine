@@ -500,7 +500,20 @@
   "barrage_ballon_ext": {},
   "ground_unit_ext": {},
   "ship_ext": {},
-  "tank_ext": {},
+  "tank_ext": {
+    "_group": {
+      "_tags": "server",
+      "bq_ammo_hit__bulletUid": -1,
+      "bq_ammo_hit__kindMask": 0,
+      "bq_ammo_hit__explosionKind": 0,
+      "bq_ammo_hit__time": 0.0,
+      "bq_ammo_hit__lastKind": 0,
+      "bq_ammo_hit__wasFatal": false,
+      "bq_ammo_hit__inAmmoFireSplash": false,
+      "bq_ammo_hit__lastExplosionKind": 0,
+      "bq_ammo_hit__lastExplosionTime": 0.0
+    }
+  },
   "walker_ext": {},
   "simple_ground_unit_ext": {},
   "simple_ship_ext": {},

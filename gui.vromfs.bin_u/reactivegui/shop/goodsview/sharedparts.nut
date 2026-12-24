@@ -51,7 +51,7 @@ const offerW = hdpx(293)
 const offerH = hdpx(120)
 let offerPad = [hdpx(5), hdpx(15), hdpx(10), hdpx(15)]
 let bottomPad = [hdpx(15), hdpx(20)]
-const titlePadding = hdpx(33)
+const titlePadding = hdpx(30)
 const titleWidth = hdpxi(235)
 let firstPuchaseBottomOffset = [0, hdpx(-50)]
 

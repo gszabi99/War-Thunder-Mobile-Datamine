@@ -1,5 +1,4 @@
 from "%globalsDarg/darg_library.nut" import *
-from "dagor.workcycle" import resetTimeout
 from "%darg/helpers/bitmap.nut" import mkBitmapPictureLazy
 from "%rGui/rewards/rewardStyles.nut" import getRewardPlateSize, rewardTicketDefaultSlots
 from "%rGui/style/gradients.nut" import mkGradientCtorDoubleSideX, simpleVerGrad
@@ -10,8 +9,7 @@ const secondaryColor = 0xFFC5C5C5
 const pointSize = hdpx(11)
 const timeToDelay = 5.0
 const durationTime = 0.5
-
-const triggerStartAnimSlider = "triggerStartAnimSlider"
+const periodTime = durationTime + timeToDelay
 
 let mkSliderPoint = @(isActive) {
   rendObj = ROBJ_IMAGE
@@ -42,7 +40,6 @@ let mkRewardPlateBg = @(size) {
 
 function mkRewardSlider(rewards, rewardCtors, onClick, rStyle = {}) {
   let activeSlideIdx = Watched(0)
-  activeSlideIdx.subscribe(@(idx) idx == 0 ? resetTimeout(timeToDelay, @() anim_start(triggerStartAnimSlider)) : null)
 
   let slidesCount = rewards.len()
   let size = getRewardPlateSize(rewardTicketDefaultSlots, rStyle)
@@ -64,44 +61,42 @@ function mkRewardSlider(rewards, rewardCtors, onClick, rStyle = {}) {
     size
     children = mkRewardPlate(rInfo, rStyle)
   })
+  if (slidesCount > 1)
+    row.append(clone row[0])
 
   function mkAnimations() {
+    if (slidesCount < 2)
+      return []
+
     let animations = []
-    local direction = 1
-    local currentIdx = 0
-    for (local i = 0; i < slidesCount * 2 - 2; i++) {
-      local nextIdx = currentIdx + direction
-      if(nextIdx >= slidesCount) {
-        direction = -1
-        nextIdx = currentIdx + direction
-      } else if(nextIdx < 0) {
-        direction = 1
-        nextIdx = currentIdx + direction
-      }
-
-      let fromPos = [-size[0] * currentIdx, 0]
-      let toPos = [-size[0] * nextIdx, 0]
-
-      animations.append({
-        prop = AnimProp.translate
-        from = fromPos
-        to = fromPos
-        duration = timeToDelay
-        delay = i * (durationTime + timeToDelay) - timeToDelay
-        trigger = triggerStartAnimSlider
-      })
+    let trigger = {}
+    for (local i = 0; i < slidesCount; i++) {
+      let nextIdx = (i + 1) % slidesCount
+      let fromPos = [-size[0] * i, 0]
+      let toPos = [-size[0] * (i + 1), 0]
+      let delay = i * periodTime
 
       animations.append({
         prop = AnimProp.translate
         from = fromPos
         to = toPos
         duration = durationTime
-        delay = i * (durationTime + timeToDelay)
+        delay
         easing = InQuad
-        trigger = triggerStartAnimSlider
+        play = true
+        trigger
         onFinish = @() activeSlideIdx.set(nextIdx)
       })
-      currentIdx = nextIdx
+      animations.append({
+        prop = AnimProp.translate
+        from = toPos
+        to = toPos
+        duration = timeToDelay
+        delay = delay + durationTime
+        play = true
+        trigger
+        onFinish = nextIdx == 0 ? @() anim_start(trigger) : null
+      })
     }
     return animations
   }
@@ -113,7 +108,6 @@ function mkRewardSlider(rewards, rewardCtors, onClick, rStyle = {}) {
     image = containerMask()
     clipChildren = true
     behavior = Behaviors.Button
-    onAttach = @() anim_start(triggerStartAnimSlider)
     onClick
     sound = { click = "click" }
     children = [

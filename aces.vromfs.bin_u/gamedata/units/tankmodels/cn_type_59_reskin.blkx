@@ -2688,7 +2688,9 @@
     "art_support_smoke": {},
     "art_support_mortars": {},
     "art_support_highcaliber": {},
-    "tank_additional_armor": {}
+    "tank_additional_armor": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "battleHideNodes": {
     "n": [

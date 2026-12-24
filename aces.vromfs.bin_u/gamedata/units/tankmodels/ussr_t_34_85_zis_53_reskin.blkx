@@ -2492,7 +2492,9 @@
           ]
         }
       }
-    }
+    },
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "ammoStowages": {
     "ammo1": {

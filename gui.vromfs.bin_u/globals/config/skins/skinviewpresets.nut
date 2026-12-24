@@ -135,6 +135,7 @@ let skinsByTag = {
     "us_camo_m1a2_abrams"
     "in_camo_summer_four_color"
     "ussr_t_90m_arena_m_skin_prem"
+    "il_camo_cinema_merkava_mk_4b"
   ],
 
   [DESERT] = [
@@ -326,6 +327,7 @@ let skinsByTag = {
     "camo_jungle_multicolor"
     "camo_purplewhite_spots"
     "jp_camo_south_pole_hiei"
+    "jp_camo_7_samurai_jp_frigate_rckt_mogami"
 
     "camo_blackgreen_geometry"
     "camo_bluegray_geometry"
@@ -601,6 +603,7 @@ let skinsByTag = {
     "ussr_la_11_standard_red"
     "ussr_lagg_3_series_8_winter"
     "ussr_lagg_3_series_11"
+    "ussr_mig_15_cinema"
     "ussr_po_2_hw_a"
     "ussr_po_2_a"
     "ussr_p_39n_su"

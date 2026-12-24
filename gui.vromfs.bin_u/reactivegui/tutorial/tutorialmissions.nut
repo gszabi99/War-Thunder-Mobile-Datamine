@@ -33,12 +33,15 @@ function getFirstBattleTutor(campaign, sConfigs) {
 let firstBattleTutor = Computed(@() getFirstBattleTutor(curCampaign.get(), serverConfigs.get()))
 
 let forceTutorTankMissionV2 = mkWatched(persist, "forceTutorTankMissionV2", null)
-let tutorialMissions = Computed(@() {
-  tutorial_ships_1 = "tutorial_ship_basic"
-  tutorial_ships_1_nc = "tutorial_ship_basic"
-  tutorial_tanks_1 = (forceTutorTankMissionV2.get() ?? abTests.get()?.tutorialTankMissionV2) == "true" ? "tutorial_tank_basic_v2" : "tutorial_tank_basic"
-  tutorial_tanks_1_nc = "tutorial_tank_basic"
-  tutorial_air_1   = "tutorial_plane_basic"
+let tutorialMissions = Computed(function() {
+  let shipTutor = abTests.get()?.ftueCampaign == "ships" ? "tutorial_ship_basic_v2" : "tutorial_ship_basic"
+  return {
+    tutorial_ships_1 = shipTutor
+    tutorial_ships_1_nc = shipTutor
+    tutorial_tanks_1 = (forceTutorTankMissionV2.get() ?? abTests.get()?.tutorialTankMissionV2) == "true" ? "tutorial_tank_basic_v2" : "tutorial_tank_basic"
+    tutorial_tanks_1_nc = "tutorial_tank_basic"
+    tutorial_air_1   = "tutorial_plane_basic"
+  }
 })
 let isSkippedTutor = mkWatched(persist, "isSkippedFirstBattleTutor", {})
 let started = mkWatched(persist, "started", null)

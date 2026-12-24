@@ -2159,7 +2159,9 @@
   "modifications": {
     "art_support": {},
     "tank_extinguisher": {},
-    "tank_tool_kit_expendable": {}
+    "tank_tool_kit_expendable": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "default_skin": {
     "set_tex": [

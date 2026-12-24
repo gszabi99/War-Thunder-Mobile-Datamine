@@ -4,8 +4,10 @@ from "dagor.workcycle" import resetTimeout
 from "frp" import Watched, Computed
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%appGlobals/clientState/clientState.nut" import isInBattle
+from "%appGlobals/pServer/pServerApi.nut" import registerHandler
 
 
+const LIFETIME_MS = 60000
 const ERROR_RETRY_MS = 60000
 
 let needRefreshById = {}
@@ -24,18 +26,34 @@ function mkIsTimePassed(timeW, durationMs) {
   return res
 }
 
-function mkAutoRefresh(id, hasDataToFetch, isRequestActive, isRefreshAllowed, lifetimeMs, request) {
+function mkAutoRefresh(id, cfg) {
+  let { hasDataToFetch, isRequestActive, isRefreshAllowed, action, getRequests, onResult, isActual = null } = cfg
   if (id in needRefreshById)
     logerr($"Duplicate mkAutoRefresh id {id}")
 
+  let handlerId = $"autoRefresh.{id}"
   let refreshTime = Watched(0)
   let errorTime = hardPersistWatched($"autoRefresh.{id}.errorTime", 0)
   errorTime.setImmediate(true)
 
-  let isOutdated = mkIsTimePassed(refreshTime, lifetimeMs)
+  let isOutdated = mkIsTimePassed(refreshTime, LIFETIME_MS)
   let canRetry = mkIsTimePassed(errorTime, ERROR_RETRY_MS)
   let viewers = Watched({})
   let invalidate = @() refreshTime.set(0)
+
+  function setError() {
+    errorTime.set(get_time_msec())
+    invalidate()
+  }
+
+  registerHandler(handlerId, function(res, context) {
+    if (isActual != null && !isActual(context))
+      return
+    if (res?.error != null)
+      setError()
+    else
+      onResult(res, context)
+  })
 
   let needRefresh = Computed(@() isOutdated.get()
     && viewers.get().len() > 0
@@ -47,7 +65,10 @@ function mkAutoRefresh(id, hasDataToFetch, isRequestActive, isRefreshAllowed, li
 
   function refresh() {
     refreshTime.set(get_time_msec())
-    request()
+    foreach (req in getRequests()) {
+      let { args, context = null } = req
+      action.acall([null, ...args, { ...context, id = handlerId }])
+    }
   }
   needRefresh.subscribe(@(v) v ? refresh() : null)
   needRefreshById[id] <- needRefresh
@@ -55,10 +76,7 @@ function mkAutoRefresh(id, hasDataToFetch, isRequestActive, isRefreshAllowed, li
   return {
     canRetry
     invalidate
-    function setError() {
-      errorTime.set(get_time_msec())
-      invalidate()
-    }
+    setError
     function reset() {
       errorTime.set(0)
       invalidate()

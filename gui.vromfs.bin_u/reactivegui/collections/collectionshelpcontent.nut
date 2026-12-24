@@ -3,7 +3,7 @@ from "%appGlobals/config/collectionPresentation.nut" import getCollectionPresent
 from "%rGui/collections/collectionComps.nut" import mkPieceDupes, mkPuzzlePiece, mkPuzzleImagePiece, getPuzzleGrid
 from "%rGui/collections/collectionsState.nut" import curCollectionCfg, curCollectionId
 from "%rGui/rewards/rewardPlateComp.nut" import mkRewardPlateImage
-from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_LARGE
+from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_BP_DESC
 from "%rGui/rewards/rewardViewInfo.nut" import getRewardsViewInfo, sortRewardsViewInfo
 from "%rGui/seasonScene/seasonHelpWndComps.nut" import mkHelpContent, findPrizeTicketId, mkPrizeTicketVariants
 
@@ -27,7 +27,7 @@ function fragmentBlock() {
       !vInfo ? null
         : {
           pos = const [-hdpx(70), 0]
-          children = mkRewardPlateImage(vInfo, REWARD_STYLE_LARGE)
+          children = mkRewardPlateImage(vInfo, REWARD_STYLE_BP_DESC)
         }
     ]
   }

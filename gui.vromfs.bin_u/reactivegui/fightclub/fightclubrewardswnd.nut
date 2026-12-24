@@ -19,14 +19,14 @@ from "%rGui/components/spinner.nut" import mkSpinnerHideBlock, spinner
 from "%rGui/components/timerBlock.nut" import mkTimerBlock
 from "%rGui/components/textButton.nut" import textButtonPricePurchase
 from "%rGui/fightClub/fcChoiceTabs.nut" import fcChoiceTabs, separatorLine
-from "%rGui/fightClub/fightClubState.nut" import fcSeasonEnd, isCurFcPurchased, curFcSeasonIdx, allFightClubs, curFcId,
-  curFcCfg, fightClubSeason, displayedFcRatingLbMul
+from "%rGui/fightClub/fightClubState.nut" import fcTimerEnd, fcTimerLabel, isCurFcPurchased, curFcSeasonIdx,
+  allFightClubs, curFcId, curFcCfg, fightClubSeason, displayedFcRatingLbMul
 from "%rGui/style/gradients.nut" import simpleVerGrad
 from "%rGui/style/listConst.nut" import selLineSize
 from "%rGui/style/stdColors.nut" import selectColor, userlogTextColor, highlightTextColor
 from "%rGui/shop/msgBoxPurchase.nut" import openMsgBoxPurchase
 from "%rGui/shop/bqPurchaseInfo.nut" import mkBqPurchaseInfo, PURCH_SRC_FIGHT_CLUB, PURCH_TYPE_FIGHT_CLUB_MEMBERSHIP
-from "%rGui/leaderboard/lbStyle.nut" import prizeIcons, countRewardsGap
+from "%rGui/leaderboard/lbStyle.nut" import prizeIconCtors, countRewardsGap
 from "%rGui/leaderboard/lbRewardsState.nut" import lbRewards
 from "%rGui/leaderboard/lbState.nut" import isReady, lbMyPlace, lbTotalPlaces, isRefreshLbEnabled, curLbCfg
 from "%rGui/leaderboard/lbRequestPoints.nut" import reqPoints, requestPlayerForPlacePoints, isRequestInProgress, getPlacePoints
@@ -89,7 +89,7 @@ function mkRewardBlock(rewards, sConfigs) {
     rewardsViewInfo.extend(getRewardsViewInfo(sConfigs?.userstatRewards[id], count))
   return {
     size = FLEX_H
-    flow = FLOW_HORIZONTAL
+    flow = FLOW_VERTICAL
     halign = ALIGN_CENTER
     gap = lbRewardsGap
     children = mkRewardsPreview(rewardsViewInfo.sort(sortRewardsViewInfo), false, MAX_REWARDS_SLOTS_COUNT, rewardStyle)
@@ -163,7 +163,7 @@ let fightClubRewardsWnd = {
     {
       size = FLEX_H
       children = [
-        mkTimerBlock(fcSeasonEnd)
+        mkTimerBlock(fcTimerEnd, {}, {}, fcTimerLabel)
         fcChoiceTabs()
       ]
     }
@@ -211,14 +211,10 @@ let fightClubRewardsWnd = {
                       flow = FLOW_VERTICAL
                       halign = ALIGN_CENTER
                       children = [
-                        {
+                        @() {
+                          watch = curFcCfg
                           size = prizeIconSize
-                          ...(revIdx not in prizeIcons ? {}
-                                : {
-                                    rendObj = ROBJ_IMAGE
-                                    keepAspect = true
-                                    image = Picture($"ui/gameuiskin#{prizeIcons[revIdx]}:{prizeIconSize}:P")
-                                  })
+                          ...prizeIconCtors?[revIdx](curFcCfg.get()?.campaign, prizeIconSize)
                         }
                         function() {
                           let { rType, progress } = fcLbRewards.get()[revIdx]
@@ -228,7 +224,7 @@ let fightClubRewardsWnd = {
                             halign = ALIGN_CENTER
                             ...mkText(progress == -1 || (progress >= 100 && rType == "tillPercent")
                               ? loc("lb/condition/any")
-                              : loc("lb/condition/topN", { value = rType == "tillPercent" ? $"{progress}%" : progress }))
+                              : loc("lb/condition/topN/short", { value = rType == "tillPercent" ? $"{progress}%" : progress }))
                           }
                         }
                       ]
@@ -321,11 +317,12 @@ let fightClubRewardsWnd = {
             function() {
               let { membershipFee = null, ranks = [] } = allFightClubs.get()?[curFcId.get()]
               let { price = null, currencyId = null } = membershipFee
-              if (price == null || ranks?[curFcSeasonIdx.get()] == null || isCurFcPurchased.get())
-                return { watch = [allFightClubs, curFcId, curFcSeasonIdx, isCurFcPurchased] }
+              if (price == null || ranks?[curFcSeasonIdx.get()] == null || isCurFcPurchased.get()
+                  || !fightClubSeason.get()?.isActive)
+                return { watch = [allFightClubs, curFcId, curFcSeasonIdx, isCurFcPurchased, fightClubSeason] }
 
               return {
-                watch = [allFightClubs, curFcId, curFcSeasonIdx, isCurFcPurchased]
+                watch = [allFightClubs, curFcId, curFcSeasonIdx, isCurFcPurchased, fightClubSeason]
                 size = FLEX_H
                 halign = ALIGN_RIGHT
                 children = mkSpinnerHideBlock(fightClubMembershipInProgress,
@@ -382,7 +379,7 @@ function mkInfoText() {
     let { start = null } = fightClubSeason.get()
     if (start == null)
       return 0
-    let day = getDay(serverTime.get(), fightClubSeason.get().start)
+    let day = max(0, getDay(serverTime.get(), start))
     return pow(curFcCfg.get()?.dailyRatingMul ?? 1, day)
   })
   let addText = Computed(function() {
@@ -393,7 +390,7 @@ function mkInfoText() {
     let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
     let bonus = roundForUi((dailyRatingMul - 1) * 100)
     return {
-      watch = [curFcCfg, todayMul, addText]
+      watch = [curFcCfg, todayMul]
       size = FLEX_H
       padding = bigSpace
       children = msgBoxText(

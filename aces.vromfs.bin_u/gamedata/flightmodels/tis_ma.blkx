@@ -2379,6 +2379,22 @@
     ]
   },
   "WeaponSlots": {
+    "HideNodes": {
+      "node": [
+        "pylon_rocket1",
+        "pylon_rocket2",
+        "pylon_rocket3",
+        "pylon_rocket4",
+        "pylon_rocket5",
+        "pylon_rocket6",
+        "pylon_rocket7",
+        "pylon_rocket8",
+        "pylon_rocket9",
+        "pylon_rocket10",
+        "pylon_bomb1",
+        "pylon_bomb2"
+      ]
+    },
     "WeaponSlot": [
       {
         "index": 0,
@@ -2567,6 +2583,20 @@
           {
             "iconType": "rocket_7kg",
             "name": "rocket_ros132",
+            "ShowNodes": {
+              "node": [
+                "pylon_rocket1",
+                "pylon_rocket2",
+                "pylon_rocket3",
+                "pylon_rocket4",
+                "pylon_rocket5",
+                "pylon_rocket6",
+                "pylon_rocket7",
+                "pylon_rocket8",
+                "pylon_rocket9",
+                "pylon_rocket10"
+              ]
+            },
             "Weapon": [
               {
                 "trigger": "rockets",
@@ -2601,6 +2631,20 @@
           {
             "iconType": "rocket_40kg",
             "name": "rocket_ros132_rbs",
+            "ShowNodes": {
+              "node": [
+                "pylon_rocket1",
+                "pylon_rocket2",
+                "pylon_rocket3",
+                "pylon_rocket4",
+                "pylon_rocket5",
+                "pylon_rocket6",
+                "pylon_rocket7",
+                "pylon_rocket8",
+                "pylon_rocket9",
+                "pylon_rocket10"
+              ]
+            },
             "Weapon": [
               {
                 "trigger": "rockets",
@@ -2642,6 +2686,12 @@
           {
             "iconType": "bomb_100kg",
             "name": "fab100",
+            "ShowNodes": {
+              "node": [
+                "pylon_bomb1",
+                "pylon_bomb2"
+              ]
+            },
             "Weapon": {
               "trigger": "bombs",
               "blk": "gameData/Weapons/BombGuns/su_fab100.blk",
@@ -2654,6 +2704,12 @@
           {
             "iconType": "bomb_250kg",
             "name": "fab250",
+            "ShowNodes": {
+              "node": [
+                "pylon_bomb1",
+                "pylon_bomb2"
+              ]
+            },
             "Weapon": {
               "trigger": "bombs",
               "blk": "gameData/Weapons/BombGuns/su_fab250.blk",
@@ -2666,6 +2722,12 @@
           {
             "iconType": "bomb_500kg",
             "name": "fab500",
+            "ShowNodes": {
+              "node": [
+                "pylon_bomb1",
+                "pylon_bomb2"
+              ]
+            },
             "Weapon": {
               "trigger": "bombs",
               "blk": "gameData/Weapons/BombGuns/su_fab500.blk",

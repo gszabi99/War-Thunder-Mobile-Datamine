@@ -25,7 +25,8 @@ from "%rGui/clans/clanQuestsState.nut" import hasClanQuestsUnseen
 from "%rGui/clans/clanState.nut" import openClanSearch, hasRequiredLvl, isClanBtnClicked, setClanBtnClicked,
   clanMinCampaignLevel
 from "%rGui/clans/clanSubmissionsState.nut" import hasClanSubmissions, hasUnseenClanSubmissions
-from "%rGui/clans/clanWarState.nut" import hasLastClanWarReward
+from "%rGui/clans/clanWarBattle.nut" import canPlayClanWarBattle
+from "%rGui/clans/clanWarState.nut" import hasLastClanWarReward, startClanWarRefresh, stopClanWarRefresh
 from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID, isInitialClanInfoFetching
 from "%rGui/components/buttonStyles.nut" import defButtonHeight
 from "%rGui/components/imageButton.nut" import framedGradientImageBtn
@@ -221,7 +222,7 @@ let btnShop = @() translucentButton("ui/gameuiskin#icon_shop.svg",
 
 let clanUnseenPriority = Computed(@()
   (hasUnseenClanSubmissions.get() || hasClanQuestsUnseen.get() || hasLastClanWarReward.get()
-      || !isClanBtnClicked.get()) ? UNSEEN_HIGH
+      || canPlayClanWarBattle.get() || !isClanBtnClicked.get()) ? UNSEEN_HIGH
     : (hasClanSubmissions.get() || hasClanChatUnseen.get()) ? UNSEEN_LOW
     : SEEN)
 
@@ -265,6 +266,9 @@ function clansBtn() {
 
   return @() {
     watch = isClanBtnLocked
+    key = "mainMenuClansBtn"
+    onAttach = @() startClanWarRefresh("mainMenuClansBtn")
+    onDetach = @() stopClanWarRefresh("mainMenuClansBtn")
     children = translucentButton("ui/gameuiskin#icon_clan_main.svg",
     onClick,
     utf8ToUpper(loc("clans")),

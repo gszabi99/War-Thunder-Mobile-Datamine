@@ -137,51 +137,59 @@ function mkShopContent(contentW, pannableAreaCtor, shopIdW = null, close = close
   let onPageScroll = @(_) tryDoActionForCurrentScroll(onCategoryTabChange)
   let onChangeCategory = @(_) tryDoActionForCurrentScroll(scrollToCurCategoryDelayed)
   let hasUnseenGoodsByCategory = Computed(@() hasUnseenGoodsByShop.get()?[shopIdW.get()])
+  let hideTabsW = Computed(@() curCategoriesCfg.get().len() < 2)
 
-  return {
-    key = distances
-    size = [saSize[0] + tabExtraWidth, FLEX]
-    pos = [-tabExtraWidth, 0]
-    flow = FLOW_HORIZONTAL
-    function onAttach() {
-      if (!hasGoodsCategoryNonUpdatable(categoryIdW.get()))
-        setCategory(shopCategoriesCfg.findvalue(@(c) hasGoodsCategoryNonUpdatable(c.id))?.id)
+  return function() {
+    let hideTabs = hideTabsW.get()
+    let extraWidth = hideTabs ? 0 : tabExtraWidth
+    return {
+      watch = hideTabsW
+      key = distances
+      size = [saSize[0] + extraWidth, FLEX]
+      pos = [-extraWidth, 0]
+      flow = FLOW_HORIZONTAL
+      function onAttach() {
+        if (!hasGoodsCategoryNonUpdatable(categoryIdW.get()))
+          setCategory(shopCategoriesCfg.findvalue(@(c) hasGoodsCategoryNonUpdatable(c.id))?.id)
 
-      pageScrollHandler.scrollToY(lastScrollPosY)
-      resetScrollPos()
-      pageScrollHandler.subscribe(onPageScroll)
-      categoryIdW.subscribe(onChangeCategory)
-      shopIdW.subscribe(scrollToCurCategoryDelayed)
-      distances.subscribe(closeIfEmpty)
-      scrollToCurCategory()
-      closeIfEmpty(distances.get())
-    }
-    function onDetach() {
-      pageScrollHandler.unsubscribe(onPageScroll)
-      categoryIdW.unsubscribe(onChangeCategory)
-      shopIdW.unsubscribe(scrollToCurCategoryDelayed)
-      distances.unsubscribe(closeIfEmpty)
-    }
-    children = [
-      {
-        size = [tabW + tabExtraWidth, FLEX]
-        children = @() pannable({
-          watch = [curCategoriesCfg, curCampaign]
-          children = mkShopTabs(curCategoriesCfg.get(), categoryIdW, curCampaign.get(), hasUnseenGoodsByCategory, onCategoryTabChange)
-        })
+        pageScrollHandler.scrollToY(lastScrollPosY)
+        resetScrollPos()
+        pageScrollHandler.subscribe(onPageScroll)
+        categoryIdW.subscribe(onChangeCategory)
+        shopIdW.subscribe(scrollToCurCategoryDelayed)
+        distances.subscribe(closeIfEmpty)
+        scrollToCurCategory()
+        closeIfEmpty(distances.get())
       }
-      pannableAreaCtor(mkShopPage(curCategoriesCfg, distances, ctx),
-        {},
-        {
-          size = FLEX_V
-          minWidth = contentW
-          padding = [0, 0, 0, shopGap]
-          behavior = [ Behaviors.Pannable, Behaviors.ScrollEvent ]
-          flow = FLOW_VERTICAL
-          scrollHandler = pageScrollHandler
-          onScroll = @(elem) lastScrollPosY = elem.getScrollOffsY() ?? 0
-        })
-    ]
+      function onDetach() {
+        pageScrollHandler.unsubscribe(onPageScroll)
+        categoryIdW.unsubscribe(onChangeCategory)
+        shopIdW.unsubscribe(scrollToCurCategoryDelayed)
+        distances.unsubscribe(closeIfEmpty)
+      }
+      children = [
+         hideTabs ? null
+          : {
+            size = [tabW + tabExtraWidth, FLEX]
+            children = @() pannable({
+              watch = [curCategoriesCfg, curCampaign]
+              children = mkShopTabs(curCategoriesCfg.get(), categoryIdW, curCampaign.get(), hasUnseenGoodsByCategory, onCategoryTabChange)
+            })
+          }
+        pannableAreaCtor(mkShopPage(curCategoriesCfg, distances, ctx),
+          {},
+          {
+            size = hideTabs ? [saSize[0], FLEX] : FLEX_V
+            minWidth = contentW
+            halign = hideTabs ? ALIGN_CENTER : ALIGN_LEFT
+            padding = hideTabs ? 0 : [0, 0, 0, shopGap]
+            behavior = [ Behaviors.Pannable, Behaviors.ScrollEvent ]
+            flow = FLOW_VERTICAL
+            scrollHandler = pageScrollHandler
+            onScroll = @(elem) lastScrollPosY = elem.getScrollOffsY() ?? 0
+          })
+      ]
+    }
   }
 }
 

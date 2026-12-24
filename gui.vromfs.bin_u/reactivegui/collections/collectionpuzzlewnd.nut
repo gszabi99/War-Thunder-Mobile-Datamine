@@ -2,8 +2,9 @@ from "%globalsDarg/darg_library.nut" import *
 from "%sqstd/math.nut" import number_of_set_bits
 from "%appGlobals/config/collectionPresentation.nut" import getCollectionPresentation, getPuzzleImage
 from "%appGlobals/pServer/pServerApi.nut" import collectionInProgress, receive_puzzle_reward
+from "%rGui/battlePass/passPkg.nut" import contentH
 from "%rGui/collections/collectionComps.nut" import mkProgress, mkPuzzlePiece, mkPuzzleImagePiece, getPuzzleGrid,
-  mkPuzzleBgExtensions, mkGetRewardButton
+  mkPuzzleBgExtensions, mkGetRewardButton, leftBlockWidth
 from "%rGui/collections/collectionsState.nut" import curCollectionCfg, curCollectionId, curCollection,
   isPuzzleWndOpened, openedPuzzleId, curUnseenPiecesMasks, markPuzzleSeen
 from "%rGui/components/backButton.nut" import backButton
@@ -27,7 +28,6 @@ const unseenPieceOpenTime = 0.7
 
 let cardsStyle = REWARD_STYLE_SMALL
 let { boxSize, boxGap } = cardsStyle
-const leftBlockWidth = hdpx(500)
 let progressWidth = 2 * boxSize + boxGap
 
 
@@ -122,6 +122,7 @@ function boardWithPuzzle() {
   return {
     watch = curCollectionId
     size = puzzleBgSize.map(hdpx)
+    pos = presentation.mainScreenOffset.map(hdpx)
     hplace = ALIGN_CENTER
     vplace = ALIGN_CENTER
     rendObj = ROBJ_IMAGE
@@ -242,11 +243,10 @@ let puzzleWnd = {
       size = FLEX
       padding = [headerHeightInSafeArea + headerMargin, 0, 0, 0]
       flow = FLOW_HORIZONTAL
-      gap = headerMargin
       children = [
         leftBlock
         {
-          size = FLEX
+          size = [FLEX, contentH]
           children = boardWithPuzzle
         }
       ]

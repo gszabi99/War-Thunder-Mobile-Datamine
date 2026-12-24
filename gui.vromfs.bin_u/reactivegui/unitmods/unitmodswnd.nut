@@ -232,8 +232,8 @@ let mkStatRow = @(text) {
 }.__update(fontSmall)
 
 function mkBulletsInfo(bullet, unitInfo) {
-  let { bSet = null, fromUnitTags = null } = bullet
-  let { image = null, icon = null, reqLevel = 0 } = fromUnitTags
+  let { bSet = null, fromUnitTags = null, reqLevel = 0 } = bullet
+  let { image = null, icon = null, reqModification = null } = fromUnitTags
   let { caliber = 0.0, bullets = [], shellAnimations = [] } = bSet
   let children = [
     {
@@ -297,7 +297,9 @@ function mkBulletsInfo(bullet, unitInfo) {
       flow = FLOW_VERTICAL
       children = stats
     })
-  if ((unitInfo?.level ?? 0) < reqLevel && !unitInfo?.isUpgraded && !unitInfo?.isPremium)
+
+  if (reqModification not in unitInfo?.mods && (unitInfo?.level ?? 0) < reqLevel
+      && !unitInfo?.isUpgraded && !unitInfo?.isPremium)
     children.append(mkStatRow(loc("mod/reqLevel", { level = reqLevel })))
   return {
     size = FLEX_H
@@ -345,7 +347,7 @@ function mkModsInfo(mod, unitInfo) {
       text = loc($"modification/{name}/desc")
     }.__update(fontTiny)
   ]
-  if ((unitInfo?.level ?? 0) < reqLevel && !unitInfo?.isUpgraded && !unitInfo?.isPremium)
+  if (name not in unitInfo?.mods && (unitInfo?.level ?? 0) < reqLevel && !unitInfo?.isUpgraded && !unitInfo?.isPremium)
     children.append(mkStatRow(loc("mod/reqLevel", { level = reqLevel })))
 
   children.append(weaponryEffectsInfo)

@@ -33,6 +33,11 @@ userstatRegisterHandler("AnoGetStats", function(result, context) {
   if (inProgressUids.get()?[userId])
     inProgressUids.mutate(@(v) v.$rawdelete(userId))
   if ("error" in result) {
+    if (result.error == "BLOCKED_DUE_TO_PRIVATE") {
+      allUserStatInfo.mutate(@(v) v[userId] <- { receiveTime = get_time_msec(), isBlockedDueToPrivate = true })
+      log("AnoGetStats result: BLOCKED_DUE_TO_PRIVATE, ", context)
+      return
+    }
     log("AnoGetStats result: ", result)
     return
   }

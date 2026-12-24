@@ -3251,7 +3251,8 @@
           ]
         }
       }
-    }
+    },
+    "tank_new_gun": {}
   },
   "enabled_modifications": {
     "tank_smoke_screen_system_mod": true

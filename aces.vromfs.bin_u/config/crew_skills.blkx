@@ -1995,14 +1995,6 @@
         "timeMeasurementRange": [
           6.0,
           3.0
-        ],
-        "mulMaxDeltaAngle": [
-          1.5,
-          1.0
-        ],
-        "mulMaxDeltaAngleVertical": [
-          1.5,
-          1.0
         ]
       },
       "commander": {

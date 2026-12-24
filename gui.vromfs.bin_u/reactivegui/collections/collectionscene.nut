@@ -4,7 +4,7 @@ from "%sqstd/string.nut" import isStringInteger
 from "%appGlobals/config/collectionPresentation.nut" import getCollectionPresentation
 from "%appGlobals/pServer/pServerApi.nut" import collectionInProgress, receive_collection_reward
 from "%rGui/collections/collectionComps.nut" import mkProgress, mkPuzzleBgExtensions, mkConvertionInfoBlock, infoGap,
-  mkGetRewardButton
+  mkGetRewardButton, leftBlockWidth
 from "%rGui/collections/collectionsState.nut" import curCollectionCfg, curCollectionId, curCollection, openPuzzle,
   loadCollectionPresetOnce, curUnseenPiecesMasks, curRewardsToReceive
 from "%rGui/collections/rewardProgressCtors.nut" import getRewardCtor
@@ -24,7 +24,6 @@ from "%rGui/style/gradients.nut" import simpleHorGrad
 
 let cardsStyle = REWARD_STYLE_SMALL
 let { boxSize, boxGap } = cardsStyle
-let leftBlockWidth = 3 * boxSize + 2 * boxGap
 let mainProgressWidth = 2 * boxSize + boxGap
 
 const minBgElemSizeSqForComplexView = hdpx(200) * hdpx(200)

@@ -3052,7 +3052,8 @@
     "machinegun_belt_stealth": {},
     "art_support_smoke": {},
     "art_support_mortars": {},
-    "art_support_highcaliber": {}
+    "art_support_highcaliber": {},
+    "new_tank_vertical_aiming": {}
   },
   "default_skin": {
     "name": "default",

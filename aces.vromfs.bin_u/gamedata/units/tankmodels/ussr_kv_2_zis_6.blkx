@@ -1948,7 +1948,9 @@
     "machinegun_belt_stealth": {},
     "art_support_smoke": {},
     "art_support_mortars": {},
-    "art_support_highcaliber": {}
+    "art_support_highcaliber": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "default_skin": {
     "replace_tex": {

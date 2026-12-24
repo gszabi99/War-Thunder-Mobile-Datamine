@@ -2,8 +2,11 @@ from "%globalsDarg/darg_library.nut" import *
 from "dagor.workcycle" import deferOnce
 from "chat" import is_chat_message_allowed
 from "%sqstd/platform.nut" import is_pc
+from "%sqstd/time.nut" import TIME_MINUTE_IN_SECONDS, TIME_HOUR_IN_SECONDS, TIME_DAY_IN_SECONDS
 from "%appGlobals/profileStates.nut" import myUserId
 from "%appGlobals/dirtyWordsFilter.nut" import checkPhrase
+from "%appGlobals/timeToText.nut" import secondsToHoursLoc
+from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/circleBtn.nut" import mkCircleImgBtn, circleBtnStyles
 from "%rGui/components/spinner.nut" import mkSpinner
 from "%rGui/chat/chatMsgCtors.nut" import getChatMessageCreator
@@ -20,6 +23,7 @@ from "%rGui/style/stdColors.nut" import onlineColor, offlineColor, localPlayerCo
 
 const chatFont = fontTiny
 const chatFontShaded = fontTinyShaded
+const msgTimeFont = fontVeryTinyShaded
 const headerHeight = evenPx(60)
 const inputHeight = evenPx(80)
 const paddingToSendBtn = hdpxi(6)
@@ -36,11 +40,13 @@ const msgCornerSize = hdpx(30)
 const avatarSize = evenPx(90)
 const onlineMarkSize = evenPx(14)
 const eventIconGap = msgRadius / 2
+const msgTimeMinGap = hdpx(50)
 
 const headerBgColor = 0xD0101010
 const inputBgColor = 0xFF101010
 const msgBgColor = 0xFF676767
 const myMsgBgColor = 0xFF6F83A4
+const msgTimeColor = 0xFFCCCCCC
 
 const CHAT_REPORT_LOG_MAX = 50
 
@@ -245,10 +251,45 @@ let msgCornerMy = msgCorner.__merge({
 
 let msgWaitSpinner = mkSpinner(hdpxi(50), { vplace = ALIGN_CENTER, margin = [0, msgListGap] })
 
-function mkMessageText(text, contact, info, isMe, maxTextWidth, isPending) {
+function mkTimeAgoText(ageSec) {
+  if (ageSec < TIME_MINUTE_IN_SECONDS)
+    return loc("justNow")
+  let unit = ageSec < TIME_HOUR_IN_SECONDS ? TIME_MINUTE_IN_SECONDS
+    : ageSec < TIME_DAY_IN_SECONDS ? TIME_HOUR_IN_SECONDS
+    : TIME_DAY_IN_SECONDS
+  return loc("timeAgo", { time = secondsToHoursLoc(ageSec / unit * unit) })
+}
+
+function mkMsgHeader(nameBlock, timestamp) {
+  if (timestamp == null)
+    return nameBlock
+
+  let timeText = Computed(@() mkTimeAgoText(serverTime.get() - timestamp))
+
+  return {
+    size = FLEX_H
+    minWidth = SIZE_TO_CONTENT
+    flow = FLOW_HORIZONTAL
+    valign = ALIGN_TOP
+    children = [
+      nameBlock
+      { size = FLEX_H, minWidth = msgTimeMinGap }
+      @() {
+        watch = timeText
+        rendObj = ROBJ_TEXT
+        color = msgTimeColor
+        text = timeText.get()
+        ...msgTimeFont
+      }
+    ]
+  }
+}
+
+function mkMessageText(text, timestamp, contact, info, isMe, maxTextWidth, isPending) {
   let nameBlock = @() contactNameBlockNoTitle(contact.get(), info.get(),
     { color = isMe.get() ? localPlayerColor : nameColor }.__update(chatFontShaded),
     { watch = [ contact, info, isMe ] })
+  let header = mkMsgHeader(nameBlock, timestamp)
   let { textForSubst, substMap } = prepareTextForEmojiSubst(text)
   let msgTextareaParams = msgTextareaParamsBase.__merge({ maxWidth = maxTextWidth })
   return function() {
@@ -264,7 +305,7 @@ function mkMessageText(text, contact, info, isMe, maxTextWidth, isPending) {
 
       flow = FLOW_VERTICAL
       children = [
-        nameBlock
+        header
         mkTextareaWithEmoji(textForSubst, substMap, msgTextareaParams, chatFontEmojiParams)
       ]
     }]
@@ -312,7 +353,7 @@ function mkAvatar(info, userIdStr, onClick) {
 }
 
 function mkMessage(msg, members, maxTextWidth, chatId) {
-  let { sender = null, text, messageId = null, isPending = false } = msg
+  let { sender = null, text, messageId = null, isPending = false, timestamp = null } = msg
   let { userId = null } = sender
   if (userId == null)
     return mkSystemMsg(text)
@@ -324,7 +365,7 @@ function mkMessage(msg, members, maxTextWidth, chatId) {
   let onAttach = messageId == null ? null : @() refreshPublicInfo(userIdStr)
 
   let avatar = mkAvatar(info, userIdStr, @() onAvatarClick(chatId, userIdStr, messageId))
-  let msgText = mkMessageText(text, contact, info, isMe, maxTextWidth, isPending)
+  let msgText = mkMessageText(text, timestamp, contact, info, isMe, maxTextWidth, isPending)
   return @() {
     watch = isMe
     key = messageId

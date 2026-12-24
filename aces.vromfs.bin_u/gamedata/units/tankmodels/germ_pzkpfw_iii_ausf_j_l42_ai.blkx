@@ -2336,7 +2336,9 @@
   },
   "modifications": {
     "tank_tool_kit_expendable": {},
-    "art_support": {}
+    "art_support": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "user_skin": {
     "name": "pzkpfw_III_ausf_J_kwk_38_L_42",

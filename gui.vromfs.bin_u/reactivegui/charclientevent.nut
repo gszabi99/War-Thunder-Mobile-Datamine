@@ -89,7 +89,7 @@ function charClientEvent(name, client) {
   function process(r) {
     local result = clone r
     if ("$action" not in result) {
-      assert(false, @()$"{name} process: No '$action' in result")
+      assert(false, @() $"/*{name}*/ process: No '$action' in result")
       return
     }
     let action  = result.$rawdelete("$action")

@@ -1746,47 +1746,422 @@
         "pylon_rocket2",
         "pylon_rocket4",
         "aero_14a_pylon",
-        "mk_51_bomb_pylon"
+        "mk_51_bomb_pylon",
+        "opo-57km_001",
+        "opo-57km_002"
       ]
     },
-    "WeaponSlot": {
-      "index": 0,
-      "WeaponPreset": {
-        "name": "default_common",
-        "Weapon": [
+    "WeaponSlot": [
+      {
+        "index": 0,
+        "WeaponPreset": {
+          "name": "default_common",
+          "Weapon": [
+            {
+              "trigger": "cannon",
+              "blk": "gamedata/weapons/cannonN37D.blk",
+              "emitter": "flare1",
+              "flash": "flare1",
+              "shell": "emtr_shellrejection1",
+              "dm": "cannon1_dm",
+              "bullets": 40,
+              "spread": 1.0
+            },
+            {
+              "trigger": "machine gun",
+              "blk": "gamedata/weapons/cannonNR23.blk",
+              "emitter": "flare2",
+              "flash": "flare2",
+              "shell": "emtr_shellrejection2",
+              "dm": "cannon2_dm",
+              "bullets": 80,
+              "spread": 1.0
+            },
+            {
+              "trigger": "machine gun",
+              "blk": "gamedata/weapons/cannonNR23.blk",
+              "emitter": "flare3",
+              "flash": "flare3",
+              "shell": "emtr_shellrejection3",
+              "dm": "cannon3_dm",
+              "bullets": 80,
+              "spread": 1.0
+            }
+          ]
+        }
+      },
+      {
+        "index": 1,
+        "tier": 7,
+        "order": 1,
+        "WeaponPreset": [
           {
-            "trigger": "cannon",
-            "blk": "gameData/Weapons/cannonN37D.blk",
-            "emitter": "flare1",
-            "flash": "flare1",
-            "shell": "emtr_shellrejection1",
-            "dm": "cannon1_dm",
-            "bullets": 40,
-            "spread": 1.0
+            "iconType": "bomb_100kg",
+            "name": "su_fab_100m_43",
+            "Weapon": {
+              "trigger": "bombs",
+              "blk": "gamedata/Weapons/bombGuns/su_fab_100m_43.blk",
+              "emitter": "bomb1",
+              "bullets": 1,
+              "external": true
+            }
           },
           {
-            "trigger": "machine gun",
-            "blk": "gameData/Weapons/cannonNR23.blk",
-            "emitter": "flare2",
-            "flash": "flare2",
-            "shell": "emtr_shellrejection2",
-            "dm": "cannon2_dm",
-            "bullets": 80,
-            "spread": 1.0
+            "iconType": "rocket_7kg_group",
+            "name": "su_s_5k_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket1"
+            },
+            "Weapon": [
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket1",
+                "bullets": 1,
+                "external": true,
+                "dragCx": 0.01
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket2",
+                "bullets": 1,
+                "external": true,
+                "dragCx": 0.01
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket3",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket4",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket5",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket6",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket7",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket8",
+                "bullets": 1,
+                "external": true
+              }
+            ],
+            "WeaponContainers": {
+              "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+              "node": [
+                "opo-57km_001",
+                "opo-57km_002"
+              ]
+            }
           },
           {
-            "trigger": "machine gun",
-            "blk": "gameData/Weapons/cannonNR23.blk",
-            "emitter": "flare3",
-            "flash": "flare3",
-            "shell": "emtr_shellrejection3",
-            "dm": "cannon3_dm",
-            "bullets": 80,
-            "spread": 1.0
+            "iconType": "rocket_20kg_group",
+            "name": "su_s_5m_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket1"
+            },
+            "Weapon": [
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket1",
+                "bullets": 1,
+                "external": true,
+                "dragCx": 0.008
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket2",
+                "bullets": 1,
+                "external": true,
+                "dragCx": 0.008
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket3",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket4",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket5",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket6",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket7",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket8",
+                "bullets": 1,
+                "external": true
+              }
+            ],
+            "WeaponContainers": {
+              "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+              "node": [
+                "opo-57km_001",
+                "opo-57km_002"
+              ]
+            }
+          },
+          {
+            "iconType": "rocket_40kg",
+            "name": "su_s_21_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket1"
+            },
+            "hideNodes": {
+              "node": [
+                "aero_14a_pylon",
+                "mk_51_bomb_pylon",
+                "pylon_rocket3",
+                "pylon_rocket4",
+                "opo-57km_001",
+                "opo-57km_002"
+              ]
+            },
+            "Weapon": {
+              "trigger": "rockets",
+              "blk": "gameData/Weapons/rocketGuns/su_s_21_rocket.blk",
+              "emitter": "rocket17",
+              "bullets": 1,
+              "external": true,
+              "separate": true
+            }
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "tier": 5,
+        "order": 2,
+        "WeaponPreset": [
+          {
+            "iconType": "bomb_100kg",
+            "name": "su_fab_100m_43",
+            "ShowNodes": {
+              "node": "mk_51_bomb_pylon"
+            },
+            "Weapon": {
+              "trigger": "bombs",
+              "blk": "gamedata/Weapons/bombGuns/su_fab_100m_43.blk",
+              "emitter": "bomb2",
+              "bullets": 1,
+              "external": true
+            }
+          },
+          {
+            "iconType": "rocket_7kg_group",
+            "name": "su_s_5k_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket2"
+            },
+            "Weapon": [
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket9",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket10",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket11",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket12",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket13",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket14",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket15",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+                "emitter": "rocket16",
+                "bullets": 1,
+                "external": true
+              }
+            ],
+            "WeaponContainers": {
+              "blk": "gameData/Weapons/rocketGuns/su_s_5k_rocket.blk",
+              "node": [
+                "opo-57km_001",
+                "opo-57km_002"
+              ]
+            }
+          },
+          {
+            "iconType": "rocket_20kg_group",
+            "name": "su_s_5m_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket2"
+            },
+            "Weapon": [
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket9",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket10",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket11",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket12",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket13",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket14",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket15",
+                "bullets": 1,
+                "external": true
+              },
+              {
+                "trigger": "rockets",
+                "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+                "emitter": "rocket16",
+                "bullets": 1,
+                "external": true
+              }
+            ],
+            "WeaponContainers": {
+              "blk": "gameData/Weapons/rocketGuns/su_s_5m_rocket.blk",
+              "node": [
+                "opo-57km_001",
+                "opo-57km_002"
+              ]
+            }
+          },
+          {
+            "iconType": "rocket_40kg",
+            "name": "su_s_21_rocket",
+            "ShowNodes": {
+              "node": "pylon_rocket2"
+            },
+            "Weapon": {
+              "trigger": "rockets",
+              "blk": "gameData/Weapons/rocketGuns/su_s_21_rocket.blk",
+              "emitter": "rocket18",
+              "bullets": 1,
+              "external": true,
+              "separate": true
+            }
           }
         ]
       }
-    }
+    ]
   },
   "turbulence": {
     "segmentlength": 100.0,
@@ -2043,6 +2418,33 @@
       -3.95242,
       -0.00126842,
       -0.000142932
+    ]
+  },
+  "vehicleSkins": {
+    "camo": {
+      "replace_tex": [
+        {
+          "from": "mig_15bis_r23_a*",
+          "to": "mig_15_gray_c*"
+        },
+        {
+          "from": "mig_15bis_r23_n*",
+          "to": "mig_15_gray_n*"
+        }
+      ]
+    }
+  },
+  "default_skin": {
+    "name": "prem",
+    "replace_tex": [
+      {
+        "from": "mig_15bis_r23_a*",
+        "to": "mig_15bis_r23_ussr_a*"
+      },
+      {
+        "from": "mig_15bis_r23_n*",
+        "to": "mig_15bis_r23_ussr_n*"
+      }
     ]
   }
 }

@@ -707,7 +707,8 @@ forbiddennames = [
 ]
 
 allowednames = [
-  "homochka"
+  "^fickaland"
+  "^homochka"
   "^hujr"
   "^huy" 
   "^huib[oо]"
@@ -715,7 +716,7 @@ allowednames = [
   "^hujb[eе]r"
   "^huj[eе]r"
   "^huji[mм][aа][tт][aа]"
-  "iктzdхуеzzета"
+  "^iктzdхуеzzета"
 ]
 
 badcombination =

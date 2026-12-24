@@ -36,7 +36,8 @@ import "%rGui/quests/questsWnd.nut" as questsWndCtor
 from "%rGui/seasonScene/seasonSceneState.nut" import QUESTS_TAB, EVENT_SHOP_TAB, LOOTBOX_TAB, BATTLE_TAB,
   BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, questTabsByEventId, isSeasonTabVisible, seasonShopId,
   COLLECTION_TAB, BATTLE_TAB_MODE_IDX, PASS_OBSOLETE_SCENE, PASS_SCENE, openSeasonTab, FC_REWARDS_TAB,
-  FC_LEADERBOARD_TAB, FC_HISTORY_TAB, openSeasonHelpWnd
+  FC_LEADERBOARD_TAB, FC_HISTORY_TAB, YEARLY_ACHIEVEMENTS_TAB, openSeasonHelpWnd
+from "%rGui/seasonScene/yearlyAchievementsWnd.nut" import yearlyAchievementsWnd, openYearlyAchievementsInfo
 from "%rGui/shop/eventShopState.nut" import getShopIdForEventId
 from "%rGui/shop/lootboxPreviewState.nut" import isEventWndLootboxOpen, closeEventWndLootbox
 from "%rGui/shop/shopState.nut" import hasUnseenGoodsByShop, goodsByShop, soonGoodsByShop, soonPersonalGoodsByShop,
@@ -54,6 +55,7 @@ let backToTab = mkWatched(persist, "backToTab", null)
 let contentCfgDefaults = {
   icon = "ui/gameuiskin#icon_primary_attention.svg" 
   label = ""
+  iconSizeMul = 1 
   isVisible = Watched(true)
   currencies = null 
   content = null
@@ -245,6 +247,12 @@ let sceneContentCfg = {
     mkHasUnseen = @(eventId) Computed(@() (unseenLootboxes.get()?[eventId.get()].len() ?? 0) > 0
       || unseenLootboxesShowOnce.get().findindex(@(v) v == eventId.get()) != null)
   },
+  [YEARLY_ACHIEVEMENTS_TAB] = {
+    icon = "ui/gameuiskin#events_chest_icon.svg"
+    label = "mainmenu/yearlyAchievements"
+    content = @() yearlyAchievementsWnd
+    openHelp = openYearlyAchievementsInfo
+  },
   [BATTLE_TAB] = mkBattleModeTab(BATTLE_TAB),
   [BATTLE_TAB_2] = mkBattleModeTab(BATTLE_TAB_2),
   [BATTLE_TAB_3] = mkBattleModeTab(BATTLE_TAB_3),
@@ -271,6 +279,7 @@ let sceneContentCfg = {
   },
   [FC_LEADERBOARD_TAB] = {
     icon = "ui/gameuiskin#prizes_icon.svg"
+    iconSizeMul = 0.78
     label = "mainmenu/titleLeaderboards"
     content = @() lbScene
     openHelp = openFcInfo

@@ -2135,13 +2135,13 @@
         8.0
       ],
       "CenterOfGravity": [
-        0.05,
+        -0.15,
         0.5,
         0.0
       ],
       "CenterOfGravityClampY": [
         0.0,
-        0.3
+        0.7
       ],
       "AdvancedMass": false,
       "trackMass": 12000.0
@@ -3010,7 +3010,9 @@
           ]
         }
       }
-    }
+    },
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "enabled_modifications": {
     "tank_smoke_screen_system_mod": true

@@ -3,10 +3,13 @@ from "math" import ceil
 from "%sqstd/datablock.nut" import eachBlock
 from "%appGlobals/pServer/campaign.nut" import abTests
 from "%rGui/bullets/bulletsConst.nut" import ammoReductionFactorsByIdx, ammoReductionFactorDef, BS_VISIBLE,
-  BS_ONLY_EXTERNAL_SLOT, BS_UNLOCKED, BS_BR_PICKUP, BULLETS_PRIM_SLOTS
-from "%rGui/bullets/savedBullets.nut" import loadSavedBullets
+  BS_ONLY_EXTERNAL_SLOT, BS_UNLOCKED, BS_BR_PICKUP, BULLETS_PRIM_SLOTS, BULLETS_SEC_SLOTS, BULLETS_SPEC_SLOTS,
+  ammoReductionSecFactorDef, ammoReductionSpecFactorDef
+from "%rGui/bullets/savedBullets.nut" import loadSavedBullets, savedBullets
 from "%rGui/weaponry/loadUnitBullets.nut" import loadUnitBulletsChoice
 
+
+const BR_PICKUP_RESERVE = 999
 
 
 let ammoReductionFactorDefExt = Computed(@() abTests.get()?.ammoReductionFactorDef.tofloat() ?? ammoReductionFactorDef)
@@ -160,15 +163,165 @@ function getPrimaryBullets(unitName, level, mods) {
   return chosen.map(@(b) b.name)
 }
 
+let isBrPickupBullet = @(status, bullet) ((status?[bullet.name] ?? 0) & BS_BR_PICKUP) != 0
+let bulletFormat = @(b, c, tg) { name = b.name, count = ceil(b.count / c).tointeger(), triggerGroup = tg }
+
+function calcBulletsToSpawn(unitBullets) {
+  let { prim, sec, spec } = unitBullets
+  let primTg = prim.info?.triggerGroup ?? "primary"
+  let primCatridge = prim.info?.catridge ?? 1
+  let status = prim.status
+  let res = prim.chosen.map(function(b) {
+    let formatB = bulletFormat(b, primCatridge, primTg)
+    if (isBrPickupBullet(status, b))
+      formatB.count = BR_PICKUP_RESERVE
+    return formatB
+  })
+  if (sec.isFake && spec.isFake)
+    return res
+
+  if (!sec.isFake) {
+    let secTg = sec.info?.triggerGroup ?? "secondary"
+    let { catridge = 1, bulletsOrder = [""], total = 0 } = sec.info
+    let secBulletsToSpawn = sec.chosen.len() > 0
+      ? sec.chosen.map(@(b) bulletFormat(b, catridge, secTg))
+      : [bulletFormat({ name = bulletsOrder[0], count = total }, catridge, secTg)]
+    res.extend(secBulletsToSpawn)
+  }
+
+  if (!spec.isFake) {
+    let specTg = spec.info?.triggerGroup ?? "special"
+    let specCatridge = spec.info?.catridge ?? 1
+    let specBulletsOrder = spec.info?.bulletsOrder ?? [""]
+    let specTotal = spec.info?.total ?? 0
+    let specBulletsToSpawn = spec.chosen.len() > 0
+      ? spec.chosen.map(@(b) bulletFormat(b, specCatridge, specTg))
+      : [bulletFormat({ name = specBulletsOrder[0], count = specTotal }, specCatridge, specTg)]
+    res.extend(specBulletsToSpawn)
+  }
+
+  return res
+}
+
+function mkUnitBulletsState(unitName, mkBulletsStatus) {
+  let bulletsInfo = Computed(@() unitName.get() == null ? null
+    : loadUnitBulletsChoice(unitName.get())?.commonWeapons.primary) 
+  let bulletsSecInfo = Computed(@() unitName.get() == null ? null
+    : loadUnitBulletsChoice(unitName.get())?.commonWeapons.secondary)
+  let bulletsSpecInfo = Computed(@() unitName.get() == null ? null
+    : loadUnitBulletsChoice(unitName.get())?.commonWeapons.special)
+
+  let bulletStep = Computed(@() calcBulletStep(bulletsInfo.get()))
+  let bulletSecStep = Computed(@() calcBulletStep(bulletsSecInfo.get()))
+  let bulletSpecStep = Computed(@() calcBulletStep(bulletsSpecInfo.get()))
+
+  let bulletTotalCount = Computed(@() (bulletsInfo.get()?.total ?? 1).tofloat())
+  let bulletSecTotalCount = Computed(@() (bulletsSecInfo.get()?.total ?? 1).tofloat())
+  let bulletSpecTotalCount = Computed(@() (bulletsSpecInfo.get()?.total ?? 1).tofloat())
+
+  let bulletTotalSteps = Computed(@() ceil(bulletTotalCount.get() / bulletStep.get()).tointeger())
+  let bulletSecTotalSteps = Computed(@() ceil(bulletSecTotalCount.get() / bulletSecStep.get()).tointeger())
+  let bulletSpecTotalSteps = Computed(@() ceil(bulletSpecTotalCount.get() / bulletSpecStep.get()).tointeger())
+
+  let hasExtraBullets = Computed(@() bulletStep.get() * bulletTotalSteps.get() > bulletTotalCount.get())
+  let hasExtraBulletsSec = Computed(@() bulletSecStep.get() * bulletSecTotalSteps.get() > bulletSecTotalCount.get())
+  let hasExtraBulletsSpec = Computed(@() bulletSpecStep.get() * bulletSpecTotalSteps.get() > bulletSpecTotalCount.get())
+
+  
+  let isFakeSecondary = Computed(@() bulletsSecInfo.get() == null
+    || (bulletSecTotalSteps.get() <= 1 && bulletsSecInfo.get().bulletSets.len() <= 1))
+  let isFakeSpecial = Computed(@() bulletsSpecInfo.get() == null
+    || (bulletSpecTotalSteps.get() <= 1 && bulletsSpecInfo.get().bulletSets.len() <= 1))
+  let hasOnlyOneSideGroup = Computed(@() isFakeSecondary.get() != isFakeSpecial.get())
+  
+  let secBulletsSlots = Computed(@() !isFakeSecondary.get() && hasOnlyOneSideGroup.get() ? BULLETS_PRIM_SLOTS : BULLETS_SEC_SLOTS)
+  let specBulletsSlots = Computed(@() !isFakeSpecial.get() && hasOnlyOneSideGroup.get() ? BULLETS_PRIM_SLOTS : BULLETS_SPEC_SLOTS)
+
+  let bulletsStatus = mkBulletsStatus(bulletsInfo)
+  let bulletsStatusSec = mkBulletsStatus(bulletsSecInfo)
+  let bulletsStatusSpec = mkBulletsStatus(bulletsSpecInfo)
+
+  let maxBulletsCountForExtraAmmo = Computed(@() !hasExtraBullets.get() ? {}
+    : calcMaxBullets(bulletTotalSteps.get(), bulletsInfo.get(), bulletTotalCount.get(), BULLETS_PRIM_SLOTS))
+  let maxBulletsSecCountForExtraAmmo = Computed(@() !hasExtraBulletsSec.get() ? {}
+    : calcMaxBullets(bulletSecTotalSteps.get(), bulletsSecInfo.get(), bulletSecTotalCount.get(), secBulletsSlots.get()))
+  let maxBulletsSpecCountForExtraAmmo = Computed(@() !hasExtraBulletsSpec.get() ? {}
+    : calcMaxBullets(bulletSpecTotalSteps.get(), bulletsSpecInfo.get(), bulletSpecTotalCount.get(), specBulletsSlots.get()))
+
+  let chosenBullets = Computed(@() calcChosenBullets(bulletsInfo.get(), bulletStep.get(),
+    bulletsStatus.get(), maxBulletsCountForExtraAmmo.get(), hasExtraBullets.get(), bulletTotalSteps.get(),
+    savedBullets.get(),
+    @(idx) idx > BULLETS_PRIM_SLOTS,
+    ammoReductionFactorDefExt.get(),
+    ammoReductionFactorsByIdxExt.get(),
+    BULLETS_PRIM_SLOTS))
+  let primaryCount = Computed(@() chosenBullets.get().len())
+
+  let chosenBulletsSec = Computed(@()
+    calcChosenBullets(bulletsSecInfo.get(), bulletSecStep.get(),
+      bulletsStatusSec.get(), maxBulletsSecCountForExtraAmmo.get(), hasExtraBulletsSec.get(), bulletSecTotalSteps.get(),
+      savedBullets.get(),
+      @(idx) idx <= BULLETS_PRIM_SLOTS,
+      ammoReductionSecFactorDef,
+      ammoReductionFactorsByIdxExt.get(),
+      secBulletsSlots.get(),
+      BULLETS_PRIM_SLOTS
+    ).map(@(s) s.$rawset("visIdx", s.idx - BULLETS_PRIM_SLOTS + primaryCount.get())))
+  let secondaryCount = Computed(@() chosenBulletsSec.get().len())
+
+  let chosenBulletsSpec = Computed(@()
+    calcChosenBullets(bulletsSpecInfo.get(), bulletSpecStep.get(),
+      bulletsStatusSpec.get(), maxBulletsSpecCountForExtraAmmo.get(), hasExtraBulletsSpec.get(), bulletSpecTotalSteps.get(),
+      savedBullets.get(),
+      @(idx) idx <= BULLETS_PRIM_SLOTS + secondaryCount.get(),
+      ammoReductionSpecFactorDef,
+      ammoReductionFactorsByIdxExt.get(),
+      specBulletsSlots.get(),
+      BULLETS_PRIM_SLOTS + secBulletsSlots.get()
+    ).map(@(s) s.$rawset("visIdx", (s.idx - (BULLETS_PRIM_SLOTS + secBulletsSlots.get())) + primaryCount.get() + secondaryCount.get())))
+
+  let bulletLeftSteps = Computed(@() calcLeftSteps(bulletStep.get(), bulletTotalSteps.get(), chosenBullets.get()))
+  let bulletSecLeftSteps = Computed(@() calcLeftSteps(bulletSecStep.get(), bulletSecTotalSteps.get(), chosenBulletsSec.get()))
+  let bulletSpecLeftSteps = Computed(@() calcLeftSteps(bulletSpecStep.get(), bulletSpecTotalSteps.get(), chosenBulletsSpec.get()))
+
+  return {
+    bulletsInfo
+    bulletsSecInfo
+    bulletsSpecInfo
+    bulletsStatus
+    bulletsStatusSec
+    bulletsStatusSpec
+    bulletStep
+    bulletSecStep
+    bulletSpecStep
+    bulletTotalSteps
+    bulletSecTotalSteps
+    bulletSpecTotalSteps
+    bulletLeftSteps
+    bulletSecLeftSteps
+    bulletSpecLeftSteps
+    hasExtraBullets
+    hasExtraBulletsSec
+    hasExtraBulletsSpec
+    maxBulletsCountForExtraAmmo
+    maxBulletsSecCountForExtraAmmo
+    maxBulletsSpecCountForExtraAmmo
+    chosenBullets
+    chosenBulletsSec
+    chosenBulletsSpec
+    isFakeSecondary
+    isFakeSpecial
+    secBulletsSlots
+    specBulletsSlots
+  }
+}
+
 return {
   calcBulletStep
-  calcLeftSteps
   calcBulletsStatus
-  calcMaxBullets
-  calcChosenBullets
+  calcBulletsToSpawn
+  isBrPickupBullet
+  mkUnitBulletsState
 
   getPrimaryBullets
-
-  ammoReductionFactorDefExt
-  ammoReductionFactorsByIdxExt
 }

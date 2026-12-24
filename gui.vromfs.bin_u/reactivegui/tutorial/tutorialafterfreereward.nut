@@ -1,16 +1,12 @@
 from "%globalsDarg/darg_library.nut" import *
 from "console" import register_command
 from "dagor.workcycle" import deferOnce
-from "eventbus" import eventbus_send
-from "%appGlobals/pServer/bqClient.nut" import sendNewbieBqEvent
 from "%appGlobals/squadState.nut" import isInSquad
 from "%rGui/components/modalWindows.nut" import hasModalWindows
-from "%rGui/gameModes/gameModeState.nut" import randomBattleMode, isGameModesReceived, shouldStartNewbieSingleOnline
-from "%rGui/gameModes/newbieOfflineMissions.nut" import newbieOfflineMissions, isNextBattleNewbieOffline,
-  newbieLocalMP, startCurNewbieMission
 from "%rGui/mainMenu/mainMenuState.nut" import isInMenuNoModals, isMainMenuTopScene
 from "%rGui/rewards/freeRewardCampaigns.nut" import needShowTutorialAfterReward
 from "%rGui/tutorial/completedTutorials.nut" import markTutorialCompleted, mkIsTutorialCompleted
+import "%rGui/tutorial/pressToBattleStep.nut" as mkPressToBattleStep
 from "%rGui/tutorial/tutorialConst.nut" import TUTORIAL_AFTER_REWARD_ID
 from "%rGui/tutorial/tutorialWnd/tutorialWndState.nut" import setTutorialConfig, isTutorialActive, finishTutorial,
   activeTutorialId
@@ -49,36 +45,7 @@ function startTutorial() {
         needShowTutorialAfterReward.set(false)
       }
     }
-    steps = [
-      {
-        id = "s1_press_battle_button"
-        text = loc("tutorial/pressToBattleButton")
-        onSkip = @() null
-        objects = [{
-          keys = "toBattleButton"
-          function onClick() {
-            if (isNextBattleNewbieOffline.get() != null && !shouldStartNewbieSingleOnline.get()) {
-              sendNewbieBqEvent("pressToBattleFromUITutor",
-                { status = "offline_battle",
-                  params = ", ".join(newbieOfflineMissions.get() != null ? newbieOfflineMissions.get()
-                    : newbieLocalMP.get()?.mission_decl.missions_list.keys() ?? [])
-                })
-              startCurNewbieMission()
-            }
-            else {
-              sendNewbieBqEvent("pressToBattleFromUITutor", {
-                status = "online_battle",
-                params = randomBattleMode.get()?.name ?? ""
-              })
-              if (isGameModesReceived.get())
-                eventbus_send("queueToGameMode", { modeId = randomBattleMode.get()?.gameModeId })
-            }
-          }
-          hotkeys = ["^J:X | Enter"]
-          needArrow = true
-        }]
-      }
-    ]
+    steps = [ mkPressToBattleStep("s1_press_battle_button") ]
   })
 }
 

@@ -49569,6 +49569,199 @@
       }
     }
   },
+  "mig-15": {
+    "type": "aircraft",
+    "hangar_place": "aircraft",
+    "info": {
+      "engine1_dm": {
+        "manufacturer": "klimov",
+        "model": "vk-1",
+        "mass": 892.0
+      },
+      "tanks_params": {
+        "tank1_dm": {
+          "protected": true
+        },
+        "tank2_dm": {
+          "protected": false
+        }
+      }
+    },
+    "tags": {
+      "ally": true,
+      "country_ussr": true,
+      "type_fighter": true,
+      "type_jet_fighter": true,
+      "eastern_front": true,
+      "korean_front": true,
+      "air": true
+    },
+    "Shop": {
+      "maxAltitude": 15500.0,
+      "maxSpeed": 298.889,
+      "turnTime": 20.7,
+      "airfieldLen": 475.0,
+      "climbTime": 117.0,
+      "maxSpeedAlt": 0.0,
+      "climbAlt": 5000.0,
+      "climbSpeed": 50.0,
+      "wingLoading": 238.0,
+      "thrustToWeightRatio": 0.5,
+      "rollRate": 89.0,
+      "pilotsCount": 1,
+      "gunnersCount": 0,
+      "pylonCount": 2,
+      "massPerSec": 10.8801,
+      "weapons": {
+        "cannonN37D": {
+          "type": "cannon",
+          "gunsCount": 1,
+          "ammoCount": 40,
+          "shotFreq": 6.666
+        },
+        "cannonNR23": {
+          "type": "machine gun",
+          "gunsCount": 2,
+          "ammoCount": 160,
+          "shotFreq": 15.0
+        },
+        "su_fab_100m_43": {
+          "reqModification": "aircraft_mod_3"
+        },
+        "su_s_5k_rocket": {
+          "reqModification": "aircraft_mod_2"
+        },
+        "su_s_5m_rocket": {
+          "reqModification": "aircraft_mod_6"
+        },
+        "su_s_21_rocket": {
+          "reqModification": "aircraft_mod_9"
+        }
+      }
+    },
+    "bullets": {
+      "cannonN37D": {
+        "default": {
+          "icon": "he_frag_i_t/he_frag_i_t/ap_i_t/"
+        },
+        "ns37_air_targets": {
+          "icon": "he_frag_i_t/he_frag_i/he_frag_i/",
+          "reqModification": "aircraft_mod_7"
+        },
+        "ns37_armor_targets": {
+          "icon": "ap_i_t/",
+          "reqModification": "aircraft_mod_4"
+        }
+      },
+      "cannonNR23": {
+        "default": {
+          "icon": "ap_i/frag_i_t/"
+        },
+        "ns23_armor_targets": {
+          "icon": "frag_i_t/ap_i/ap_i/ap_i/",
+          "reqModification": "aircraft_mod_1"
+        },
+        "ns23_air_targets": {
+          "icon": "frag_i_t/frag_i_t/frag_i_t/ap_i/",
+          "reqModification": "aircraft_mod_8"
+        },
+        "ns23_stealth": {
+          "icon": "ap_i/",
+          "reqModification": "aircraft_mod_5"
+        }
+      }
+    }
+  },
+  "mig-15_prem": {
+    "type": "aircraft",
+    "hangar_place": "aircraft",
+    "info": {
+      "engine1_dm": {
+        "manufacturer": "klimov",
+        "model": "vk-1",
+        "mass": 892.0
+      },
+      "tanks_params": {
+        "tank1_dm": {
+          "protected": true
+        },
+        "tank2_dm": {
+          "protected": false
+        }
+      }
+    },
+    "tags": {
+      "ally": true,
+      "country_ussr": true,
+      "type_fighter": true,
+      "type_jet_fighter": true,
+      "eastern_front": true,
+      "korean_front": true,
+      "air": true
+    },
+    "Shop": {
+      "maxAltitude": 15500.0,
+      "maxSpeed": 298.889,
+      "turnTime": 20.7,
+      "airfieldLen": 475.0,
+      "climbTime": 117.0,
+      "maxSpeedAlt": 0.0,
+      "climbAlt": 5000.0,
+      "climbSpeed": 50.0,
+      "wingLoading": 238.0,
+      "thrustToWeightRatio": 0.5,
+      "rollRate": 89.0,
+      "pilotsCount": 1,
+      "gunnersCount": 0,
+      "pylonCount": 2,
+      "massPerSec": 10.8801,
+      "weapons": {
+        "cannonN37D": {
+          "type": "cannon",
+          "gunsCount": 1,
+          "ammoCount": 40,
+          "shotFreq": 6.666
+        },
+        "cannonNR23": {
+          "type": "machine gun",
+          "gunsCount": 2,
+          "ammoCount": 160,
+          "shotFreq": 15.0
+        },
+        "su_fab_100m_43": {},
+        "su_s_5k_rocket": {},
+        "su_s_5m_rocket": {},
+        "su_s_21_rocket": {}
+      }
+    },
+    "bullets": {
+      "cannonN37D": {
+        "default": {
+          "icon": "he_frag_i_t/he_frag_i_t/ap_i_t/"
+        },
+        "ns37_air_targets": {
+          "icon": "he_frag_i_t/he_frag_i/he_frag_i/"
+        },
+        "ns37_armor_targets": {
+          "icon": "ap_i_t/"
+        }
+      },
+      "cannonNR23": {
+        "default": {
+          "icon": "ap_i/frag_i_t/"
+        },
+        "ns23_armor_targets": {
+          "icon": "frag_i_t/ap_i/ap_i/ap_i/"
+        },
+        "ns23_air_targets": {
+          "icon": "frag_i_t/frag_i_t/frag_i_t/ap_i/"
+        },
+        "ns23_stealth": {
+          "icon": "ap_i/"
+        }
+      }
+    }
+  },
   "germ_cruiser_admiral_hipper": {
     "type": "ship",
     "hangar_place": "ship",
@@ -52903,7 +53096,7 @@
     "tierGroup": 7,
     "tags": {
       "country_ussr": true,
-      "type_battleship": true,
+      "type_battlecruiser": true,
       "ship": true
     },
     "Shop": {
@@ -53243,7 +53436,7 @@
     "tierGroup": 8,
     "tags": {
       "country_germany": true,
-      "type_battlecruiser": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -57461,7 +57654,7 @@
     "tierGroup": 4,
     "tags": {
       "country_uk": true,
-      "type_heavy_cruiser": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -58506,7 +58699,7 @@
     "tierGroup": 7,
     "tags": {
       "country_ussr": true,
-      "type_battleship": true,
+      "type_battlecruiser": true,
       "ship": true
     },
     "Shop": {
@@ -58971,7 +59164,7 @@
     "tierGroup": 7,
     "tags": {
       "country_ussr": true,
-      "type_battleship": true,
+      "type_battlecruiser": true,
       "ship": true
     },
     "Shop": {
@@ -59104,7 +59297,7 @@
     "tierGroup": 7,
     "tags": {
       "country_ussr": true,
-      "type_battleship": true,
+      "type_battlecruiser": true,
       "ship": true
     },
     "Shop": {
@@ -59711,7 +59904,7 @@
     "tierGroup": 8,
     "tags": {
       "country_italy": true,
-      "type_destroyer": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -59972,7 +60165,7 @@
     "tierGroup": 8,
     "tags": {
       "country_usa": true,
-      "type_destroyer": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -61003,7 +61196,7 @@
     "tierGroup": 3,
     "tags": {
       "country_japan": true,
-      "type_heavy_cruiser": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -61923,7 +62116,7 @@
     "tierGroup": 5,
     "tags": {
       "country_china": true,
-      "type_battleship": true,
+      "type_destroyer": true,
       "ship": true
     },
     "Shop": {
@@ -62648,7 +62841,7 @@
     "tierGroup": 5,
     "tags": {
       "country_japan": true,
-      "type_destroyer": true,
+      "type_battlecruiser": true,
       "ship": true
     },
     "Shop": {
@@ -63005,7 +63198,7 @@
     "tierGroup": 2,
     "tags": {
       "country_usa": true,
-      "type_destroyer": true,
+      "type_battleship": true,
       "ship": true
     },
     "Shop": {
@@ -63268,7 +63461,7 @@
     "tierGroup": 5,
     "tags": {
       "country_usa": true,
-      "type_destroyer": true,
+      "type_cruiser": true,
       "ship": true
     },
     "Shop": {
@@ -65513,6 +65706,87 @@
           "ammoCount": 20000,
           "isBeltAmmo": false,
           "isCiws": true
+        }
+      }
+    },
+    "bullets": {}
+  },
+  "jp_frigate_rckt_mogami": {
+    "type": "ship",
+    "hangar_place": "ship",
+    "testFlight": "testFlight_destroyer_usa_tfs",
+    "crewTotalCount": 100,
+    "tierGroup": 4,
+    "tags": {
+      "country_japan": true,
+      "type_destroyer": true,
+      "ship": true
+    },
+    "Shop": {
+      "shipCrewMax": 100,
+      "shipCrewMin": 10,
+      "shipCrewRating": 3.9,
+      "maxSpeed": 16.8,
+      "turningTime": 18,
+      "addTorpedoesCountPack": 3,
+      "asmCaptureDuration": 6.0,
+      "ecmType": "rocketBlocker",
+      "ecmDuration": 5.0,
+      "mainWeaponCaliber": 127.0,
+      "weapons": {
+        "127mm_54_mk19_turret_mk45_single_naval_user_cannon": {
+          "wtype": "mainCannon",
+          "damage": 600.0,
+          "shotFreq": 1.0,
+          "gunsCount": 1,
+          "caliber": 127.0,
+          "ammoCount": 350,
+          "isBeltAmmo": false
+        },
+        "350mm_type_17_alike_rocket_naval_bullet": {
+          "wtype": "rockets",
+          "damage": 9700.0,
+          "shotFreq": 4.2,
+          "reloadTime": 20.0,
+          "rocketsSalvo": 8,
+          "distToLive": 10000.0,
+          "gunsCount": 1,
+          "caliber": 350.0,
+          "ammoCount": 400,
+          "isBeltAmmo": false
+        },
+        "450mm_type_07_alike_rocket_naval_bullet": {
+          "wtype": "rockets",
+          "damage": 3375.0,
+          "shotFreq": 4.2,
+          "reloadTime": 20.0,
+          "rocketsSalvo": 4,
+          "distToLive": 10000.0,
+          "antiSubRocket": true,
+          "gunsCount": 1,
+          "caliber": 450.0,
+          "ammoCount": 400,
+          "isBeltAmmo": false
+        },
+        "jp_324mm_type_12_torpedo": {
+          "wtype": "torpedo",
+          "damage": 3375.0,
+          "shotFreq": 0.071,
+          "distToLive": 3000.0,
+          "gunsCount": 2,
+          "caliber": 324.0,
+          "ammoCount": 32,
+          "isBeltAmmo": false
+        },
+        "countermeasure_launcher_ship": {
+          "wtype": "ircm",
+          "damage": 15.0,
+          "shotFreq": 0.066,
+          "cmLiveTime": 4.0,
+          "gunsCount": 6,
+          "caliber": 130.0,
+          "ammoCount": 600,
+          "isBeltAmmo": false
         }
       }
     },
@@ -120268,6 +120542,149 @@
         },
         "120mm_arjun_pcb_HE": {
           "icon": "hud_ammo_ap1_he1"
+        }
+      }
+    }
+  },
+  "il_merkava_mk_4b": {
+    "type": "tank",
+    "hangar_place": "tank",
+    "testFlight": "testFlight_ERA_tft",
+    "tags": {
+      "country_israel": true,
+      "tank": true,
+      "type_medium_tank": true
+    },
+    "Shop": {
+      "mainWeaponCaliber": 120.0,
+      "armorThicknessFront": [
+        0.6,
+        0.05,
+        0.35
+      ],
+      "armorThicknessSide": [
+        0.25,
+        0.05,
+        0.7
+      ],
+      "crew": 4,
+      "mass": 65000.0,
+      "maxSpeedForward": 17.8168,
+      "maxSpeedBackward": 17.8168,
+      "powerToWeightRatio": 23.0769,
+      "weapons": {
+        "120mm_IMI_MG251_LR_user_cannon": {
+          "wtype": "mainCannon",
+          "caliber": 120.0,
+          "armorPower": 480.0,
+          "reloadTime": 5.0,
+          "gunnerTurretRotationSpeed": 34.0,
+          "isBeltAmmo": false
+        },
+        "7_62mm_FN_MAG60_40_user_machinegun": {
+          "wtype": "machinegun",
+          "caliber": 7.62,
+          "armorPower": 6.5,
+          "reloadTime": 0.1,
+          "gunnerTurretRotationSpeed": 90.0,
+          "isBeltAmmo": true
+        },
+        "12_7mm_M2_HB_user_machinegun": {
+          "wtype": "machinegun",
+          "caliber": 12.7,
+          "armorPower": 23.3753,
+          "reloadTime": 0.104167,
+          "gunnerTurretRotationSpeed": 30.0,
+          "isBeltAmmo": true
+        }
+      }
+    },
+    "bullets": {
+      "120mm_IMI_MG251_LR_user_cannon": {
+        "default": {
+          "icon": "hud_ammo_heat"
+        },
+        "120mm_NATO_APDS_FS": {
+          "reqModification": "shell_1",
+          "icon": "hud_ammo_apfsds"
+        },
+        "120mm_NATO_HE_FS": {
+          "reqModification": "shell_2",
+          "icon": "hud_ammo_he3_tf"
+        },
+        "120mm_DM_APDS_FS": {
+          "reqModification": "shell_3",
+          "icon": "hud_ammo_apfsds"
+        }
+      }
+    }
+  },
+  "il_merkava_mk_4b_prem": {
+    "type": "tank",
+    "hangar_place": "tank",
+    "testFlight": "testFlight_ERA_tft",
+    "tags": {
+      "country_israel": true,
+      "tank": true,
+      "type_medium_tank": true
+    },
+    "Shop": {
+      "mainWeaponCaliber": 120.0,
+      "armorThicknessFront": [
+        0.6,
+        0.05,
+        0.35
+      ],
+      "armorThicknessSide": [
+        0.25,
+        0.05,
+        0.7
+      ],
+      "crew": 4,
+      "mass": 65000.0,
+      "maxSpeedForward": 17.8168,
+      "maxSpeedBackward": 17.8168,
+      "powerToWeightRatio": 23.0769,
+      "weapons": {
+        "120mm_IMI_MG251_LR_user_cannon": {
+          "wtype": "mainCannon",
+          "caliber": 120.0,
+          "armorPower": 480.0,
+          "reloadTime": 5.0,
+          "gunnerTurretRotationSpeed": 34.0,
+          "isBeltAmmo": false
+        },
+        "7_62mm_FN_MAG60_40_user_machinegun": {
+          "wtype": "machinegun",
+          "caliber": 7.62,
+          "armorPower": 6.5,
+          "reloadTime": 0.1,
+          "gunnerTurretRotationSpeed": 90.0,
+          "isBeltAmmo": true
+        },
+        "12_7mm_M2_HB_user_machinegun": {
+          "wtype": "machinegun",
+          "caliber": 12.7,
+          "armorPower": 23.3753,
+          "reloadTime": 0.104167,
+          "gunnerTurretRotationSpeed": 30.0,
+          "isBeltAmmo": true
+        }
+      }
+    },
+    "bullets": {
+      "120mm_IMI_MG251_LR_user_cannon": {
+        "120mm_DM_APDS_FS": {
+          "icon": "hud_ammo_apfsds"
+        },
+        "default": {
+          "icon": "hud_ammo_heat"
+        },
+        "120mm_NATO_APDS_FS": {
+          "icon": "hud_ammo_apfsds"
+        },
+        "120mm_NATO_HE_FS": {
+          "icon": "hud_ammo_he3_tf"
         }
       }
     }

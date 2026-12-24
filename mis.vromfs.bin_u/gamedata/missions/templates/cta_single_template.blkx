@@ -2183,8 +2183,16 @@
             "var": "spawn_side",
             "fromDescriptor": "playerSpawnSide"
           },
+          "varSetBool": {
+            "value": false,
+            "var": "ship_move_hints",
+            "fromDescriptor": "shipMoveHints"
+          },
           "triggerEnable": {
-            "target": "ships_check_roll_side"
+            "target": [
+              "ships_check_roll_side",
+              "ships_move_hint_check"
+            ]
           }
         },
         "else_actions": {}
@@ -2961,6 +2969,242 @@
             "source_var": "timeLeft"
           }
         }
+      },
+      "ships_move_hint_check": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "initMission": {}
+        },
+        "conditions": {
+          "varCompareBool": {
+            "var_value": "ship_move_hints",
+            "value": true,
+            "comparasion_func": "equal"
+          }
+        },
+        "actions": {
+          "triggerEnable": {
+            "target": "ships_move_hint_show"
+          }
+        },
+        "else_actions": {
+          "triggerDisable": {
+            "target": "ships_move_hint_check"
+          }
+        }
+      },
+      "ships_move_hint_show": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "periodicEvent": {
+            "time": 1.0
+          }
+        },
+        "conditions": {
+          "playerAxisValueReached": {
+            "value": 0.25,
+            "func": "less",
+            "axis": "AXIS_SHIP_MAIN_ENGINE"
+          }
+        },
+        "actions": {
+          "playHint": {
+            "hintType": "tutorialHint",
+            "name": "hints/wtm_ship_newbie/movement_controls",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          "hudElementSelectionShade": {
+            "element": "btn_forward",
+            "drawFromGui": true
+          },
+          "triggerEnable": {
+            "target": "ships_move_hint_forward"
+          }
+        },
+        "else_actions": {
+          "triggerEnable": {
+            "target": [
+              "ships_move_hint_gears",
+              "ships_move_hint_gear2_cancel"
+            ]
+          }
+        }
+      },
+      "ships_move_hint_forward": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "periodicEvent": {
+            "time": 0.1
+          }
+        },
+        "conditions": {
+          "playerAxisValueReached": {
+            "value": 0.25,
+            "func": "more",
+            "axis": "AXIS_SHIP_MAIN_ENGINE"
+          }
+        },
+        "actions": {
+          "playHint": {
+            "hintType": "tutorialHint",
+            "name": "hints/wtm_ship_newbie/movement_controls",
+            "action": "hide",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          "hudElementSelectionShade": {
+            "element": "",
+            "drawFromGui": false
+          },
+          "triggerEnable": {
+            "target": [
+              "ships_move_hint_gears",
+              "ships_move_hint_gear2_cancel"
+            ]
+          }
+        },
+        "else_actions": {}
+      },
+      "ships_move_hint_gear2_cancel": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "periodicEvent": {
+            "time": 0.1
+          }
+        },
+        "conditions": {
+          "playerAxisValueReached": {
+            "value": 0.75,
+            "func": "more",
+            "axis": "AXIS_SHIP_MAIN_ENGINE"
+          }
+        },
+        "actions": {
+          "triggerDisable": {
+            "target": "ships_move_hint_gears"
+          }
+        },
+        "else_actions": {}
+      },
+      "ships_move_hint_gears": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "periodicEvent": {
+            "time": 8.0
+          }
+        },
+        "conditions": {},
+        "actions": {
+          "triggerDisable": {
+            "target": "ships_move_hint_gear2_cancel"
+          },
+          "playHint": {
+            "hintType": "tutorialHint",
+            "name": "hints/wtm_ship_newbie/forward_gears",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          "hudElementSelectionShade": {
+            "element": "btn_forward",
+            "drawFromGui": true
+          },
+          "triggerEnable": {
+            "target": "ships_move_hint_gears_done"
+          }
+        },
+        "else_actions": {}
+      },
+      "ships_move_hint_gears_done": {
+        "is_enabled": false,
+        "comments": "",
+        "props": {
+          "actionsType": "PERFORM_ONE_BY_ONE",
+          "conditionsType": "ALL",
+          "enableAfterComplete": false
+        },
+        "events": {
+          "periodicEvent": {
+            "time": 0.1
+          }
+        },
+        "conditions": {
+          "playerAxisValueReached": {
+            "value": 0.75,
+            "func": "more",
+            "axis": "AXIS_SHIP_MAIN_ENGINE"
+          }
+        },
+        "actions": {
+          "playHint": {
+            "hintType": "tutorialHint",
+            "name": "hints/wtm_ship_newbie/forward_gears",
+            "action": "hide",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          "hudElementSelectionShade": {
+            "element": "",
+            "drawFromGui": false
+          }
+        },
+        "else_actions": {}
       }
     },
     "tank_unit_changes": {
@@ -5073,6 +5317,7 @@
     "bq_point_first_enter_record": "",
     "bq_player_not_shooting": 0,
     "bq_not_shooting_record": "",
+    "ship_move_hints": false,
     "bq_spawn_side": "",
     "autostart_single": true
   },

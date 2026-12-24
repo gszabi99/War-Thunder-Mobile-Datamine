@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 import "%appGlobals/pServer/servProfile.nut" as servProfile
+from "%appGlobals/config/decalsPresentation.nut" import getDecalPresentation
 from "%rGui/components/gradTexts.nut" import mkGradText
 from "%rGui/shop/goodsStates.nut" import ALL_PURCHASED
 from "%rGui/shop/goodsView/sharedParts.nut" import mkGoodsWrap, mkPricePlate, mkGoodsCommonParts, underConstructionBg,
@@ -25,6 +26,7 @@ let mkGradeTitle = @(title, fontTex) {
 
 function mkGoodsDecal(goods, onClick, state, animParams, addChildren) {
   let decalId = goods.rewards?[0].id ?? ""
+  let { goodsScale } = getDecalPresentation(decalId)
   let isPurchased = Computed(@() decalId in servProfile.get()?.decals)
   let stateExt = Computed(@() state.get() | (isPurchased.get() ? ALL_PURCHASED : 0))
   return mkGoodsWrap(
@@ -36,7 +38,7 @@ function mkGoodsDecal(goods, onClick, state, animParams, addChildren) {
       mkBgParticles([goodsSmallSize[0], goodsBgH])
       mkBorderByCurrency(borderBg, goods?.isFreeReward ?? false, goods?.price.currencyId)
       mkGoodsLimitAndEndTime(goods)
-      mkDecalIcon(decalId, decalSize).__update({vplace = ALIGN_CENTER, hplace = ALIGN_CENTER})
+      mkDecalIcon(decalId, (decalSize * goodsScale + 0.5).tointeger()).__update({vplace = ALIGN_CENTER, hplace = ALIGN_CENTER})
       mkGradeTitle(getLocNameDecal(goods), limitFontGrad)
     ].extend(mkGoodsCommonParts(goods, stateExt), addChildren),
     mkPricePlate(goods, stateExt, animParams)

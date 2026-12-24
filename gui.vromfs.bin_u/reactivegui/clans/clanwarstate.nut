@@ -21,7 +21,6 @@ from "%rGui/clans/currentClanState.nut" import currentClan, currentClanId, myCla
   forceRefreshCurrentClan
 
 
-const WAR_INFO_LIFETIME_MS = 60000
 const LEAGUE_REWARD_SCENE_ID = "clanLeagueRewardsScene"
 let openedLeagueRewardsCampaign = mkWatched(persist, "openedLeagueRewardsCampaign", null)
 let isLeagueRewardsOpen = Computed(@() openedLeagueRewardsCampaign.get() != null)
@@ -136,7 +135,7 @@ let warClans = Computed(@(prev) prevIfEqual(prev,
 
 let activityCampaign = Computed(@() isClanWarActive.get() ? clanWarCampaign.get()
   : (clanWarCampaign.get() ?? prevClanWarCampaign.get()))
-let hasNoClanWarGroup = Computed(@() isClanWarActive.get() && warClans.get().len() == 0)
+let hasClanWarGroup = Computed(@() warClans.get().len() > 0)
 
 let clanWarBattlesLimit = Computed(@() curClanWarCfg.get()?.battlesLimit ?? 0)
 let curClanWarEntry = Computed(@()
@@ -213,25 +212,27 @@ let seasonsToFetch = Computed(function() {
 let hasSeasonsToFetch = Computed(@() seasonsToFetch.get().len() > 0)
 let isWarInfoReqActive = Computed(@() clanWarInfoRequestInProgress.get().len() > 0)
 
-function requestWarInfo() {
-  let clanId = currentClanId.get()
-  warInfoRequestClanId = clanId
-  let curSeasonIdx = curClanWarSeason.get()?.idx
-  let isPrevResultReady = isPrevClanWarResultReady.get()
-
-  foreach (seasonId in seasonsToFetch.get()) {
-    let isFinal = seasonId != curSeasonIdx && isPrevResultReady
-    clan_get_clan_war(clanId, seasonId, {
-      id = "clan_get_clan_war"
-      clanId
-      seasonId
-      isFinal
+let warInfoRefresh = mkAutoRefresh("clanWarInfo", {
+  hasDataToFetch = hasSeasonsToFetch
+  isRequestActive = isWarInfoReqActive
+  isRefreshAllowed = isReadyToConnect
+  action = clan_get_clan_war
+  function getRequests() {
+    let clanId = currentClanId.get()
+    warInfoRequestClanId = clanId
+    let curSeasonIdx = curClanWarSeason.get()?.idx
+    let isPrevResultReady = isPrevClanWarResultReady.get()
+    return seasonsToFetch.get().map(@(seasonId) {
+      args = [clanId, seasonId]
+      context = { clanId, seasonId, isFinal = seasonId != curSeasonIdx && isPrevResultReady }
     })
   }
-}
-
-let warInfoRefresh = mkAutoRefresh("clanWarInfo", hasSeasonsToFetch, isWarInfoReqActive, isReadyToConnect,
-  WAR_INFO_LIFETIME_MS, requestWarInfo)
+  isActual = @(ctx) ctx.clanId == currentClanId.get()
+  function onResult(res, ctx) {
+    let { seasonId, isFinal = false } = ctx
+    clanWarInfo.mutate(@(v) v[seasonId] <- { data = res, isFinal })
+  }
+})
 let canRetryWarInfo = warInfoRefresh.canRetry
 let invalidateWarInfo = warInfoRefresh.invalidate
 
@@ -260,18 +261,6 @@ isLoggedIn.subscribe(@(_) resetWarInfo())
 
 curClanWarSeason.subscribe(@(_) invalidateWarInfo())
 isClanWarCampaignChoiceReady.subscribe(@(isReady) isReady ? invalidateWarInfo() : null)
-
-registerHandler("clan_get_clan_war", function(res, ctx) {
-  if (ctx.clanId != currentClanId.get() )
-    return
-  if (res?.error != null) {
-    warInfoRefresh.setError()
-    return
-  }
-  let { seasonId, isFinal = false } = ctx
-
-  clanWarInfo.mutate(@(v) v[seasonId] <- { data = res, isFinal })
-})
 
 function selectClanWarCampaign(campaign, onSuccess = null) {
   if (!canJoinClanWar.get()
@@ -341,16 +330,22 @@ let lastClanWarReward = Computed(function() {
   return { campaign, league = leaguesOrder?[leagueNo].name, place }
 })
 
-function requestLastClanWarReward() {
-  let warId = curClanWarId.get()
-  let seasonIdx = lastClanWarSeasonIdx.get()
-  get_clan_war_reward_info(warId, seasonIdx, { id = "get_clan_war_reward_info", warId, seasonIdx })
-}
-
 let isLastClanWarRewardReqActive = Computed(@() clanWarRewardInfoInProgress.get() != null)
-let lastClanWarRewardRefresh = mkAutoRefresh("lastClanWarReward",
-  Computed(@() hasLastClanWarReward.get() && lastClanWarReward.get() == null),
-  isLastClanWarRewardReqActive, isReadyToConnect, WAR_INFO_LIFETIME_MS, requestLastClanWarReward)
+let lastClanWarRewardRefresh = mkAutoRefresh("lastClanWarReward", {
+  hasDataToFetch = Computed(@() hasLastClanWarReward.get() && lastClanWarReward.get() == null)
+  isRequestActive = isLastClanWarRewardReqActive
+  isRefreshAllowed = isReadyToConnect
+  action = get_clan_war_reward_info
+  function getRequests() {
+    let warId = curClanWarId.get()
+    let seasonIdx = lastClanWarSeasonIdx.get()
+    return [{ args = [warId, seasonIdx], context = { warId, seasonIdx } }]
+  }
+  function onResult(res, ctx) {
+    let { campaign = null, leagueNo = -1, place = null } = res
+    lastClanWarRewardInfo.set({ warId = ctx.warId, seasonIdx = ctx.seasonIdx, campaign, leagueNo, place })
+  }
+})
 let canRetryLastClanWarReward = lastClanWarRewardRefresh.canRetry
 let isLastClanWarRewardLoading = Computed(@() hasLastClanWarReward.get() && lastClanWarReward.get() == null
   && canRetryLastClanWarReward.get())
@@ -358,15 +353,6 @@ let isLastClanWarRewardLoading = Computed(@() hasLastClanWarReward.get() && last
 isLastClanWarRewardReqActive.subscribe(function(isActive) {
   if (!isActive && isLastClanWarRewardLoading.get())
     lastClanWarRewardRefresh.setError()
-})
-
-registerHandler("get_clan_war_reward_info", function(res, ctx) {
-  if (res?.error != null) {
-    lastClanWarRewardRefresh.setError()
-    return
-  }
-  let { campaign = null, leagueNo = -1, place = null } = res
-  lastClanWarRewardInfo.set({ warId = ctx.warId, seasonIdx = ctx.seasonIdx, campaign, leagueNo, place })
 })
 
 isLoggedIn.subscribe(function(_) {
@@ -391,7 +377,7 @@ return {
   clanWarCampaign
   prevClanWarCampaign
   activityCampaign
-  hasNoClanWarGroup
+  hasClanWarGroup
   clanWarBattlesLimit
   curClanWarEntry
   clanWarBattlesLeft

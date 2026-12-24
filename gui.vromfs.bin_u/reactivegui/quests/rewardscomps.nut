@@ -13,7 +13,7 @@ from "%rGui/quests/questsState.nut" import openRewardsList
 from "%rGui/rewards/rewardPlateComp.nut" import REWARD_STYLE_SMALL, mkRewardPlate, mkRewardReceivedMark
 from "%rGui/rewards/rewardStyles.nut" import getRewardPlateSize
 from "%rGui/rewards/rewardViewInfo.nut" import isSingleViewInfoRewardEmpty, getUnlockRewardsViewInfo,
-  sortRewardsViewInfo, isUnitViewInfo
+  sortRewardsViewInfo, isUnitViewInfo, isBlueprintViewInfo
 from "%rGui/shop/goodsPreview/goodsPreviewPkg.nut" import opacityAnims, aTimeInfoItem
 from "%rGui/unit/components/unitPlateComp.nut" import mkIcon
 from "%rGui/unitDetails/unitDetailsState.nut" import openUnitDetailsWnd
@@ -75,11 +75,14 @@ let mkLockedReward = @(lockOvr) {
 
 let lockedReward = mkLockedReward({ hplace = ALIGN_RIGHT, margin = hdpx(7) })
 let lockedUnitReward = mkLockedReward({ hplace = ALIGN_CENTER, vplace = ALIGN_CENTER })
+let lockedBlueprintReward = mkLockedReward({ hplace = ALIGN_CENTER, vplace = ALIGN_CENTER, pos = [0, -hdpx(12)] })
 
 let mkLockedRewardByType = @(r) @() {
   watch = serverConfigs
   size = FLEX
-  children = isUnitViewInfo(r, serverConfigs.get()) ? lockedUnitReward : lockedReward
+  children = isBlueprintViewInfo(r, serverConfigs.get()) ? lockedBlueprintReward
+    : isUnitViewInfo(r, serverConfigs.get()) ? lockedUnitReward
+    : lockedReward
 }
 
 let currencyProgressBarRewardCtor = @(r, isUnlocked = false, canClaimReward = false) [

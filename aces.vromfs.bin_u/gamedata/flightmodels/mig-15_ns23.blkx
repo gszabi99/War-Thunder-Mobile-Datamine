@@ -1806,6 +1806,20 @@
       }
     ]
   },
+  "vehicleSkins": {
+    "camo": {
+      "replace_tex": [
+        {
+          "from": "mig_15bis_r23_a*",
+          "to": "mig_15_gray_c*"
+        },
+        {
+          "from": "mig_15bis_r23_n*",
+          "to": "mig_15_gray_n*"
+        }
+      ]
+    }
+  },
   "commonWeapons": {
     "Weapon": [
       {

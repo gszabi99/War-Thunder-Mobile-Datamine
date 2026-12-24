@@ -1,0 +1,136 @@
+{
+  "bg": "ui/images/collections/collection_s41_bg_board.avif",
+  "bgElements": [
+    {
+      "id": "0",
+      "img": "ui/images/collections/collection_s41_01.avif",
+      "pos": [40, 24],
+      "rotate": 0,
+      "size": [383, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "1",
+      "img": "ui/images/collections/collection_s41_02.avif",
+      "pos": [381, 24],
+      "rotate": 0,
+      "size": [402, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "2",
+      "img": "ui/images/collections/collection_s41_03.avif",
+      "pos": [737, 24],
+      "rotate": 0,
+      "size": [383, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "3",
+      "img": "ui/images/collections/collection_s41_04.avif",
+      "pos": [40, 200],
+      "rotate": 0,
+      "size": [535, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "4",
+      "img": "ui/images/collections/collection_s41_05.avif",
+      "pos": [585, 200],
+      "rotate": 0,
+      "size": [535, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "5",
+      "img": "ui/images/collections/collection_s41_06.avif",
+      "pos": [40, 376],
+      "rotate": 0,
+      "size": [383, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "6",
+      "img": "ui/images/collections/collection_s41_07.avif",
+      "pos": [381, 376],
+      "rotate": 0,
+      "size": [402, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "7",
+      "img": "ui/images/collections/collection_s41_08.avif",
+      "pos": [737, 376],
+      "rotate": 0,
+      "size": [383, 162],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    },
+    {
+      "id": "8",
+      "img": "ui/images/collections/collection_s41_09.avif",
+      "pos": [40, 552],
+      "rotate": 0,
+      "size": [1080, 160],
+      "needShadow": true,
+      "shadowPos": [8, 8]
+    }
+  ],
+  "event": "main_s41",
+  "gridSize": 0,
+  "lineSectionLen": 6,
+  "lineType": "dashed",
+  "lineWidth": 9,
+  "lines": [],
+  "mapSize": [1160, 736],
+  "objDist": 15,
+  "pointSize": 50,
+  "pointSizes": {},
+  "points": {},
+  "rewards": {
+    "reward_0": {
+      "pos": [160, 96],
+      "view": "tinyRightNarrow"
+    },
+    "reward_1": {
+      "pos": [520, 96],
+      "view": "tinyRightNarrow"
+    },
+    "reward_2": {
+      "pos": [913, 96],
+      "view": "tinyRightNarrow"
+    },
+    "reward_3": {
+      "pos": [368, 272],
+      "view": "tinyRightNarrow"
+    },
+    "reward_4": {
+      "pos": [913, 272],
+      "view": "tinyRightNarrow"
+    },
+    "reward_5": {
+      "pos": [160, 448],
+      "view": "tinyRightNarrow"
+    },
+    "reward_6": {
+      "pos": [520, 448],
+      "view": "tinyRightNarrow"
+    },
+    "reward_7": {
+      "pos": [913, 448],
+      "view": "tinyRightNarrow"
+    },
+    "reward_8": {
+      "pos": [913, 622],
+      "view": "tinyRightNarrow"
+    }
+  },
+  "roundedDashes": true
+}

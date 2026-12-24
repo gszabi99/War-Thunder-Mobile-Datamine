@@ -14,16 +14,18 @@ let categoryDecalsLoc = {
   ussr = "country_ussr"
 }
 
-let defPresentation = { scale = 0.55, preview = null }
+let defPresentation = { scale = 0.55, preview = null, goodsScale = 1.0 }
 let presentations = {
   polar_owl_decal = { scale = 0.8 }
   rook_decal = { scale = 0.7 }
-  new_year_26_pinup_decal = { scale = 0.7 }
+  new_year_26_pinup_decal = { scale = 0.7, goodsScale = 0.75 }
   new_year_26_lights_decal = { scale = 0.7 }
   april_event_2026_victory_marks = { scale = 0.8 }
   uk_guitar_decal = { preview = "ui/gameuiskin#uk_guitar_decal.avif" }
   wtm_zombiehand_decal = { preview = "ui/gameuiskin#wtm_zombiehand_decal.avif", scale = 0.7 }
   s40_orca_decal = { preview = "ui/gameuiskin#s40_orca_decal.avif", scale = 0.8 }
+  s41_cinema_decal = { preview = "ui/gameuiskin#s41_cinema_decal.avif", scale = 0.7 }
+  s41_camera_decal = { preview = "ui/gameuiskin#s41_camera_decal.avif", scale = 0.6 }
 }
   .map(@(v) defPresentation.__merge(v))
 
@@ -79,6 +81,7 @@ let descPresentation = {
   ussr_tank_emblem_03 = { scale = 1.1 }
   flag_great_britain = { scale = 1.1 }
   s40_orca_decal = { scale = 1.1 }
+  s41_cinema_decal = { scale = 1.1 }
 }
 
 let getDecalCategoryLocName = @(cat) loc(categoryDecalsLoc?[cat] ?? $"decals/category/{cat}")

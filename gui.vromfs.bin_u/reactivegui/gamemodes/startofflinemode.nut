@@ -61,7 +61,7 @@ let startTestFlightByName = @(unitName, missionName = null, skin = "")
 let startTestFlight = @(unit, missionName = null)
   startTestFlightByName(unit.name, missionName, getUnitSkin(unit))
 
-function startNewbieOfflineBattle(unit, missionName) {
+function startNewbieOfflineBattle(unit, missionName, misBlkParams = {}) {
   if (unit == null) {
     openMsgBox({ text = loc("No selected unit") })
     return
@@ -81,6 +81,7 @@ function startNewbieOfflineBattle(unit, missionName) {
       bullets = getBulletsForTestFlight(unit.name, unit?.level ?? 1000)
       weaponPreset = getUnitSlotsPresetNonUpdatable(unit.name, unit?.mods)
         .reduce(@(res, v, k) res.$rawset(k.tostring(), v), {})
+      misBlkParams
     })
 }
 

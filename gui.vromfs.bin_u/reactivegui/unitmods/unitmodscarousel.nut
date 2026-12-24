@@ -72,9 +72,9 @@ function mkModContentData(mod, idx) {
   let reqLevel = mod?.reqLevel ?? 0
   let cost = mkCurUnitModCostComp(mod)
   let isDisplayedAsPurchased = Computed(@() unit.get()?.isPremium || unit.get()?.isUpgraded)
-  let isLocked = Computed(@() reqLevel > (unit.get()?.level ?? 0) && !isDisplayedAsPurchased.get())
-  let hasModNotOwn = Computed(@() !isLocked.get() && !isOwn.get() && cost.get().price == 0)
   let isPurchased = Computed(@() isDisplayedAsPurchased.get() || unitMods.get()?[id] != null)
+  let isLocked = Computed(@() !isPurchased.get() && reqLevel > (unit.get()?.level ?? 0) && !isDisplayedAsPurchased.get())
+  let hasModNotOwn = Computed(@() !isLocked.get() && !isOwn.get() && cost.get().price == 0)
   let isEquipped = Computed(@() unitMods.get()?[id])
   let isActive = Computed(@() curModId.get() == id || (stateFlags.get() & S_ACTIVE) != 0)
   let textSize = calc_str_box(loc(locId), fontVeryTinyAccentedShaded)[0]

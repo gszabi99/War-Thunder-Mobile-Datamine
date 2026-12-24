@@ -4,7 +4,7 @@ from "%sqstd/math.nut" import roundToDigits, ceil, round_by_value
 from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/underscore.nut" import prevIfEqual
 from "%appGlobals/config/boostersPresentation.nut" import getBoosterIcon
-from "%appGlobals/config/lootboxPresentation.nut" import getLootboxName
+from "%appGlobals/config/lootboxPresentation.nut" import getLootboxName, getLootboxCountPos
 from "%appGlobals/pServer/campaign.nut" import bestCampLevel
 from "%appGlobals/pServer/pServerApi.nut" import lootboxInProgress
 from "%appGlobals/pServer/profile.nut" import hasProfileUnits
@@ -144,7 +144,7 @@ function lootboxImageWithTimer(lootbox, lootboxAmount = null) {
       lootboxAmount == null ? null
         : mkGradGlowText(loc("ui/count", { count = lootboxAmount }), fontWtExtraLarge, titleFontGrad)
           .__update({
-            pos = const [pw(-10), ph(15)]
+            pos = getLootboxCountPos(name).map(@(v, a) lootboxImageSize[a] * v)
             vplace = ALIGN_BOTTOM
             hplace = ALIGN_RIGHT
           })

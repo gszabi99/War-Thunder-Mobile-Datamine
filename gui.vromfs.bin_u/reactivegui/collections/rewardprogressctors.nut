@@ -32,6 +32,7 @@ let rightCtor = @(sizes) function smallRight(rewards, cur, total, isReceived) {
 let rewardCtors = {
   smallRight = rightCtor(rewardSizes.smallRight)
   tinyRight = rightCtor(rewardSizes.tinyRight)
+  tinyRightNarrow = rightCtor(rewardSizes.tinyRightNarrow)
 }
 
 foreach (id, _ in rewardCtors)

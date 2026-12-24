@@ -34,14 +34,6 @@ def get_dm_effect_flag(flags, flag)
 
 
 [with_bundle(v)]
-def ammo_stowage_contains_part(part_id : PartId; v : tuple<
-                                 ammo_stowage__partIdRemap : IPoint4List;
-                                 ammo_stowage__dpAmmo : int3
-                                 >) : bool
-  return get_remap(v.ammo_stowage__partIdRemap, part_id).partId.valid || (v.ammo_stowage__dpAmmo.x <= int(part_id.globalId) && int(part_id.globalId) <= v.ammo_stowage__dpAmmo.y)
-
-
-[with_bundle(v)]
 def calc_slot_pos(slot_id : int;
                   collres : CollisionResource;
                   v : tuple<
@@ -846,7 +838,7 @@ def ammo_stowage_part_damage_handler_es(evt : CmdApplyPartDamageEffect;
     return
 
   let partId = evt.partId
-  if !ammo_stowage_contains_part(partId) <| v
+  if !ammo_stowage_contains_part(partId, v.ammo_stowage__partIdRemap, v.ammo_stowage__dpAmmo)
     return
 
   let should_be_hp = rel_hp_fixed_to_float(evt.hpFixed)

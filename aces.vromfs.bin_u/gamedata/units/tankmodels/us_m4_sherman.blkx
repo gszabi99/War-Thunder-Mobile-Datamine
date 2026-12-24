@@ -2575,7 +2575,9 @@
   "modifications": {
     "tank_tool_kit_expendable": {},
     "art_support": {},
-    "tank_extinguisher": {}
+    "tank_extinguisher": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "user_skin": {
     "name": "us_m4_sherman",

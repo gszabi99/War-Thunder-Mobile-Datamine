@@ -7,7 +7,7 @@ from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/components/paginator.nut" import mkPaginator
 from "%rGui/components/timerBlock.nut" import mkTimerBlock
 from "%rGui/contacts/contact.nut" import validateNickNames
-from "%rGui/fightClub/fightClubState.nut" import fcSeasonEnd, isCurFcPurchased, curFc, curFcId
+from "%rGui/fightClub/fightClubState.nut" import fcTimerEnd, fcTimerLabel, isCurFcPurchased, curFc, curFcId
 from "%rGui/fightClub/fcChoiceTabs.nut" import fcChoiceTabs, separatorLine
 from "%rGui/leaderboard/lbCategory.nut" import NAME, FC_RATING_DIFF, FC_ACTION, FC_RATING_DIFF_TIME
 from "%rGui/leaderboard/lbCommonCells.nut" import defTxtColor, styleByCategory, mkLbTextCell, mkNameCell
@@ -200,7 +200,8 @@ let tabContent = @() {
 
 let paginatorBlock = {
   size = [flex(2), FLEX]
-  halign = ALIGN_CENTER
+  flow = FLOW_HORIZONTAL
+  halign = ALIGN_RIGHT
   valign = ALIGN_CENTER
   children = mkPaginator(curPage, lastPage)
 }
@@ -252,7 +253,7 @@ let fcHistoryScene = {
   onDetach = @() isHistoryAttached.set(false)
 
   children = [
-    mkTimerBlock(fcSeasonEnd)
+    mkTimerBlock(fcTimerEnd, {}, {}, fcTimerLabel)
     wndContent
   ]
 

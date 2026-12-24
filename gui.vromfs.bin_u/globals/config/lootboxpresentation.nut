@@ -153,15 +153,20 @@ let customLootboxImages = {
   past_events_box_tanks_seasons_1_to_35 = "ui/gameuiskin/past_events_box_seasons_1_to_35.avif"
   past_events_box_tanks_seasons_1_to_36 = "ui/gameuiskin/past_events_box_seasons_1_to_36.avif"
   past_events_box_tanks_seasons_1_to_37 = "ui/gameuiskin/past_events_box_seasons_1_to_37.avif"
+  past_events_box_tanks_seasons_1_to_38 = "ui/gameuiskin/past_events_box_seasons_1_to_38.avif"
   past_events_box_ships_seasons_1_to_35 = "ui/gameuiskin/past_events_box_seasons_1_to_35.avif"
   past_events_box_ships_seasons_1_to_36 = "ui/gameuiskin/past_events_box_seasons_1_to_36.avif"
   past_events_box_ships_seasons_1_to_37 = "ui/gameuiskin/past_events_box_seasons_1_to_37.avif"
+  past_events_box_ships_seasons_1_to_38 = "ui/gameuiskin/past_events_box_seasons_1_to_38.avif"
   past_events_box_air_seasons_1_to_35 = "ui/gameuiskin/past_events_box_seasons_1_to_35.avif"
   past_events_box_air_seasons_1_to_36 = "ui/gameuiskin/past_events_box_seasons_1_to_36.avif"
   past_events_box_air_seasons_1_to_37 = "ui/gameuiskin/past_events_box_seasons_1_to_37.avif"
+  past_events_box_air_seasons_1_to_38 = "ui/gameuiskin/past_events_box_seasons_1_to_38.avif"
 
   main_s38_piece                             = "ui/images/collections/main_s38_piece.avif"
   main_s38_piece_uniq                        = "ui/images/collections/main_s38_piece_uniq.avif"
+  main_s41_piece                             = "ui/images/collections/main_s41_piece.avif"
+  main_s41_piece_uniq                        = "ui/images/collections/main_s41_piece_uniq.avif"
 }
 
 let customRouletteImages = {
@@ -255,12 +260,15 @@ let lootboxPreviewBg = {
   past_events_box_tanks_seasons_1_to_35             = { bg = "ui/images/event_bg_season_38.avif" }
   past_events_box_tanks_seasons_1_to_36             = { bg = "ui/images/event_bg_season_39.avif" }
   past_events_box_tanks_seasons_1_to_37             = { bg = "ui/images/event_bg_season_40.avif" }
+  past_events_box_tanks_seasons_1_to_38             = { bg = "ui/images/event_bg_season_41.avif" }
   past_events_box_ships_seasons_1_to_35             = { bg = "ui/images/event_bg_season_38.avif" }
   past_events_box_ships_seasons_1_to_36             = { bg = "ui/images/event_bg_season_39.avif" }
   past_events_box_ships_seasons_1_to_37             = { bg = "ui/images/event_bg_season_40.avif" }
+  past_events_box_ships_seasons_1_to_38             = { bg = "ui/images/event_bg_season_41.avif" }
   past_events_box_air_seasons_1_to_35               = { bg = "ui/images/event_bg_season_38.avif" }
   past_events_box_air_seasons_1_to_36               = { bg = "ui/images/event_bg_season_39.avif" }
   past_events_box_air_seasons_1_to_37               = { bg = "ui/images/event_bg_season_40.avif" }
+  past_events_box_air_seasons_1_to_38               = { bg = "ui/images/event_bg_season_41.avif" }
 
   event_special_china_tanks_spending_event         = { bg = "ui/images/event_bg_lunar.avif" }
   japan_tanks_spending_event_box                   = { bg = "ui/images/event_bg_japan_tanks_early_access.avif", bgColor = 0xFF999999 }
@@ -315,6 +323,8 @@ let eventLootboxScale = {
   ["ui/gameuiskin/event_ships_medium_season_39.avif"] = 0.8,
   ["ui/gameuiskin/event_ships_big_season_39.avif"] = 1.5,
   ["ui/gameuiskin/event_ships_big_season_40.avif"] = 1.5,
+  ["ui/gameuiskin/event_ships_big_season_41.avif"] = 1.2,
+  ["ui/gameuiskin/new_year_2027_lootbox.avif"] = 1.8,
 }
 
 let eventLootboxShiftPos = {
@@ -323,12 +333,19 @@ let eventLootboxShiftPos = {
   ["ui/gameuiskin/event_ships_big_season_36.avif"] = [0, -0.1],
   ["ui/gameuiskin/event_ships_big_season_38.avif"] = [-0.03, -0.15],
   ["ui/gameuiskin/event_ships_big_season_39.avif"] = [-0.03, -0.15],
+  ["ui/gameuiskin/event_ships_big_season_41.avif"] = [0, -0.05],
 }
 
 let customGoodsLootboxScale = {
   event_special_gift_tanks_new_year_2025 = 0.7
   event_special_gift_ships_new_year_2025 = 0.7
   event_special_gift_air_new_year_2025   = 0.7
+}
+
+let lootboxCountPos = {
+  new_year_event_2027_tanks = [-0.1, 0.35]
+  new_year_event_2027_ships = [-0.1, 0.35]
+  new_year_event_2027_air   = [-0.1, 0.35]
 }
 
 let customLocId = {
@@ -439,6 +456,8 @@ let getEventLootboxShiftPos = @(name, season) eventLootboxShiftPos?[name]
   ?? eventLootboxShiftPos?[getLootboxImage(name, season)]
   ?? [0, 0]
 
+let getLootboxCountPos = @(name) lootboxCountPos?[name] ?? [-0.1, 0.15]
+
 return {
   getLootboxImage
   getRouletteImage
@@ -448,5 +467,6 @@ return {
 
   getEventLootboxSizeMul
   getEventLootboxShiftPos
+  getLootboxCountPos
   lootboxLayers
 }

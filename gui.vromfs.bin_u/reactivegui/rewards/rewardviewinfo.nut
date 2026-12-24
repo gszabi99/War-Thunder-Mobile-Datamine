@@ -362,6 +362,13 @@ function [pure, nodiscard] isUnitViewInfo(r, configs) {
   return isUnitImageReward(rType, r?.id)
 }
 
+function [pure, nodiscard] isBlueprintViewInfo(r, configs) {
+  let rType = r?.rType
+  if (rType == G_PRIZE_TICKET)
+    return null != configs?.prizeTicketsCfg[r.id].variants.findvalue(@(v) v.top()?.gType == G_BLUEPRINT)
+  return rType == G_BLUEPRINT
+}
+
 let isEmptyByRType = {
   [G_DECORATOR] = @(value, _, profile, __) value in profile?.decorators,
   [G_UNIT] = @(value, _, profile, __) value in profile?.units,
@@ -468,6 +475,7 @@ return {
   getBlueprintSpentStages
   getBlueprintBarColor
   isUnitViewInfo
+  isBlueprintViewInfo
 
   getRewardsViewInfo
   shopGoodsToRewardsViewInfo

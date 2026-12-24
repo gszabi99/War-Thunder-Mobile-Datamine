@@ -98,6 +98,21 @@
         "additiveBulletMod": "105mm_germany_skc32_navy_he"
       }
     },
+    "tank_new_gun": {
+      "invertEnableLogic": true,
+      "group": "fight_comp",
+      "effects": {
+        "mulMaxDeltaAngleVertical": 1.3,
+        "mulMaxDeltaAngle": 1.2
+      }
+    },
+    "new_tank_vertical_aiming": {
+      "invertEnableLogic": true,
+      "group": "fight_comp",
+      "effects": {
+        "mulMaxDeltaAngleVertical": 1.3
+      }
+    },
     "tank_engine_smoke_screen_system": {
       "effects": {
         "smokeScreenCount": 3,

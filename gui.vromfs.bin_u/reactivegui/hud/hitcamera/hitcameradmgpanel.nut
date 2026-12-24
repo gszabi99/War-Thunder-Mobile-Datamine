@@ -3,7 +3,7 @@ from "math" import round
 from "%appGlobals/unitConst.nut" import SHIP, BOAT, TANK, SAILBOAT
 from "%globalsDarg/fontScale.nut" import getScaledFont
 from "%rGui/hud/hitCamera/hitCameraState.nut" import hcUnitType, hcDamageStatus, hcDmgPartsInfo, isHcUnitKilled,
-  hcRelativeHealth
+  hcRelativeHealth, isDmPartKilled, isDmPartBroken
 from "%rGui/hud/shipState.nut" import isTargetRepair, targetHp
 from "%rGui/hudStateExt.nut" import hudUnitType
 from "%rGui/style/hudColors.nut" import hudWhiteColor, hudBlackColor, hudCoralRedColor
@@ -46,10 +46,6 @@ let getStatusByHealth = @(health)
     : health == 0   ? FATAL
     : NONE
 
-let isDmPartKilled = @(dmPart) dmPart?.partKilled ?? false
-let isDmPartBroken = @(dmPart) (dmPart?.partKilled ?? false) || (dmPart?.partDead ?? false)
-  || (dmPart?.partHp ?? 1.0) <= 0
-
 function getStateByBrokenDmAll(isUnitKilled, partsInfo, partsArray) {
   local isFound = false
   local isKilled = false
@@ -74,6 +70,7 @@ function getStateByBrokenDmAll(isUnitKilled, partsInfo, partsArray) {
 
 function getStateByBrokenDmAny(isUnitKilled, partsInfo, partsArray) {
   local isFound = false
+  local isBroken = false
   foreach (partId in partsArray) {
     let dmParts = partsInfo?[partId]
     if (dmParts == null)
@@ -85,14 +82,17 @@ function getStateByBrokenDmAny(isUnitKilled, partsInfo, partsArray) {
       if (isDmPartKilled(dmPart))
         return KILLED
       if (isDmPartBroken(dmPart))
-        return BROKEN
+        isBroken = true
     }
   }
-  return isFound ? NONE : HIDDEN
+  return !isFound ? HIDDEN
+    : isBroken ? BROKEN
+    : NONE
 }
 
 function getStateByBrokenDmMain(isUnitKilled, partsInfo, partsArray, mainDmArray) {
   local isFound = false
+  local isBroken = false
   foreach (partId in partsArray) {
     let dmParts = partsInfo?[partId]
     if (dmParts == null)
@@ -107,7 +107,7 @@ function getStateByBrokenDmMain(isUnitKilled, partsInfo, partsArray, mainDmArray
         if (isDmPartKilled(dmPart))
           return KILLED
         if (isDmPartBroken(dmPart))
-          return BROKEN
+          isBroken = true
         hasMainParts = true
       }
     if (!hasMainParts)
@@ -115,10 +115,12 @@ function getStateByBrokenDmMain(isUnitKilled, partsInfo, partsArray, mainDmArray
         if (isDmPartKilled(dmPart))
           return KILLED
         if (isDmPartBroken(dmPart))
-          return BROKEN
+          isBroken = true
       }
   }
-  return isFound ? NONE : HIDDEN
+  return !isFound ? HIDDEN
+    : isBroken ? BROKEN
+    : NONE
 }
 
 let iconAnim = {
@@ -193,8 +195,9 @@ function mkDmgPartWithBroken(icon, brokenIcon, iconSize, iconBgSize, status) {
   let bgPicture = Picture($"ui/gameuiskin#dmg_ship_status_bg.svg:{iconBgSize}:{iconBgSize}:P")
   return function() {
     let res = { watch = status }
-    let isBrokenOrKilled = status.get() == KILLED || status.get() == BROKEN
-    return status.get() == HIDDEN ? res : res.__update({
+    let state = status.get()
+    let useBrokenPicture = state == KILLED || state == FATAL
+    return state == HIDDEN ? res : res.__update({
         size = [FLEX, iconBgSize]
         valign = ALIGN_CENTER
         halign = ALIGN_CENTER
@@ -208,12 +211,14 @@ function mkDmgPartWithBroken(icon, brokenIcon, iconSize, iconBgSize, status) {
           {
             size = iconSize
             rendObj = ROBJ_IMAGE
-            image = isBrokenOrKilled ? brokenPicture : picture
-            color = isBrokenOrKilled ? null : (colors?[status.get()] ?? hudWhiteColor)
+            image = useBrokenPicture ? brokenPicture : picture
+            color = useBrokenPicture ? null : (colors?[state] ?? hudWhiteColor)
           }
         ]
       },
-      isBrokenOrKilled ? iconAnim : {}
+      useBrokenPicture || state == BROKEN
+        ? iconAnim
+        : {}
     )
   }
 }

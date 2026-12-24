@@ -407,8 +407,9 @@ function mkProfileSectionContent(player, info, globalStats, campaign, isInvitesA
   return [
     mkTabsCampaignName
     {
-      gap = { minWidth = hdpx(50) size = FLEX }
       size = FLEX_H
+      flow = FLOW_HORIZONTAL
+      gap = mainBlockGap
       children = [
         function() {
           let my = info.get()?.campaigns[campaign].units
@@ -423,7 +424,7 @@ function mkProfileSectionContent(player, info, globalStats, campaign, isInvitesA
 
           return {
             watch = [isWaitInfo, globalStats, info]
-            size = const [pw(45), SIZE_TO_CONTENT]
+            size = FLEX_H
             valign = ALIGN_CENTER
             flow = FLOW_VERTICAL
             gap = hdpx(5)
@@ -440,16 +441,26 @@ function mkProfileSectionContent(player, info, globalStats, campaign, isInvitesA
           }
         }
         function() {
+          let res = { watch = [isWaitStats, publicStats], size = FLEX_H }
+          if (publicStats.get()?.isBlockedDueToPrivate) {
+            return {
+              ...res
+              rendObj = ROBJ_TEXTAREA
+              behavior = Behaviors.TextArea
+              text = loc("msg/hiddenPlayerStats")
+              color = grayColor
+              halign = ALIGN_RIGHT
+              ...fontTiny
+            }
+          }
           let stats = publicStats.get()?.stats["global"][campaign]
           if (isWaitStats.get())
-            return { watch = [isWaitStats, publicStats], children = waitSpinner }
+            return res.$rawset("children", waitSpinner)
           if (!stats)
-            return { watch = [isWaitStats, publicStats] }
+            return res
           return {
-            watch = [isWaitStats, publicStats]
-            size = const [pw(45), SIZE_TO_CONTENT]
+            ...res
             valign = ALIGN_CENTER
-            hplace = ALIGN_RIGHT
             flow = FLOW_VERTICAL
             gap = hdpx(5)
             children = [mkText(loc("flightmenu/btnStats"), hlColor).__update(fontTinyAccented)]

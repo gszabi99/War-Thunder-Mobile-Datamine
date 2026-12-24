@@ -3,33 +3,37 @@ from "%sqstd/frp.nut" import subscribeAndInit
 from "%sqstd/string.nut" import utf8ToUpper
 from "%sqstd/time.nut" import TIME_DAY_IN_SECONDS
 from "%appGlobals/config/clanLeaguePresentation.nut" import leagues
+from "%rGui/clans/clanQuestsState.nut" import clanQuestsCount, clanMembersQuestsDone, startClanMembersStatsRefresh,
+  stopClanMembersStatsRefresh
 from "%rGui/clans/clanState.nut" import clanSceneTabId
 from "%rGui/clans/clanWarActivityState.nut" import activityLeague, curActivity, myActivity, isActivityLoading,
   isActivityLoadFailed, startClanWarActivityRefresh, stopClanWarActivityRefresh
-from "%rGui/clans/clanWarBattle.nut" import startClanWarBattle
+from "%rGui/clans/clanWarBattle.nut" import startClanWarBattle, needWarCampaignSwitch, canPlayClanWarBattle,
+  hasJoinedClanAfterWarStart
 from "%rGui/clans/clanWarState.nut" import curClanWarCfg, curClanWarSeason, isClanWarActive, clanWarTimerEndTime, curClanWarInfo,
   isClanWarLoading, isWarInfoLoadFailed, canJoinClanWar, isClanWarCampaignChoiceReady, activityCampaign,
-  clanWarBattlesLimit, clanWarBattlesLeft, hasNoClanWarGroup
+  clanWarBattlesLimit, clanWarBattlesLeft, hasClanWarGroup
 from "%rGui/clans/components/clanComps.nut" import separator, divider, clanScrollBarStyle, mkClanWarTextBlock,
   getLoadFailedText, mkClanWarTimer
 from "%rGui/clans/components/clanLeagueImage.nut" import mkLeagueImage, noLeagueImage
 from "%rGui/clans/components/clanMembersSection.nut" import mkMemberAvatar, mkMemberNameBlock, mkMemberPlace,
   mkHeaderActionsRow, mkSortedMembers, memberSortingCfg
 from "%rGui/clans/currentClanState.nut" import currentClan
-from "%rGui/components/buttonStyles.nut" import defButtonMinWidth
+from "%rGui/components/buttonStyles.nut" import defButtonHeight, defButtonMinWidth
 from "%rGui/components/infoButton.nut" import infoEllipseButton
 from "%rGui/components/modalWindows.nut" import addModalWindowWithHeader, removeModalWindow
 from "%rGui/components/playerPlaceIcon.nut" import playerPlaceIconSize
 from "%rGui/components/scrollbar.nut" import makeVertScroll
 from "%rGui/components/spinner.nut" import mkSpinner
-from "%rGui/components/textButton.nut" import textButtonInactive
+from "%rGui/components/textButton.nut" import textButtonInactive, textButtonUnseenMargin
+from "%rGui/components/unseenMark.nut" import mkPriorityUnseenMarkWatch
 from "%rGui/contacts/contact.nut" import Contact, validateNickNames
 from "%rGui/contacts/contactPublicInfo.nut" import mkPublicInfo, refreshPublicInfo
 from "%rGui/gameModes/gameModeState.nut" import randomBattleMode
-from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonWithSquadManagement
+from "%rGui/mainMenu/toBattleButton.nut" import mkToBattleButtonNoAddons, mkToBattleButtonWithSquadManagement
 from "%rGui/mpStatistics/viewProfile.nut" import viewProfile
 from "%rGui/style/gamercardStyle.nut" import gamercardHeight
-from "%rGui/style/stdColors.nut" import rowBgEvenColor, rowBgOddColor, userlogTextColor
+from "%rGui/style/stdColors.nut" import rowBgEvenColor, rowBgOddColor, userlogTextColor, textColor, badTextColor
 from "%rGui/textFormatByLang.nut" import decimalFormat
 
 
@@ -39,12 +43,15 @@ const statsColumnsGap = hdpx(120)
 const statValueWidth = hdpx(200)
 const trophyIconSize = evenPx(44)
 const pointsValueWidth = hdpx(100)
+const questsIconSize = evenPx(44)
+const questsValueWidth = hdpx(80)
 const rowRightPadding = hdpx(30)
 const memberRowHeight = hdpx(90)
 const columnGap = hdpx(10)
 
 const CMS_POINTS = "points"
 const CLAN_ACTIVITY_INFO_WND_UID = "clanActivityInfoWnd"
+const CLAN_ACTIVITY_PAGE_UID = "clanActivityPage"
 
 let sortingBy = mkWatched(persist, "sortingBy", CMS_POINTS)
 let isSortAscending = mkWatched(persist, "isSortAscending", false)
@@ -53,14 +60,11 @@ let maxMembers = Computed(@() currentClan.get()?.maxMembers ?? 0)
 let curMembers = Computed(@() currentClan.get()?.users.len() ?? 0)
 let isLeagueNeverSelected = Computed(@() curClanWarInfo.get()?.len() == 0)
 
-let trophyImg = Computed(@() leagues?[activityLeague.get()].trophyImg ?? leagues.bronze.trophyImg)
-
 let trophyIcon = @() {
-  watch = trophyImg
   size = trophyIconSize
   rendObj = ROBJ_IMAGE
   keepAspect = true
-  image = Picture($"ui/gameuiskin#{trophyImg.get()}:{trophyIconSize}:P")
+  image = Picture($"ui/gameuiskin#clan_point.avif:{trophyIconSize}:P")
 }
 
 let mkText = @(text, ovr = {}) {
@@ -71,7 +75,14 @@ let mkText = @(text, ovr = {}) {
 }
 
 let toClanBattleText = utf8ToUpper(loc("clanWar/toClanBattle"))
-let toClanBattleButton = mkToBattleButtonWithSquadManagement(startClanWarBattle, null, {}, toClanBattleText)
+let toClanBattleSquadButton = mkToBattleButtonWithSquadManagement(startClanWarBattle, null, {}, toClanBattleText)
+let toClanBattleSwitchButton = mkToBattleButtonNoAddons(startClanWarBattle, randomBattleMode, {}, toClanBattleText)
+let toClanBattleButton = @() {
+  watch = needWarCampaignSwitch
+  children = needWarCampaignSwitch.get() ? toClanBattleSwitchButton : toClanBattleSquadButton
+}
+let clanBattleUnseenMark = mkPriorityUnseenMarkWatch(canPlayClanWarBattle,
+  { hplace = ALIGN_RIGHT, vplace = ALIGN_TOP, margin = textButtonUnseenMargin })
 
 function openClanActivityInfoWnd() {
   let cfg = curClanWarCfg.get()
@@ -118,24 +129,37 @@ function clanBattleBlock() {
   let left = clanWarBattlesLeft.get()
 
   return {
-    watch = [isClanWarActive, clanWarBattlesLeft, clanWarBattlesLimit, randomBattleMode, hasNoClanWarGroup]
-    flow = FLOW_VERTICAL
+    watch = [isClanWarActive, clanWarBattlesLeft, clanWarBattlesLimit, canPlayClanWarBattle, hasJoinedClanAfterWarStart]
+    flow = FLOW_HORIZONTAL
     vplace = ALIGN_CENTER
-    halign = ALIGN_CENTER
-    gap = hdpx(10)
+    gap = hdpx(20)
     children = [
-      mkText(loc(isActive ? "clanWar/pointsBattlesLeft" : "clanWar/goldBattlesLeft",
-          { left, total = clanWarBattlesLimit.get() }),
-        { size = [defButtonMinWidth, SIZE_TO_CONTENT], rendObj = ROBJ_TEXTAREA, behavior = Behaviors.TextArea,
-          halign = ALIGN_CENTER })
       {
-        flow = FLOW_HORIZONTAL
-        valign = ALIGN_CENTER
-        gap = hdpx(20)
+        size = const [SIZE_TO_CONTENT, defButtonHeight]
+        vplace = ALIGN_BOTTOM
+        children = clanActivityInfoButton
+      }
+      {
+        flow = FLOW_VERTICAL
+        halign = ALIGN_CENTER
+        gap = hdpx(10)
         children = [
-          clanActivityInfoButton
-          left > 0 && randomBattleMode.get() != null && !hasNoClanWarGroup.get() ? toClanBattleButton
-            : textButtonInactive(toClanBattleText, startClanWarBattle)
+          hasJoinedClanAfterWarStart.get() ? null
+            : mkText(loc(isActive ? "clanWar/pointsBattlesLeft" : "clanWar/goldBattlesLeft",
+                { left, total = clanWarBattlesLimit.get() }),
+              {
+                size = [defButtonMinWidth, SIZE_TO_CONTENT],
+                rendObj = ROBJ_TEXTAREA,
+                behavior = Behaviors.TextArea,
+                halign = ALIGN_CENTER
+              })
+          {
+            children = [
+              canPlayClanWarBattle.get() ? toClanBattleButton
+                : textButtonInactive(toClanBattleText, startClanWarBattle)
+              clanBattleUnseenMark
+            ]
+          }
         ]
       }
     ]
@@ -267,14 +291,40 @@ let headerSection = {
 }
 
 let mkPointsCell = @(points) {
+  size = const [trophyIconSize + hdpx(10) + pointsValueWidth, FLEX]
+  flow = FLOW_HORIZONTAL
+  valign = ALIGN_CENTER
+  gap = hdpx(10)
+  children = points == null ? null
+    : [
+        trophyIcon
+        mkText(decimalFormat(points),
+          {
+            size = const [pointsValueWidth, SIZE_TO_CONTENT],
+            halign = ALIGN_RIGHT,
+            color = points == 0 ? badTextColor
+              : textColor
+          })
+      ]
+}
+
+let mkQuestsCell = @(userId) @() {
+  watch = [clanMembersQuestsDone, clanQuestsCount]
   size = FLEX_V
   flow = FLOW_HORIZONTAL
   valign = ALIGN_CENTER
   gap = hdpx(10)
-  children = [
-    trophyIcon
-    mkText(decimalFormat(points), { size = const [pointsValueWidth, SIZE_TO_CONTENT], halign = ALIGN_RIGHT })
-  ]
+  children = clanMembersQuestsDone.get() == null || clanQuestsCount.get() == 0 ? null
+    : [
+        {
+          size = questsIconSize
+          rendObj = ROBJ_IMAGE
+          keepAspect = true
+          image = Picture($"ui/gameuiskin#quests.svg:{questsIconSize}:P")
+        }
+        mkText($"{clanMembersQuestsDone.get()?[userId] ?? 0}/{clanQuestsCount.get()}",
+          { size = const [questsValueWidth, SIZE_TO_CONTENT] })
+      ]
 }
 
 function mkMemberRow(member, idx, place, hasPoints) {
@@ -300,6 +350,7 @@ function mkMemberRow(member, idx, place, hasPoints) {
         : mkMemberPlace(place)
       mkMemberAvatar(info)
       mkMemberNameBlock(Contact(uid), info, userId)
+      mkQuestsCell(userId)
       hasPoints ? mkPointsCell(points) : null
     ]
   }
@@ -327,10 +378,18 @@ let mkMembersList = @(sortedMembers, sortBy, isAscending) function() {
 function membersSection() {
   let members = Computed(function() {
     let res = {}
-    foreach (user in currentClan.get()?.users ?? [])
-      res[user.userId] <- { userId = user.userId, gradeStr = user?.gradeStr, points = 0 }
-    foreach (m in curActivity.get()?.members ?? [])
-      res[m.userId] <- { userId = m.userId, gradeStr = null, ...res?[m.userId], points = m?.points ?? 0 }
+    let season = curClanWarSeason.get()
+    let { isActive = false, start = 0 } = season
+    let hasGroup = hasClanWarGroup.get()
+    let activity = curActivity.get()
+    foreach (m in activity?.members ?? [])
+      res[m.userId] <- { userId = m.userId, gradeStr = null, points = m?.points ?? 0 }
+    foreach (user in currentClan.get()?.users ?? []) {
+      let canParticipate = activity != null && season != null
+        && (!isActive || (hasGroup && (user?.joinedTimestamp ?? 0) <= start))
+      res[user.userId] <- { userId = user.userId, gradeStr = user?.gradeStr,
+        points = canParticipate ? (res?[user.userId].points ?? 0) : null }
+    }
     return res.values()
   })
 
@@ -353,8 +412,14 @@ function membersSection() {
 
 return {
   size = FLEX
-  onAttach = @() startClanWarActivityRefresh("clanActivityPage")
-  onDetach = @() stopClanWarActivityRefresh("clanActivityPage")
+  function onAttach() {
+    startClanWarActivityRefresh(CLAN_ACTIVITY_PAGE_UID)
+    startClanMembersStatsRefresh(CLAN_ACTIVITY_PAGE_UID)
+  }
+  function onDetach() {
+    stopClanWarActivityRefresh(CLAN_ACTIVITY_PAGE_UID)
+    stopClanMembersStatsRefresh(CLAN_ACTIVITY_PAGE_UID)
+  }
   children = makeVertScroll({
     size = FLEX_H
     flow = FLOW_VERTICAL

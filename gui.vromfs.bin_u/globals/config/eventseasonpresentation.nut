@@ -60,6 +60,7 @@ let presentations = {
   season_38 = { color = 0xFFCC0000, dimColor = 0x80000000 }
   season_39 = { color = 0xFFE9AB11, bg = "ui/images/event_s39_background.avif" }
   season_40 = { color = 0xFFC3EBFF }
+  season_41 = { color = 0xFF0047AB }
   nybond                       = { bg = "ui/bkg/login_bkg_new_year_2027.avif" }
   blackfridaybond              = { bg = "ui/bkg/event_bg_black_friday_2026.avif" }
   event_black_friday_season    = { bg = "ui/images/event_bg_season_14.avif" }
@@ -235,6 +236,7 @@ let presentations = {
   premiere_challenge_first     = { locId = "events/name/challenge", bg = "ui/images/event_bg_season_35.avif" }
   premiere_challenge_second    = { locId = "events/name/challenge", bg = "ui/images/event_bg_season_35.avif" }
   rerun_offers_event           = { locId = "events/name/challenge", bg = "ui/images/event_bg_season_35.avif" }
+  yearly_achievements          = { locId = "mainmenu/yearlyAchievements" }
 }
 
 let seasonFlagsRotation = {

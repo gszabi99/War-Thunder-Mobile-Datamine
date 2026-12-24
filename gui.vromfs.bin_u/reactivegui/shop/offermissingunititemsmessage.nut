@@ -454,14 +454,12 @@ let markPurchasesSeenDelayed = @(purchList) defer(@() markPurchasesSeen(purchLis
 
 function itemsPurchaseMessage(missItems, toBattle, unit, onClose) {
   let itemToShow = Computed(@() missItems.get()?[0])
+  local needSwitchAnim = false
   function content(){
-    local needSwitchAnim = false
     return {
       watch = [itemToShow, missItems]
       size = FLEX_H
-      function onAttach() {
-        needSwitchAnim = true
-      }
+      onAttach = @() needSwitchAnim = true
       children = itemToShow.get() == null ? null
         : mkMsgContent(itemToShow.get(), needSwitchAnim, toBattle, unit)
     }

@@ -68,7 +68,7 @@ let modsSorted = Computed(@() modsByCategory.get()?[curModCategoryId.get()]?.val
 let curMod = Computed(@() mods.get()?[curModId.get()])
 let isCurModPurchased = Computed(@() unitMods.get()?[curModId.get()] != null)
 let isCurModEnabled = Computed(@() unitMods.get()?[curModId.get()] == true)
-let isCurModLocked = Computed(@() (curMod.get()?.reqLevel ?? 0) > (unit.get()?.level ?? 0))
+let isCurModLocked = Computed(@() !isCurModPurchased.get() && (curMod.get()?.reqLevel ?? 0) > (unit.get()?.level ?? 0))
 
 let cachedEffects = Watched({})
 let pendingWeaponryEffects = {}

@@ -281,7 +281,7 @@ let sectionsBlock = @() {
   flow = FLOW_VERTICAL
   children = [
     isEditingDecal.get() || isDecalSelected.get() ? null
-      : mkSectionTabs(sectionsList.get(), isExpandedCustomSection, hasUnseenBySection.get(), curSelectedSectionId,
+      : mkSectionTabs(sectionsList.get(), sectionBlockWidth, isExpandedCustomSection, hasUnseenBySection.get(), curSelectedSectionId,
           @(id) selSectionId.set(id))
     sectionContent(curSelectedSectionId, isExpandedCustomSection.get())
   ]

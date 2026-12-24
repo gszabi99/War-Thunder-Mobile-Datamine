@@ -50,17 +50,11 @@ let firstBattlesRewardId = Computed(@() 1 + max(curProfileRewardId.get(), curDel
 let firstBattlesReward = Computed(@()
   serverConfigs.get()?.firstBattlesRewards[firstBattleRewardsKey.get()][firstBattlesRewardId.get()])
 
-let hasTankWeakBotsOfflineMission = Computed(@() (abTests.get()?.tankWeakBotsOfflineMission ?? "false") == "true")
-
 let missionsList = Computed(function() {
   let singleBattleCfg = newbieGameModesConfig?[curCampaign.get()]
     .findvalue(@(cfg) (cfg?.offlineMissions ?? []).len() != 0
       && cfg.isFit(newbieModeStats.get(), battleUnitsMaxMRank.get(), abTests.get()))
-  let defaultMissions = hasTankWeakBotsOfflineMission.get() && singleBattleCfg?.abTestOfflineMissions
-    ? singleBattleCfg?.abTestOfflineMissions
-    : singleBattleCfg?.offlineMissions
-
-  return defaultMissions
+  return singleBattleCfg?.abTestOfflineMissions?(abTests.get()) ?? singleBattleCfg?.offlineMissions
 })
 let newbieOfflineMissions = Computed(function() {
   if (!firstBattlesReward.get()?.allowOffline)
@@ -197,7 +191,7 @@ function mkCurRewardBattleData(reward, predefinedId, units) {
   }
 }
 
-function startNewbieMission(missions, reward, predefinedId) {
+function startNewbieMission(missions, reward, predefinedId, misBlkParams = {}) {
   if (missions == null)
     return
 
@@ -205,7 +199,7 @@ function startNewbieMission(missions, reward, predefinedId) {
   let missionName = chooseRandom(missions)
   logO($"Start newbie battle. Unit = {unit?.name}, missionName = {missionName}, predefinedId = {predefinedId}")
   eventbus_send("lastSingleMissionRewardData", { battleData = mkCurRewardBattleData(reward, predefinedId, [unit?.name ?? ""]) })
-  startNewbieOfflineBattle(unit, missionName)
+  startNewbieOfflineBattle(unit, missionName, misBlkParams)
 }
 
 function startNewbieLocalMP(mGMode, reward, predefinedId) {
@@ -222,7 +216,10 @@ function startNewbieLocalMP(mGMode, reward, predefinedId) {
 
 let startCurNewbieMission = @()
   newbieOfflineMissions.get() != null
-      ? startNewbieMission(newbieOfflineMissions.get(), firstBattlesReward.get(), firstBattlesRewardId.get())
+      ? startNewbieMission(newbieOfflineMissions.get(), firstBattlesReward.get(), firstBattlesRewardId.get(),
+          (abTests.get()?.ftueCampaign == curCampaign.get() && firstBattlesRewardId.get() == 0)
+            ? { shipMoveHints = true }
+            : {})
     : newbieLocalMP.get() != null
       ? startNewbieLocalMP(newbieLocalMP.get(), firstBattlesReward.get(), firstBattlesRewardId.get())
     : null

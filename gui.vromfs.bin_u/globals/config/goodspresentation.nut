@@ -59,6 +59,28 @@ let presentationsCfg = {
     iconSizeMul = 0.9
     iconOffset = [0, 0.08]
   }
+  unique_collection_piece_small_s41 = {
+    icon = "ui/images/collections/main_s41_piece_uniq.avif"
+    iconSizeMul = 0.9
+  }
+  unique_collection_piece_medium_s41 = {
+    icon = "ui/images/collections/piece_uniq_s41_02.avif"
+    iconSizeMul = 0.9
+  }
+  unique_collection_piece_big_s41 = {
+    icon = "ui/images/collections/piece_uniq_s41_03.avif"
+    iconSizeMul = 0.9
+  }
+  unique_collection_piece_limited_1_s41 = {
+    icon = "ui/images/collections/piece_uniq_s41_04.avif"
+    iconSizeMul = 0.9
+    iconOffset = [0, 0.05]
+  }
+  unique_collection_piece_limited_2_s41 = {
+    icon = "ui/images/collections/piece_uniq_s41_05.avif"
+    iconSizeMul = 0.9
+    iconOffset = [0, 0.08]
+  }
 }
 
 let iconGoodsAsOffer = {
@@ -76,6 +98,22 @@ let iconGoodsAsOffer = {
   seasonal_event_new_year_2026_cn_ztz_99_w_nc_with_skin = "ui/unitskin#cn_ztz_99_w_event.avif"
   seasonal_event_new_year_2026_il_merkava_mk_2d_nc_with_skin = "ui/unitskin#il_merkava_mk_2d_event.avif"
   seasonal_event_new_year_2026_jp_type_90_nc_with_skin = "ui/unitskin#jp_type_90_event.avif"
+
+  new_year_event_2027_ussr_t_90a_with_skin = "ui/unitskin#ussr_t_90a_event.avif"
+  new_year_event_2027_us_m1_abrams_with_skin = "ui/unitskin#us_m1_abrams_event.avif"
+  new_year_event_2027_germ_leopard_2a4_with_skin = "ui/unitskin#germ_leopard_2a4_event.avif"
+  new_year_event_2027_uk_challenger_1_mk_3_gulf_with_skin = "ui/unitskin#uk_challenger_1_mk_3_gulf_event.avif"
+  new_year_event_2027_cn_ztz_99_w_with_skin = "ui/unitskin#cn_ztz_99_w_event.avif"
+  new_year_event_2027_il_merkava_mk_2d_with_skin = "ui/unitskin#il_merkava_mk_2d_event.avif"
+  new_year_event_2027_jp_type_90_with_skin = "ui/unitskin#jp_type_90_event.avif"
+
+  new_year_event_2027_ussr_t_90a_skin_only = "ui/unitskin#ussr_t_90a_event.avif"
+  new_year_event_2027_us_m1_abrams_skin_only = "ui/unitskin#us_m1_abrams_event.avif"
+  new_year_event_2027_germ_leopard_2a4_skin_only = "ui/unitskin#germ_leopard_2a4_event.avif"
+  new_year_event_2027_uk_challenger_1_mk_3_gulf_skin_only = "ui/unitskin#uk_challenger_1_mk_3_gulf_event.avif"
+  new_year_event_2027_cn_ztz_99_w_skin_only = "ui/unitskin#cn_ztz_99_w_event.avif"
+  new_year_event_2027_il_merkava_mk_2d_skin_only = "ui/unitskin#il_merkava_mk_2d_event.avif"
+  new_year_event_2027_jp_type_90_skin_only = "ui/unitskin#jp_type_90_event.avif"
 
   anniversary_event_2026_br_tank_fr_amx_30_b2_brenus = "ui/unitskin#fr_amx_30_b2_brenus_event.avif"
   anniversary_event_2026_br_tank_us_m60a3_tts = "ui/unitskin#us_m60a3_tts_event.avif"

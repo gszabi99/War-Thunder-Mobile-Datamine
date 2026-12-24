@@ -27,6 +27,7 @@ const dupesBlockAddSize = (infoDupesCount - 1) * infoDupeOffset
 const dupesBlockWidth = infoDupeWidth + dupesBlockAddSize
 
 let infoCardStyle = REWARD_STYLE_SMALL
+let leftBlockWidth = 3 * REWARD_STYLE_SMALL.boxSize + 2 * REWARD_STYLE_SMALL.boxGap
 
 let defPuzzleStyle = {
   bgImage = mkColoredGradientY(0xFF7C7E88, 0xFF3A3B41)
@@ -247,6 +248,7 @@ let mkGetRewardButton = @(isInProgress, onClick) mkSpinnerHideBlock(isInProgress
 return {
   pieceBorder
   infoGap
+  leftBlockWidth
 
   getPuzzleStyle
   getPuzzleGrid

@@ -232,7 +232,7 @@ register_command(@() upgrade_unit(mainHangarUnitName.get(), "consolePrintResult"
 register_command(@() downgrade_unit(mainHangarUnitName.get(), "consolePrintResult"), "meta.downgrade_hangar_unit")
 register_command(@()
   add_all_skins_for_unit(mainHangarUnitName.get(),
-    hangarUnit.get()?.isUpgraded || hangarUnit.get()?.isPremium ? "consolePrintResult"
+    hangarUnit.get()?.isUpgraded || hangarUnit.get()?.isPremium || !hangarUnit.get()?.isUpgradeable ? "consolePrintResult"
       : { id = "upgradeUnit", name = mainHangarUnitName.get() })
   "meta.add_all_skins_for_hangar_unit")
 register_command(@()

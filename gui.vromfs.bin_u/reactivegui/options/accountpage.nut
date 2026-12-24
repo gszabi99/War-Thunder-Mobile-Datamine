@@ -39,7 +39,7 @@ from "%rGui/decorators/decoratorState.nut" import myNameWithFrame, openDecorator
   hasUnseenDecorators
 from "%rGui/decorators/decoratorsPkg.nut" import mkTitle
 from "%rGui/feedback/supportWnd.nut" import openSupportTicketWndOrUrl
-from "%rGui/globals/fontUtils.nut" import getFontToFitWidth
+from "%rGui/globals/fontUtils.nut" import getFontToFitWidth, getFontToFitTextareaHeight
 from "%rGui/shop/goodsPreviewState.nut" import openSubsPreview
 from "%rGui/shop/platformGoods.nut" import hasRestorePurchases, restorePurchases, platformPurchaseInProgress
 from "%rGui/shop/shopState.nut" import subsByCategory
@@ -64,27 +64,34 @@ const levelBlockSize = hdpx(60)
 const borderColor = 0xFF000000
 const borderWidth = hdpx(1)
 const gap = hdpx(20)
-const lvlInfoWidth = sw(45)
 const infoRowHeight = hdpxi(100)
 const infoRowSize = [SIZE_TO_CONTENT, infoRowHeight]
 const premIconSize = infoRowHeight
 const clanBadgeSize = infoRowHeight
 const clanNameWidth = hdpx(440)
 
-let unitsResearchInfo = @() {
-  watch = curCampaign
-  size = const [lvlInfoWidth, SIZE_TO_CONTENT]
-  rendObj = ROBJ_TEXTAREA
-  behavior = Behaviors.TextArea
-  hplace = ALIGN_LEFT
-  pos = const [levelBlockSize + gap, 0]
-  text = loc(getCampaignPresentation(curCampaign.get()).playerLevelDescLocId)
-}.__update(fontVeryTiny)
-
 let starLevelOvr = { pos = const [0, ph(40)] }
 let levelMarkSize = array(2, levelBlockSize)
 let levelMarkPos = array(2, (0.5 * levelBlockSize + 0.5).tointeger())
 let levelMarkBg = mkLevelBg()
+
+let playerLevelDescPos = [0, avatarSize + borderWidth - levelBlockSize + levelMarkPos[1]]
+let playerLevelDescPadding = [0, 0, 0, avatarSize + borderWidth + levelMarkPos[0] + gap]
+let playerLevelDesc = @() {
+  watch = curCampaign
+  size = const [FLEX, levelBlockSize]
+  pos = playerLevelDescPos
+  padding = playerLevelDescPadding
+  valign = ALIGN_CENTER
+  children = {
+    size = FLEX_H
+    rendObj = ROBJ_TEXTAREA
+    behavior = Behaviors.TextArea
+    text = loc(getCampaignPresentation(curCampaign.get()).playerLevelDescLocId)
+    ...fontVeryTiny
+  }
+}
+
 let levelMark = @() {
   watch = playerLevelInfo
   size = levelMarkSize
@@ -101,7 +108,6 @@ let levelMark = @() {
       pos = const [0, -hdpx(2)]
     }.__update(fontSmall)
     starLevelTiny(playerLevelInfo.get().starLevel, starLevelOvr)
-    unitsResearchInfo
   ]
 }
 
@@ -346,31 +352,45 @@ function mkDescription() {
 }
 
 let userInfoBlock = {
-  flow = FLOW_HORIZONTAL
-  gap
+  size = FLEX_H
+  minWidth = SIZE_TO_CONTENT
   children = [
-    mkAvatar()
     {
-      flow = FLOW_VERTICAL
-      gap = hdpx(10)
+      flow = FLOW_HORIZONTAL
+      gap
       children = [
-        mkUserName()
-        mkTitle(fontSmall)
-        mkUserId()
+        mkAvatar()
+        {
+          flow = FLOW_VERTICAL
+          gap = hdpx(10)
+          children = [
+            mkUserName()
+            mkTitle(fontSmall)
+            mkUserId()
+          ]
+        }
       ]
     }
+    playerLevelDesc
   ]
 }
 
 let buttonsWidthStyle = {
   ovr = { minWidth = hdpx(370) }
 }
-let multilineButtonOvrStyle = { size = const [hdpx(300), SIZE_TO_CONTENT], lineSpacing = hdpx(-4) }.__update(fontBoldTinyAccentedShaded)
 
-let mkButton = @(locId, cb, style = PRIMARY) mkCustomButton(
-  mkButtonTextMultiline(utf8ToUpper(loc(locId)), multilineButtonOvrStyle),
-  cb,
-  mergeStyles(style, buttonsWidthStyle))
+let multilineButtonOvrStyle = { size = const [hdpx(300), SIZE_TO_CONTENT], lineSpacing = hdpx(-4) }
+
+function mkButton(btnText, cb, style = PRIMARY) {
+  let text = utf8ToUpper(btnText)
+  let font = getFontToFitTextareaHeight(
+    { rendObj = ROBJ_TEXTAREA, behavior = Behaviors.TextArea, text, ...multilineButtonOvrStyle },
+    defButtonHeight, [fontBoldVeryTinyAccentedShaded, fontBoldTinyAccentedShaded])
+  return mkCustomButton(
+    mkButtonTextMultiline(text, { ...multilineButtonOvrStyle, ...font }),
+    cb,
+    mergeStyles(style, buttonsWidthStyle))
+}
 
 let logoutMsgBox = @() openMsgBox({
   text = loc("mainmenu/questionChangePlayer")
@@ -440,7 +460,8 @@ function buttons() {
 }
 
 return {
-  size = FLEX_V
+  size = FLEX
+  minWidth = SIZE_TO_CONTENT
   padding = const [0, 0, hdpx(40), 0]
   flow = FLOW_VERTICAL
   children = [

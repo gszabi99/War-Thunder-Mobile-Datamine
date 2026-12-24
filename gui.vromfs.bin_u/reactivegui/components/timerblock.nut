@@ -1,4 +1,5 @@
 from "%globalsDarg/darg_library.nut" import *
+from "%sqstd/time.nut" import secondsToTimeSimpleString
 from "%appGlobals/timeToText.nut" import secondsToHoursLoc, secondsToHoursOrSimpleString
 from "%appGlobals/userstats/serverTime.nut" import serverTime
 from "%rGui/style/gradients.nut" import simpleHorGrad
@@ -39,7 +40,7 @@ function mkTimer(endsAtTimeW, ovr = {}, childOvr = {}, shouldSwitchToSimpleStrin
   }.__update(ovr)
 }
 
-let mkTimerBlockByText = @(text, childOvr = {}) {
+let mkTimerBlockByText = @(text, childOvr = {}, countdownLabel = null) {
   pos = [-(saBorders[0]), 0]
   children = text == "" ? null
     : {
@@ -53,24 +54,31 @@ let mkTimerBlockByText = @(text, childOvr = {}) {
         gap = hdpx(10)
         children = [
           timerIcon
+          countdownLabel == null ? null
+            : {
+                rendObj = ROBJ_TEXT
+                text = countdownLabel
+              }.__update(fontTinyAccentedShaded)
           {
             rendObj = ROBJ_TEXT
             text
-          }.__update(fontTinyAccented)
+          }.__update(countdownLabel == null ? fontTinyAccented : fontMonoTinyAccentedShaded)
         ]
         ...childOvr
       }
 }
 
-function mkTimerBlock(endsAtTimeW, ovr = {}, childOvr = {}) {
+function mkTimerBlock(endsAtTimeW, ovr = {}, childOvr = {}, countdownLabelW = null) {
   let timeText = Computed(function() {
     let timeLeft = (endsAtTimeW.get() ?? 0) - serverTime.get()
-    return timeLeft > 0 ? secondsToHoursLoc(timeLeft) : ""
+    return timeLeft <= 0 ? ""
+      : countdownLabelW?.get() == null ? secondsToHoursLoc(timeLeft)
+      : secondsToTimeSimpleString(timeLeft)
   })
 
   return @() {
-    watch = timeText
-    ...mkTimerBlockByText(timeText.get(), childOvr)
+    watch = [timeText, countdownLabelW]
+    ...mkTimerBlockByText(timeText.get(), childOvr, countdownLabelW?.get())
     ...ovr
   }
 }

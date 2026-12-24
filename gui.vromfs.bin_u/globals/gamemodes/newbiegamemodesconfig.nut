@@ -10,7 +10,8 @@ let newbieGameModesConfig = {
       isSingle = true
       abTest = true
       offlineMissions = ["abandoned_factory_single_Conq3_restricted"]
-      abTestOfflineMissions = ["abandoned_factory_single_Conq3_restricted_weak_bots"]
+      abTestOfflineMissions = @(abTests) abTests?.tankWeakBotsOfflineMission == "true"
+        ? ["abandoned_factory_single_Conq3_restricted_weak_bots"] : null
     }
     {
       gmName = "tank_new_players_battle_coop"
@@ -33,6 +34,8 @@ let newbieGameModesConfig = {
       offlineMissions = [
         "pacific_island_small_single_NTdm"
       ]
+      abTestOfflineMissions = @(abTests) abTests?.ftueCampaign == "ships"
+        ? ["pacific_island_small_single_NTdm_v2"] : null
     }
     {
       gmName = "ship_new_players_battle_coop"

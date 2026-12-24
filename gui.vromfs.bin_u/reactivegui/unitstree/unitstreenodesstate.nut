@@ -6,7 +6,7 @@ from "math" import ceil
 from "%sqstd/datablock.nut" import isDataBlock, eachParam, blk2SquirrelObjNoArrays
 from "%sqstd/underscore.nut" import prevIfEqual
 import "%appGlobals/getTagsUnitName.nut" as getTagsUnitName
-from "%appGlobals/loginState.nut" import isLoggedIn
+from "%appGlobals/loginState.nut" import isAuthorized, isLoggedIn
 from "%appGlobals/pServer/campaign.nut" import campConfigs
 from "%appGlobals/pServer/profile.nut" import campUnitsCfg, hasProfileUnits
 import "%appGlobals/pServer/servProfile.nut" as servProfile
@@ -464,8 +464,11 @@ register_command(function() {
   console_print(needDebugLines.get() ? "Show lines over units" : "Show lines under units (as for all players)") 
 }, "debug.tree_lines_over_units")
 
+let clearShownUnitOffers = @() shownUnitsOffersForPurchase.set({})
+isAuthorized.subscribe(@(v) v ? null : clearShownUnitOffers())
+
 subscribeResetProfile(function() {
-  shownUnitsOffersForPurchase.set({})
+  clearShownUnitOffers()
   resetSeenResearchedUnit()
 })
 

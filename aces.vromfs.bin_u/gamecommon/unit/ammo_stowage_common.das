@@ -39,6 +39,11 @@ def public get_remap(remap : IPoint4List&; partId : PartId) : PartRemap
       return PartRemap(partId = partId, stowageId = r.y, clusterId = r.z, slotId = r.w)
   return PartRemap(partId = PartId(), stowageId = -1, clusterId = -1, slotId = -1)
 
+
+def public ammo_stowage_contains_part(part_id : PartId; part_id_remap : IPoint4List; dp_ammo : int3) : bool
+  return get_remap(part_id_remap, part_id).partId.valid || (dp_ammo.x <= int(part_id.globalId) && int(part_id.globalId) <= dp_ammo.y)
+
+
 def public add_remap(var remap : IPoint4List&; part : PartRemap) : bool
   assert(part.partId.valid)
   let idx = int(part.partId.id)

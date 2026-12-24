@@ -14,13 +14,18 @@ let { safeAreaW, safeAreaH } = require("%appGlobals/safeArea.nut")
 
 let colorArr = @(color) [(color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, (color >> 24) & 0xFF]
 
-let saBorders = [
-  (sw((1.0 - safeAreaW) * 100) / 2).tointeger(),
-  (sh((1.0 - safeAreaH) * 100) / 2).tointeger()
-]
+let saBorders = {
+  [0] = (sw((1.0 - safeAreaW) * 100) / 2).tointeger(),
+  [1] = (sh((1.0 - safeAreaH) * 100) / 2).tointeger(),
+  L = (sw((1.0 - safeAreaW) * 100) / 2).tointeger(),
+  T = (sh((1.0 - safeAreaH) * 100) / 2).tointeger(),
+  R = (sw((1.0 - safeAreaW) * 100) / 2).tointeger(),
+  B = (sh((1.0 - safeAreaH) * 100) / 2).tointeger(),
+}
 let saSize = [sw(100), sh(100)].map(@(v, i) v.tointeger() - 2 * saBorders[i])
+let saPos = [saBorders[0], saBorders[1]]
 let saBordersRv = [saBorders[1], saBorders[0]]
-
+let saPadding = [saBorders[1], saBorders[0], saBorders[1], saBorders[0]]
 let saRatio = saSize[0].tofloat() / saSize[1]
 
 let appearAnim = @(delay, duration) [
@@ -82,8 +87,10 @@ return {
   safeAreaW
   safeAreaH
   saSize
+  saPos
   saBorders
   saBordersRv 
+  saPadding
   saRatio
   isWidescreen = saRatio >= 1.92
 

@@ -35,7 +35,9 @@ function tabData(tab, ovr = {}) {
   let tabMod = Computed(@() mods.get()?[tabModName.get()])
   let reqLevel = Computed(@() tabMod.get()?.reqLevel ?? 0)
   let isDisplayedAsPurchased = Computed(@() unit.get()?.isPremium || unit.get()?.isUpgraded)
-  let isLocked = Computed(@() reqLevel.get() > (unit.get()?.level ?? 0) && !isDisplayedAsPurchased.get())
+  let isLocked = Computed(@() (activeModName.get() ?? purchasedModName.get()) == null
+    && reqLevel.get() > (unit.get()?.level ?? 0)
+    && !isDisplayedAsPurchased.get())
   let hasInactiveMod = Computed(@() !activeModName.get() && purchasedModName.get() != null)
 
   let cost = Computed(@() getModCost(tabMod.get(), curUnitModCostCfg.get()))

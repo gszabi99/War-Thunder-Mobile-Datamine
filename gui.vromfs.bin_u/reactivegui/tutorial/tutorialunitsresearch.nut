@@ -2,7 +2,7 @@ from "%globalsDarg/darg_library.nut" import *
 from "console" import register_command
 from "dagor.workcycle" import deferOnce, resetTimeout, clearTimer
 from "%appGlobals/currenciesState.nut" import balance
-from "%appGlobals/pServer/campaign.nut" import curCampaign, campConfigs
+from "%appGlobals/pServer/campaign.nut" import curCampaign, campConfigs, abTests
 from "%appGlobals/pServer/pServerApi.nut" import buy_unit, add_player_exp, unitInProgress, buy_unit_research
 from "%appGlobals/pServer/profile.nut" import campUnitsCfg, hasProfileUnits
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
@@ -24,6 +24,7 @@ from "%rGui/shop/shopState.nut" import goodsByCategory
 from "%rGui/slotBar/slotBarState.nut" import setUnitToSlot, canOpenSelectUnitWithModal, slotBarSelectWndAttached,
   selectedUnitToSlot, closeSelectUnitToSlotWnd
 from "%rGui/tutorial/completedTutorials.nut" import markTutorialCompleted, isFinishedUnitsResearch
+import "%rGui/tutorial/pressToBattleStep.nut" as mkPressToBattleStep
 from "%rGui/tutorial/tutorialConst.nut" import TUTORIAL_UNITS_RESEARCH_ID
 from "%rGui/tutorial/tutorialWnd/tutorialWndState.nut" import setTutorialConfig, isTutorialActive, finishTutorial,
   WND_UID, goToStep, activeTutorialId
@@ -318,12 +319,14 @@ function startTutorial() {
           hotkeys = [btnBEsc]
         }]
       }
-      {
-        id = "s11_finish_research_unit_tutorial"
-        hasNextKey = true
-        charId = "mary_like"
-        text = loc("tutorial_finish_research_unit")
-      }
+      curCampaign.get() == abTests.get()?.ftueCampaign
+        ? mkPressToBattleStep("s11_press_battle_button", loc("tutorial_finish_research_unit"))
+        : {
+            id = "s11_finish_research_unit_tutorial"
+            hasNextKey = true
+            charId = "mary_like"
+            text = loc("tutorial_finish_research_unit")
+          }
     ].filter(@(v) !v?.isOnlyWithSlots || isCampaignWithSlots.get())
 
   foreach (idx, _ in addSteps)

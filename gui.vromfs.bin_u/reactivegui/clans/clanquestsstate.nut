@@ -1,10 +1,11 @@
 from "%globalsDarg/darg_library.nut" import *
 from "dagor.time" import get_time_msec
 from "dagor.workcycle" import resetTimeout
+from "%appGlobals/autoRefresh.nut" import mkAutoRefresh
 from "%appGlobals/clientState/clientState.nut" import isInBattle
 from "%appGlobals/loginState.nut" import isLoggedIn
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler, get_clan_progress, receive_clan_progress_reward,
-  clanProgressInProgress, clanProgressRewardInProgress
+  clan_userstat_get_members_stats, clanProgressInProgress, clanProgressRewardInProgress
 from "%appGlobals/pServer/profileSeasons.nut" import curSeasons
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 import "%appGlobals/pServer/servProfile.nut" as servProfile
@@ -115,10 +116,41 @@ registerHandler(CLAN_PROGRESS_STATS_ID, function(res, context) {
   clanStatsBySeason.mutate(@(v) v[context.seasonIdx] <- { clanId, clanTotal, myTotal })
 })
 
+let clanQuestsCount = Computed(@() clanQuests.get().len())
+let clanMembersStats = mkWatched(persist, "clanMembersStats", null)
+let hasClanMembersStatsToFetch = Computed(@() currentClanId.get() != NO_CLAN_ID && curClanSeasonIdx.get() >= 0)
+let isClanMembersStatsReqActive = Computed(@() clanProgressInProgress.get().len() > 0)
+
+let clanMembersStatsRefresh = mkAutoRefresh("clanMembersStats", {
+  hasDataToFetch = hasClanMembersStatsToFetch
+  isRequestActive = isClanMembersStatsReqActive
+  isRefreshAllowed = isReadyToConnect
+  action = clan_userstat_get_members_stats
+  function getRequests() {
+    let clanId = currentClanId.get()
+    let seasonIdx = curClanSeasonIdx.get()
+    return [{ args = [clanId, seasonIdx], context = { clanId, seasonIdx } }]
+  }
+  isActual = @(ctx) ctx.clanId == currentClanId.get()
+  function onResult(res, ctx) {
+    let questsDone = {}
+    foreach (m in res?.members ?? [])
+      questsDone[m.userId] <- m?.stats?[CLAN_PROGRESS_ID] ?? 0
+    clanMembersStats.set({ seasonIdx = ctx.seasonIdx, questsDone })
+  }
+})
+
+let clanMembersQuestsDone = Computed(function() {
+  let { seasonIdx = -1, questsDone = null } = clanMembersStats.get() ?? {}
+  return seasonIdx == curClanSeasonIdx.get() ? questsDone : null
+})
+
 function resetStats() {
   clanStatsBySeason.set({})
   statsErrorTime.set(0)
   invalidateStats()
+  clanMembersStats.set(null)
+  clanMembersStatsRefresh.reset()
 }
 
 currentClanId.subscribe(@(_) resetStats())
@@ -127,7 +159,10 @@ isLoggedIn.subscribe(@(_) resetStats())
 
 let clanQuestsRewardedStages = keepref(Computed(@() clanQuests.get()
   .reduce(@(res, q) res + (q?.lastRewardedStage ?? 0), 0)))
-clanQuestsRewardedStages.subscribe(@(_) invalidateStats())
+clanQuestsRewardedStages.subscribe(function(_) {
+  invalidateStats()
+  clanMembersStatsRefresh.invalidate()
+})
 
 function startClanProgressRefresh() {
   progressShowCount++
@@ -205,4 +240,8 @@ return {
   receiveClanProgressReward
   startClanProgressRefresh
   stopClanProgressRefresh
+  clanQuestsCount
+  clanMembersQuestsDone
+  startClanMembersStatsRefresh = clanMembersStatsRefresh.startRefresh
+  stopClanMembersStatsRefresh = clanMembersStatsRefresh.stopRefresh
 }

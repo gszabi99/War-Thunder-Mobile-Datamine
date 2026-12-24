@@ -383,11 +383,20 @@ let screensList = {
   }
   major_s40_polar_conquest = {
     camp = [ "ships" ]
-    weight = 3.0
+    weight = 1.0
     mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_s_11_s40.avif")
     timeRange = {
       season = "season"
       seasonIdx = 40
+    }
+  }
+  major_s41_battle_scene = {
+    camp = [ "tanks" ]
+    weight = 3.0
+    mkLayers = @() mkSingleImageLayers("ui/bkg/login_bkg_t_42_s41.avif")
+    timeRange = {
+      season = "season"
+      seasonIdx = 41
     }
   }
 }.map(@(v) "timeRange" not in v ? v :

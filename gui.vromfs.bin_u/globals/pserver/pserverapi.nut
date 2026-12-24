@@ -1230,6 +1230,15 @@ return {
     params = { seasonId, campaign }
   }, cb)
 
+  clan_userstat_get_members_stats = @(clanId, seasonId, cb = null) request({
+    method = "clan_userstat_get_members_stats"
+    userid = clanId
+    projectId = CLAN_SERVER_PROJECT_ID
+    progressId = PROGRESS_CLAN_PROGRESS
+    progressValue = seasonId
+    params = { seasonId }
+  }, cb)
+
   set_clan_war_session_id = @(clanWarId, seasonIdx, campaign, sessionId, cb = null) request({
     method = "set_clan_war_session_id"
     params = { clanWarId, seasonIdx, campaign, sessionId }

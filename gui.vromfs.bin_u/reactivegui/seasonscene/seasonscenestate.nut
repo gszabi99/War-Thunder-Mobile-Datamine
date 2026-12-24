@@ -30,6 +30,7 @@ from "%rGui/fightClub/fightClubState.nut" import hasActiveFc, curFcId, FIGHT_CLU
 from "%rGui/gameModes/gameModeState.nut" import separateEventModes
 from "%rGui/navState.nut" import scenesOrder
 from "%rGui/quests/questsState.nut" import tabIdToOpen, questsCfg, questsBySection
+from "%rGui/seasonScene/yearlyAchievementsState.nut" import hasYearlyAchievements
 from "%rGui/shop/eventShopState.nut" import getShopIdForEventId
 from "%rGui/shop/shopState.nut" import openShopWndByGoods, getGoodsShopId, goodsByShop, soonGoodsByShop,
   soonPersonalGoodsByShop, personalGoodsByShop
@@ -42,6 +43,7 @@ const PASS_OBSOLETE_SCENE = "pass_obsolete_scene"
 const QUESTS_TAB = "quests_tab"
 const EVENT_SHOP_TAB = "event_shop_tab"
 const LOOTBOX_TAB = "lootbox_tab"
+const YEARLY_ACHIEVEMENTS_TAB = "yearly_achievements_tab"
 const MAP_TAB = "map_tab"
 const BATTLE_TAB = "battle"
 const BATTLE_TAB_2 = "battle_2"
@@ -68,10 +70,12 @@ let openedSeasonHelpWndId = mkWatched(persist, "openedSeasonHelpWndId", null)
 let isSeasonSceneTop = Computed(@() scenesOrder.get()?[scenesOrder.get().len() - 1] == SEASON_SCENE_ID)
 
 let seasonTabs = [ QUESTS_TAB, BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3, MAP_TAB, COLLECTION_TAB,
-  PASS_SCENE, PASS_OBSOLETE_SCENE, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
+  PASS_SCENE, PASS_OBSOLETE_SCENE, YEARLY_ACHIEVEMENTS_TAB, LOOTBOX_TAB,
+  FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
 ]
 let seasonTabPriority = [ BATTLE_TAB, BATTLE_TAB_2, BATTLE_TAB_3, PASS_SCENE, PASS_OBSOLETE_SCENE, QUESTS_TAB,
-  MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, FC_REWARDS_TAB, FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
+  YEARLY_ACHIEVEMENTS_TAB, MAP_TAB, COLLECTION_TAB, LOOTBOX_TAB, FC_REWARDS_TAB,
+  FC_LEADERBOARD_TAB, FC_HISTORY_TAB, EVENT_SHOP_TAB
 ]
 
 let questTabsByEventId = {
@@ -170,6 +174,10 @@ let isSeasonTabVisible = {
     watched = Computed(@() shouldShowEventMechanics.get()
       && isLootboxTabVisible(curEvent.get(), isEventActive.get(), isOPSeasonActive.get(), specialEvents.get(),
         eventLootboxesRaw.get()))
+  },
+  [YEARLY_ACHIEVEMENTS_TAB] = {
+    calcByEventId = @(id) id == MAIN_EVENT_ID && shouldShowEventMechanics.get() && hasYearlyAchievements.get()
+    watched = Computed(@() curEvent.get() == MAIN_EVENT_ID && shouldShowEventMechanics.get() && hasYearlyAchievements.get())
   },
   [BATTLE_TAB] = mkBattleModeTabVisible(BATTLE_TAB),
   [BATTLE_TAB_2] = mkBattleModeTabVisible(BATTLE_TAB_2),
@@ -380,6 +388,7 @@ return {
   QUESTS_TAB
   EVENT_SHOP_TAB
   LOOTBOX_TAB
+  YEARLY_ACHIEVEMENTS_TAB
   MAP_TAB
   FC_REWARDS_TAB
   FC_LEADERBOARD_TAB

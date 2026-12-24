@@ -3,11 +3,8 @@ from "math" import round
 from "sound_wt" import playSound
 from "%appGlobals/config/boostersPresentation.nut" import getBoosterIcon
 from "%appGlobals/config/campaignPresentation.nut" import getCampaignPresentation
-from "%appGlobals/config/clanLeaguePresentation.nut" import leagues
 from "%appGlobals/config/subsPresentation.nut" import mkSubsIcon
 from "%appGlobals/currenciesState.nut" import WP, GOLD
-from "%rGui/clans/clanWarActivityState.nut" import activityLeague
-from "%rGui/clans/clanWarState.nut" import startClanWarRefresh, stopClanWarRefresh
 from "%rGui/components/currencyComp.nut" import mkCurrencyComp, mkCurrencyText, mkExp, CS_COMMON, CS_SMALL
 from "%rGui/components/levelBlockPkg.nut" import playerExpColor, unitExpColor, slotExpColor
 from "%rGui/debriefing/debrUtils.nut" import getBestUnitName, getUnit, getUnitRewards, getSlotExpByUnit
@@ -322,28 +319,14 @@ let ovrCtorWpTotalAdsBonus = {
   ]
 }
 let ovrCtorGold = { valueCtor = @(value) mkCurrencyComp($"+ {value}", GOLD, CS_DEBR_REWARD.__merge({ textColor = premiumTextColor })) }
-let leagueTrophyImg = Computed(@() leagues?[activityLeague.get()].trophyImg)
-let startLeagueRefresh = @() startClanWarRefresh("debriefingClanWarPoints")
-let stopLeagueRefresh = @() stopClanWarRefresh("debriefingClanWarPoints")
-let leagueTrophyIcon = {
-  key = startLeagueRefresh
-  onAttach = startLeagueRefresh
-  onDetach = stopLeagueRefresh
-  children = @() leagueTrophyImg.get() == null ? { watch = leagueTrophyImg } : {
-    watch = leagueTrophyImg
-    size = CS_DEBR_REWARD.iconSize
-    rendObj = ROBJ_IMAGE
-    image = Picture($"ui/gameuiskin#{leagueTrophyImg.get()}:{CS_DEBR_REWARD.iconSize}:{CS_DEBR_REWARD.iconSize}:P")
-    keepAspect = KEEP_ASPECT_FIT
-  }
-}
 let ovrCtorClanWarPoints = {
   valueCtor = @(value) {
     flow = FLOW_HORIZONTAL
     valign = ALIGN_CENTER
     gap = CS_DEBR_REWARD.iconGap
     children = [
-      value.isTraining ? null : leagueTrophyIcon
+      value.isTraining ? null
+        : mkLabelIcon("ui/gameuiskin#clan_point.avif", CS_DEBR_REWARD.iconSize, CS_DEBR_REWARD.iconSize)
       mkCurrencyText($"+ {decimalFormat(value.points)}", CS_DEBR_REWARD)
     ]
   }

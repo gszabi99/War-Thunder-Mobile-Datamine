@@ -815,25 +815,7 @@
             "time": 0.1
           },
           {
-            "time": 4.0
-          },
-          {
-            "time": 4.0
-          },
-          {
-            "time": 7.0
-          },
-          {
-            "time": 2.0
-          },
-          {
-            "time": 2.0
-          },
-          {
-            "time": 4.0
-          },
-          {
-            "time": 2.0
+            "time": 1.0
           }
         ],
         "unitSetProperties": [
@@ -852,14 +834,6 @@
             "object_var_value": 0,
             "object": "player",
             "isImmortal": true
-          },
-          {
-            "object_marking": 0,
-            "object_var_name": "",
-            "object_var_comp_op": "equal",
-            "object_var_value": 0,
-            "object": "ai",
-            "attack_type": "fire_at_will"
           }
         ],
         "unitRestore": {
@@ -888,30 +862,82 @@
           "target": "player",
           "partName": "compartment_01_dm"
         },
-        "playerControls": [
-          {
-            "setStatus": "disable",
-            "control": [
-              "ID_SHIP_WEAPON_ALL",
-              "ID_SHIP_WEAPON_PRIMARY",
-              "ID_SHIP_WEAPON_SECONDARY",
-              "ID_SHIP_WEAPON_MACHINEGUN",
-              "ID_SHIP_WEAPON_TORPEDOES",
-              "ID_SHIP_WEAPON_DEPTH_CHARGE",
-              "ID_SHIP_WEAPON_ROCKETS",
-              "ID_SHIP_WEAPON_MINE"
-            ]
-          },
-          {
-            "setStatus": "enable",
-            "control": "ID_SHIP_ACTION_BAR_ITEM_11"
-          }
-        ],
+        "playerControls": {
+          "setStatus": "disable",
+          "control": [
+            "ID_SHIP_WEAPON_ALL",
+            "ID_SHIP_WEAPON_PRIMARY",
+            "ID_SHIP_WEAPON_SECONDARY",
+            "ID_SHIP_WEAPON_MACHINEGUN",
+            "ID_SHIP_WEAPON_TORPEDOES",
+            "ID_SHIP_WEAPON_DEPTH_CHARGE",
+            "ID_SHIP_WEAPON_ROCKETS",
+            "ID_SHIP_WEAPON_MINE"
+          ]
+        },
         "playHint": [
           {
             "hintType": "standard",
             "name": "hints/wtm_tutorial_ship/crew_active",
             "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          {
+            "hintType": "bottom",
+            "name": "hints/wtm_tutorial/tap_on_the_screen",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          }
+        ],
+        "hudElementSelectionShade": {
+          "drawFromGui": true,
+          "element": "crew_active"
+        },
+        "triggerEnable": {
+          "target": "crew_active_done"
+        }
+      },
+      "else_actions": {}
+    },
+    "crew_active_done": {
+      "is_enabled": false,
+      "comments": "",
+      "props": {
+        "actionsType": "PERFORM_ONE_BY_ONE",
+        "conditionsType": "ALL",
+        "enableAfterComplete": false
+      },
+      "events": {
+        "periodicEvent": {
+          "time": 0.01
+        }
+      },
+      "conditions": {
+        "playerScreenTouched": {
+          "ignoreTime": true,
+          "continuousCheck": false
+        }
+      },
+      "actions": {
+        "playHint": [
+          {
+            "hintType": "bottom",
+            "name": "",
+            "action": "hideCur",
             "shouldFadeOut": false,
             "isOverFade": false,
             "time": -1.0,
@@ -935,9 +961,127 @@
             "object_var_value": 0
           },
           {
+            "hintType": "bottom",
+            "name": "hints/wtm_tutorial/tap_on_the_screen",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          }
+        ],
+        "wait": {
+          "time": 1.0
+        },
+        "triggerEnable": {
+          "target": "crew_ship_destroyed_done"
+        }
+      },
+      "else_actions": {}
+    },
+    "crew_ship_destroyed_done": {
+      "is_enabled": false,
+      "comments": "",
+      "props": {
+        "actionsType": "PERFORM_ONE_BY_ONE",
+        "conditionsType": "ALL",
+        "enableAfterComplete": false
+      },
+      "events": {
+        "periodicEvent": {
+          "time": 0.01
+        }
+      },
+      "conditions": {
+        "playerScreenTouched": {
+          "ignoreTime": true,
+          "continuousCheck": false
+        }
+      },
+      "actions": {
+        "playHint": [
+          {
+            "hintType": "bottom",
+            "name": "",
+            "action": "hideCur",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          {
             "hintType": "standard",
             "name": "hints/wtm_tutorial_ship/crew_injured",
             "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          {
+            "hintType": "bottom",
+            "name": "hints/wtm_tutorial/tap_on_the_screen",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          }
+        ],
+        "hudElementSelectionShade": {
+          "drawFromGui": true,
+          "element": "crew_injured"
+        },
+        "wait": {
+          "time": 1.0
+        },
+        "triggerEnable": {
+          "target": "crew_injured_done"
+        }
+      },
+      "else_actions": {}
+    },
+    "crew_injured_done": {
+      "is_enabled": false,
+      "comments": "",
+      "props": {
+        "actionsType": "PERFORM_ONE_BY_ONE",
+        "conditionsType": "ALL",
+        "enableAfterComplete": false
+      },
+      "events": {
+        "periodicEvent": {
+          "time": 0.01
+        }
+      },
+      "conditions": {
+        "playerScreenTouched": {
+          "ignoreTime": true,
+          "continuousCheck": false
+        }
+      },
+      "actions": {
+        "playHint": [
+          {
+            "hintType": "bottom",
+            "name": "",
+            "action": "hideCur",
             "shouldFadeOut": false,
             "isOverFade": false,
             "time": -1.0,
@@ -961,9 +1105,127 @@
             "object_var_value": 0
           },
           {
+            "hintType": "bottom",
+            "name": "hints/wtm_tutorial/tap_on_the_screen",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          }
+        ],
+        "hudElementSelectionShade": {
+          "drawFromGui": true,
+          "element": "btn_repair"
+        },
+        "wait": {
+          "time": 1.0
+        },
+        "triggerEnable": {
+          "target": "crew_rescue_done"
+        }
+      },
+      "else_actions": {}
+    },
+    "crew_rescue_done": {
+      "is_enabled": false,
+      "comments": "",
+      "props": {
+        "actionsType": "PERFORM_ONE_BY_ONE",
+        "conditionsType": "ALL",
+        "enableAfterComplete": false
+      },
+      "events": {
+        "periodicEvent": {
+          "time": 0.01
+        }
+      },
+      "conditions": {
+        "playerScreenTouched": {
+          "ignoreTime": true,
+          "continuousCheck": false
+        }
+      },
+      "actions": {
+        "playHint": [
+          {
+            "hintType": "bottom",
+            "name": "",
+            "action": "hideCur",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          {
             "hintType": "standard",
             "name": "hints/wtm_tutorial_ship/crew_repair",
             "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          },
+          {
+            "hintType": "bottom",
+            "name": "hints/wtm_tutorial/tap_on_the_screen",
+            "action": "show",
+            "shouldFadeOut": false,
+            "isOverFade": false,
+            "time": -1.0,
+            "priority": 0,
+            "target_marking": 0,
+            "object_var_name": "",
+            "object_var_comp_op": "equal",
+            "object_var_value": 0
+          }
+        ],
+        "wait": {
+          "time": 1.0
+        },
+        "triggerEnable": {
+          "target": "crew_repair_done"
+        }
+      },
+      "else_actions": {}
+    },
+    "crew_repair_done": {
+      "is_enabled": false,
+      "comments": "",
+      "props": {
+        "actionsType": "PERFORM_ONE_BY_ONE",
+        "conditionsType": "ALL",
+        "enableAfterComplete": false
+      },
+      "events": {
+        "periodicEvent": {
+          "time": 0.01
+        }
+      },
+      "conditions": {
+        "playerScreenTouched": {
+          "ignoreTime": true,
+          "continuousCheck": false
+        }
+      },
+      "actions": {
+        "playHint": [
+          {
+            "hintType": "bottom",
+            "name": "",
+            "action": "hideCur",
             "shouldFadeOut": false,
             "isOverFade": false,
             "time": -1.0,
@@ -987,27 +1249,6 @@
             "object_var_value": 0
           }
         ],
-        "hudElementSelectionShade": [
-          {
-            "drawFromGui": true,
-            "element": "crew_active"
-          },
-          {
-            "drawFromGui": true,
-            "element": "crew_injured"
-          },
-          {
-            "drawFromGui": true,
-            "element": "btn_repair"
-          }
-        ],
-        "triggerEnable": {
-          "target": "repair_done"
-        },
-        "__hudElementSelectionShade": {
-          "element": "",
-          "drawFromGui": false
-        },
         "__unitSetProperties": {
           "object_marking": 0,
           "object_var_name": "",
@@ -1015,6 +1256,28 @@
           "object_var_value": 0,
           "object": "ai",
           "accuracy": 0.0
+        },
+        "playerControls": {
+          "setStatus": "enable",
+          "control": "ID_SHIP_ACTION_BAR_ITEM_11"
+        },
+        "triggerEnable": {
+          "target": "repair_done"
+        },
+        "__hudElementSelectionShade": {
+          "element": "",
+          "drawFromGui": false
+        },
+        "wait": {
+          "time": 2.0
+        },
+        "unitSetProperties": {
+          "object_marking": 0,
+          "object_var_name": "",
+          "object_var_comp_op": "equal",
+          "object_var_value": 0,
+          "object": "ai",
+          "attack_type": "fire_at_will"
         }
       },
       "else_actions": {}
@@ -1049,7 +1312,10 @@
       },
       "actions": {
         "triggerDisable": {
-          "target": "repair_hint"
+          "target": [
+            "repair_hint",
+            "crew_repair_done"
+          ]
         },
         "playerControls": {
           "setStatus": "enable",
@@ -2782,7 +3048,7 @@
           ],
           "wait": [
             {
-              "time": 2.0
+              "time": 1.0
             },
             {
               "time": 5.0

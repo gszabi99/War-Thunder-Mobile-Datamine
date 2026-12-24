@@ -69,7 +69,7 @@ const FREEZE_POINTS_MAX = 30
 const freezeAlertHoldTime = 2.0
 const freezeAlertFadeTime = 1.0
 const freezePointsColor = 0xFF088BCA
-const freezeProgressColor = 0xFF00BBFF
+const freezeProgressColor = 0xFF000000
 let freezePointsIcon = colorize(freezePointsColor, "\u2685")
 const freezeInfoPad = hdpx(10)
 

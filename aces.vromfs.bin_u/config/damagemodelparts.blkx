@@ -382,7 +382,7 @@
     "genName": "tank_fire_control_system",
     "fire_control_system": {},
     "fire_control_system_NN": {
-      "template": "fire_control_system_#5#"
+      "template": "fire_control_system_#05#"
     }
   },
   "electronic_equipment": {

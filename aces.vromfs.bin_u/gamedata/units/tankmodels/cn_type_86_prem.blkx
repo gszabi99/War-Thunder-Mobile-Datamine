@@ -2693,7 +2693,9 @@
     "art_support_smoke": {},
     "art_support_mortars": {},
     "art_support_highcaliber": {},
-    "tank_engine_smoke_screen_system": {}
+    "tank_engine_smoke_screen_system": {},
+    "tank_new_gun": {},
+    "new_tank_vertical_aiming": {}
   },
   "commonWeapons": {
     "remotelyGuidedWeaponsMax": 1,

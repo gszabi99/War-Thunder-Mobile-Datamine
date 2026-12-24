@@ -4,6 +4,7 @@ from "%rGui/rewards/rewardStyles.nut" import REWARD_STYLE_TINY, REWARD_STYLE_VER
 
 const progressHeight = hdpx(30)
 const progressBorder = hdpx(3)
+const narrowProgressWidth = hdpx(120)
 let smallProgressWidth = REWARD_STYLE_TINY.boxSize * 3 / 2 - hdpx(6)
 
 let rewardSizes = {
@@ -16,6 +17,12 @@ let rewardSizes = {
   tinyRight = {
     fullSize = [REWARD_STYLE_VERY_TINY.boxSize + smallProgressWidth - progressBorder, REWARD_STYLE_VERY_TINY.boxSize]
     progressWidth = smallProgressWidth
+    cardStyle = { ...REWARD_STYLE_VERY_TINY, needShowPreview = false }
+  }
+
+  tinyRightNarrow = {
+    fullSize = [REWARD_STYLE_VERY_TINY.boxSize + narrowProgressWidth - progressBorder, REWARD_STYLE_VERY_TINY.boxSize]
+    progressWidth = narrowProgressWidth
     cardStyle = { ...REWARD_STYLE_VERY_TINY, needShowPreview = false }
   }
 }

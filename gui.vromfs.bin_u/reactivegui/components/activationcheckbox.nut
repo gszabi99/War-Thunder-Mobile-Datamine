@@ -31,7 +31,7 @@ let mkCheckMark = @(sf, isDisabled, hasSpinner) {
       }
 }
 
-let mkTitle = @(sf, isDisabled) {
+let mkTitle = @(sf, isDisabled, ovr) {
   size = FLEX_H
   hplace = ALIGN_CENTER
   vplace = ALIGN_CENTER
@@ -48,10 +48,10 @@ let mkTitle = @(sf, isDisabled) {
     opacity = isDisabled ? 0.5 : 1
     text = isDisabled ? loc("activation/use") : loc("activation/using")
     color = (sf & S_HOVER) ? hoverColor : null
-  }.__update(fontTinyAccentedShaded)
+  }.__update(fontTinyAccentedShaded, ovr)
 }
 
-function mkActivationCheckbox(isDisabledW, hasSpinnerW, onToggle) {
+function mkActivationCheckbox(isDisabledW, hasSpinnerW, onToggle, ovr = {}) {
   let stateFlags = Watched(0)
 
   return @() {
@@ -64,7 +64,7 @@ function mkActivationCheckbox(isDisabledW, hasSpinnerW, onToggle) {
     onClick = @() hasSpinnerW.get() ? null : onToggle()
     children = [
       mkCheckMark(stateFlags.get(), isDisabledW.get(), hasSpinnerW.get())
-      mkTitle(stateFlags.get(), isDisabledW.get())
+      mkTitle(stateFlags.get(), isDisabledW.get(), ovr)
     ]
     ...mkPressTransitionScale(stateFlags.get())
   }
