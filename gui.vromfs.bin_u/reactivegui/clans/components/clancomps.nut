@@ -74,17 +74,21 @@ let mkClanWarTextBlock = @(text, ovr = {}) {
 
 let getLoadFailedText = @() $"{loc("failed_to_load_data")} {loc("try_again_later")}"
 
-function mkClanWarTimer(endTimeW, isActiveW, activeLocId, breakLocId) {
+let mkClanWarTimerLabel = @(text) {
+  rendObj = ROBJ_TEXT
+  text
+  ...fontTiny
+}
+
+function mkClanWarTimer(endTimeW, isActiveW, activeLocId, breakLocId, mkText = mkClanWarTimerLabel) {
   let timerText = Computed(function() {
     let timeLeft = (endTimeW.get() ?? 0) - serverTime.get()
     return timeLeft <= 0 ? null
       : loc(isActiveW.get() ? activeLocId : breakLocId, { time = secondsToHoursOrSimpleString(timeLeft) })
   })
   return @() {
+    ...mkText(timerText.get())
     watch = timerText
-    rendObj = ROBJ_TEXT
-    text = timerText.get()
-    ...fontTiny
   }
 }
 

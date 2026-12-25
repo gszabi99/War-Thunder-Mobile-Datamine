@@ -35,7 +35,7 @@ from "%appGlobals/timeToText.nut" import secondsToHoursLoc
 from "%appGlobals/unitPresentation.nut" import getUnitPresentation, getUnitName
 from "%appGlobals/unitsState.nut" import setCurrentUnit
 from "%rGui/collections/collectionComps.nut" import mkPuzzlePiece, mkPuzzleImagePiece, getPuzzleGrid, pieceBorder
-from "%rGui/collections/collectionsState.nut" import openPuzzle, activeCollectionsCfg
+from "%rGui/collections/collectionsState.nut" import openPuzzle, activeCollectionsCfg, curCollectionId
 from "%rGui/components/modalWindows.nut" import addModalWindow, removeModalWindow
 from "%rGui/components/modalWnd.nut" import modalWndBg, modalWndHeader
 from "%rGui/components/scrollbar.nut" import makeVertScroll
@@ -734,9 +734,11 @@ function mkPieceText(rInfo) {
     utf8ToUpper(loc("msgbox/btn_browse")),
     function() {
       let eventId = activeCollectionsCfg.get()?[id].meta.event_id
-      openSeasonScene(eventId, COLLECTION_TAB)
+      openSeasonScene(eventId, COLLECTION_TAB, null, function() {
+        if (curCollectionId.get() == id)
+          openPuzzle(toIntegerSafe(puzzleIdxStr))
+      })
       deferOnce(function() {
-        openPuzzle(toIntegerSafe(puzzleIdxStr))
         if (needShowAdd.get() && activeUnseenPurchasesGroup.get().list.len() > 0) {
           close()
           addWndOpenedFor.set(activeUnseenPurchasesGroup.get().list.map(@(_) true))

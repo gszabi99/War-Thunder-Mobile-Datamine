@@ -7,6 +7,7 @@ from "%rGui/collections/collectionComps.nut" import mkProgress, mkPuzzleBgExtens
   mkGetRewardButton, leftBlockWidth
 from "%rGui/collections/collectionsState.nut" import curCollectionCfg, curCollectionId, curCollection, openPuzzle,
   loadCollectionPresetOnce, curUnseenPiecesMasks, curRewardsToReceive
+from "%rGui/collections/rewardProgressConsts.nut" import getRewardBaseWidth
 from "%rGui/collections/rewardProgressCtors.nut" import getRewardCtor
 from "%rGui/components/gradientDefComps.nut" import headerMargin
 from "%rGui/components/infoButton.nut" import infoEllipseButton
@@ -185,22 +186,28 @@ function getPuzzleStateFlags(stateFlagsByIdx, idx) {
   return stateFlagsByIdx[idx]
 }
 
-function mkBgElement(bgElem, stateFlagsByIdx) { 
-  let { id = "", img, size, pos, rotate, flipX = false, flipY = false, needShadow = false, shadowPos = [0, 0] } = bgElem
-  let sizePx = size.map(hdpx)
+let getBgElementRect = @(elem) {
+  pos = elem.pos.map(hdpx)
+  size = elem.size.map(hdpx)
+}
+
+function mkBgElement(bgElem, stateFlagsByIdx, alignRewardsToFrame) { 
+  let { id = "", img, rotate, flipX = false, flipY = false, needShadow = false, shadowPos = [0, 0] } = bgElem
+  let rect = getBgElementRect(bgElem)
   let idx = isStringInteger(id) ? id.tointeger() : null
 
   let root = {
-    pos = pos.map(hdpx)
-    size = sizePx
+    ...rect
     transform = { rotate }
   }
   if (idx == null)
     return {
       ...root
-      children = mkBgElementImg(img, sizePx, { flipX, flipY })
+      children = mkBgElementImg(img, rect.size, { flipX, flipY })
     }
 
+  let imageHalign = alignRewardsToFrame ? ALIGN_RIGHT : ALIGN_CENTER
+  let imageValign = alignRewardsToFrame ? ALIGN_BOTTOM : ALIGN_CENTER
   let isCompleted = Computed(function() {
     let { piecesMask = 0 } = curCollectionCfg.get()?.puzzles[idx]
     return (piecesMask & (curCollection.get()?.puzzlePiecesMasks[idx] ?? 0)) == piecesMask
@@ -216,18 +223,20 @@ function mkBgElement(bgElem, stateFlagsByIdx) {
     onClick = @() openPuzzle(idx)
     children = [
       !needShadow ? null
-        : mkBgElementImg(img, sizePx,
+        : mkBgElementImg(img, rect.size,
           {
             color = 0x70000000,
             pos = shadowPos.map(hdpx),
             flipX,
             flipY,
+            imageHalign,
+            imageValign,
             transform = stateFlags.get() & S_ACTIVE ? const { scale = [0.9, 0.9] }
               : stateFlags.get() & S_HOVER ? const { scale = [1.02, 1.02] }
               : const { scale = [1, 1] },
             transitions = scaleTransitions
           })
-      mkBgElementImg(img, sizePx, { flipX, flipY, picSaturate = isCompleted.get() ? 1 : 0 })
+      mkBgElementImg(img, rect.size, { flipX, flipY, imageHalign, imageValign, picSaturate = isCompleted.get() ? 1 : 0 })
       unseenMark
     ]
     transform = stateFlags.get() & S_ACTIVE ? const { scale = [0.98, 0.98] }
@@ -237,26 +246,31 @@ function mkBgElement(bgElem, stateFlagsByIdx) {
   }
 }
 
-let mkBgElements = @(bgElements, stateFlagsByIdx) {
+let mkBgElements = @(bgElements, stateFlagsByIdx, alignRewardsToFrame) {
   size = FLEX
-  children = bgElements.map(@(b) mkBgElement(b, stateFlagsByIdx))
+  children = bgElements.map(@(b) mkBgElement(b, stateFlagsByIdx, alignRewardsToFrame))
 }
 
-function mkReward(rCfg, id, stateFlagsByIdx) {
+function mkReward(rCfg, id, stateFlagsByIdx, frame) {
   let { pos, view = "" } = rCfg
   let idx = id.startswith("reward_") ? id.slice(7).tointeger() : null
   let puzzleCfg = Computed(@() curCollectionCfg.get()?.puzzles[idx])
   let ctor = getRewardCtor(view)
-  let posPx = pos.map(hdpx)
+  let layout = frame == null ? { pos = pos.map(hdpx) } : getBgElementRect(frame)
+  let placement = frame == null ? const {} : {
+    pos = [-hdpx(max(0, frame.pos[0] + frame.size[0] - pos[0] - getRewardBaseWidth(view))), 0]
+    hplace = ALIGN_RIGHT
+    vplace = ALIGN_BOTTOM
+  }
   let stateFlags = idx == null ? Watched(0) : getPuzzleStateFlags(stateFlagsByIdx, idx)
   return @() {
+    ...layout
     watch = [puzzleCfg, curCollection, stateFlags]
-    pos = posPx
     children = ctor(
       puzzleCfg.get()?.rewards ?? [],
       number_of_set_bits((puzzleCfg.get()?.piecesMask ?? 0) & (curCollection.get()?.puzzlePiecesMasks[idx] ?? 0)),
       puzzleCfg.get()?.pieces.len() ?? 0,
-      idx != null && ((curCollection.get()?.puzzleRewardsMask ?? 0) & (1 << idx)) != 0)
+      idx != null && ((curCollection.get()?.puzzleRewardsMask ?? 0) & (1 << idx)) != 0).__update(placement)
     transform = stateFlags.get() & S_ACTIVE ? const { scale = [0.98, 0.98] }
       : stateFlags.get() & S_HOVER ? const { scale = [1.02, 1.02] }
       : const { scale = [1, 1] }
@@ -264,20 +278,25 @@ function mkReward(rCfg, id, stateFlagsByIdx) {
   }
 }
 
-let mapRewards = @(rewards, stateFlagsByIdx) {
+let mapRewards = @(rewards, stateFlagsByIdx, rewardFrames) {
   size = FLEX
-  children = rewards.map(@(r, id) mkReward(r, id, stateFlagsByIdx)).values()
+  children = rewards.map(@(r, id) mkReward(r, id, stateFlagsByIdx, rewardFrames?[id])).values()
 }
 
-function mapContainer(mapPreset) {
+function mapContainer(mapPreset, alignRewardsToFrame) {
   let { bgElements, rewards } = mapPreset
   let stateFlagsByIdx = {}
+  let rewardFrames = {}
+  if (alignRewardsToFrame)
+    foreach (elem in bgElements)
+      rewardFrames[$"reward_{elem?.id ?? ""}"] <- elem
+
   return {
     size = FLEX
     children = [
-      mkBgElements(bgElements.filter(@(v) !v?.isOnTop), stateFlagsByIdx)
-      mkBgElements(bgElements.filter(@(v) v?.isOnTop), stateFlagsByIdx)
-      mapRewards(rewards, stateFlagsByIdx)
+      mkBgElements(bgElements.filter(@(v) !v?.isOnTop), stateFlagsByIdx, alignRewardsToFrame)
+      mkBgElements(bgElements.filter(@(v) v?.isOnTop), stateFlagsByIdx, alignRewardsToFrame)
+      mapRewards(rewards, stateFlagsByIdx, rewardFrames)
     ]
   }
 }
@@ -304,7 +323,7 @@ function collectionBlock() {
       keepAspect = true
       children = [
         mkPuzzleBgExtensions(presentation)
-        mapContainer(mapPreset)
+        mapContainer(mapPreset, presentation.alignRewardsToFrame)
       ]
     }
   }

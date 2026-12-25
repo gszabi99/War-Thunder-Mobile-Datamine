@@ -18,7 +18,7 @@ from "%rGui/battlePass/battlePassState.nut" import activeBattlePassesCfg, curBpI
 from "%rGui/battlePass/eventPassState.nut" import eventsPassList
 from "%rGui/battlePass/operationPassState.nut" import isOPSeasonActive, OP_EVENT_ID, OPCampaign
 from "%rGui/battlePass/passState.nut" import playerSelectedScene, getVisibleTabs
-from "%rGui/collections/collectionsState.nut" import curCollectionId, activeCollectionsCfg
+from "%rGui/collections/collectionsState.nut" import curCollectionId, activeCollectionsCfg, closePuzzle
 from "%rGui/event/eventLootboxes.nut" import eventLootboxesRaw
 from "%rGui/event/eventState.nut" import openEventInfo, specialEvents, MAIN_EVENT_ID, curEvent, curEventName, eventWndOpenCounter,
   subEventsList, specialEventsOrdered, isEventActive, getIsEventActive, getEventLootboxes, closeEventShellCleanup,
@@ -65,6 +65,7 @@ let seasonHelpWndSeen = Watched({})
 
 let playerSelectedSeasonTab = mkWatched(persist, "playerSelectedSeasonTab", PASS_OBSOLETE_SCENE)
 let seasonSceneOpenCounter = mkWatched(persist, "seasonSceneOpenCounter", 0)
+local pendingSeasonOpen = null
 let openedSeasonHelpWndId = mkWatched(persist, "openedSeasonHelpWndId", null)
 
 let isSeasonSceneTop = Computed(@() scenesOrder.get()?[scenesOrder.get().len() - 1] == SEASON_SCENE_ID)
@@ -280,7 +281,20 @@ function openHelpWndIfUnseen(sId, helpWndId) {
   }
 }
 
-function openSeasonScene(eventName, tabIdRaw = null, subId = null) {
+seasonSceneOpenCounter.subscribe(function(_) {
+  let request = pendingSeasonOpen
+  if (request == null)
+    return
+
+  deferOnce(function() {
+    if (request != pendingSeasonOpen)
+      return
+    pendingSeasonOpen = null
+    request.callback()
+  })
+})
+
+function openSeasonScene(eventName, tabIdRaw = null, subId = null, onOpened = null) {
   eventName = specialEvents.get().findvalue(@(v) v.eventName == eventName)?.eventId ?? eventName
   if (isOfflineMenu) {
     openFMsgBox({ text = "Not supported in the offline mode" })
@@ -310,6 +324,7 @@ function openSeasonScene(eventName, tabIdRaw = null, subId = null) {
     eventName
     counter = curEvent.get() == eventName ? eventWndOpenCounter.get() + 1 : 1
   })
+  pendingSeasonOpen = onOpened == null ? null : { callback = onOpened }
   seasonSceneOpenCounter.set(seasonSceneOpenCounter.get() + 1)
   openSeasonTab(tabId)
   if (tabId == PASS_OBSOLETE_SCENE && subId != null)
@@ -319,6 +334,8 @@ function openSeasonScene(eventName, tabIdRaw = null, subId = null) {
 let openMainSeasonScene = @(id = null, subId = null) openSeasonScene(MAIN_EVENT_ID, id, subId)
 
 function closeSeasonScene() {
+  pendingSeasonOpen = null
+  closePuzzle()
   let id = playerSelectedSeasonTab.get()
   seasonTabCloseHandlers?[id]()
   closeEventShellCleanup()

@@ -4,6 +4,8 @@ from "math" import round
 
 const progressBarHeight = hdpx(25)
 const rewardTicketDefaultSlots = 2
+const REWARD_BOX_SIZE_VERY_TINY = 90
+const REWARD_BOX_SIZE_TINY = 104
 
 function mkRewardStyle(boxSize, style, styleSmall) {
   let labelHeight = round(style.fontSize * 1.3).tointeger()
@@ -35,9 +37,11 @@ return {
   progressBarHeight
   rewardTicketDefaultSlots
 
-  REWARD_STYLE_VERY_TINY = mkRewardStyle(evenPx(90), fontVeryTiny, fontVeryVeryTiny)
-  REWARD_STYLE_TINY_SMALL_GAP = mkRewardStyleSmallGap(evenPx(104), fontVeryTiny, fontVeryVeryTiny)
-  REWARD_STYLE_TINY = mkRewardStyle(evenPx(104), fontVeryTiny, fontVeryVeryTiny)
+  REWARD_BOX_SIZE_VERY_TINY
+  REWARD_BOX_SIZE_TINY
+  REWARD_STYLE_VERY_TINY = mkRewardStyle(evenPx(REWARD_BOX_SIZE_VERY_TINY), fontVeryTiny, fontVeryVeryTiny)
+  REWARD_STYLE_TINY_SMALL_GAP = mkRewardStyleSmallGap(evenPx(REWARD_BOX_SIZE_TINY), fontVeryTiny, fontVeryVeryTiny)
+  REWARD_STYLE_TINY = mkRewardStyle(evenPx(REWARD_BOX_SIZE_TINY), fontVeryTiny, fontVeryVeryTiny)
   REWARD_STYLE_SMALL = mkRewardStyle(evenPx(114), fontVeryTiny, fontVeryVeryTiny)
   REWARD_STYLE_MEDIUM = mkRewardStyle(evenPx(160), fontTiny, fontVeryTiny)
   REWARD_STYLE_BIG = mkRewardStyle(evenPx(240), fontTinyAccented, fontVeryTinyAccented)

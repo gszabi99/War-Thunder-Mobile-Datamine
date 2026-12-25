@@ -6,7 +6,7 @@ from "%rGui/battlePass/passPkg.nut" import contentH
 from "%rGui/collections/collectionComps.nut" import mkProgress, mkPuzzlePiece, mkPuzzleImagePiece, getPuzzleGrid,
   mkPuzzleBgExtensions, mkGetRewardButton, leftBlockWidth
 from "%rGui/collections/collectionsState.nut" import curCollectionCfg, curCollectionId, curCollection,
-  isPuzzleWndOpened, openedPuzzleId, curUnseenPiecesMasks, markPuzzleSeen
+  isPuzzleWndOpened, openedPuzzleId, curUnseenPiecesMasks, markPuzzleSeen, closePuzzle, PUZZLE_SCENE_ID
 from "%rGui/components/backButton.nut" import backButton
 from "%rGui/components/gradientDefComps.nut" import headerGradientBg, headerHeightInSafeArea, headerMargin,
   headerGradientPaddingY
@@ -32,7 +32,6 @@ let progressWidth = 2 * boxSize + boxGap
 
 
 let bgScene = keepref(Computed(@() getCollectionPresentation(curCollectionId.get())))
-let close = @() openedPuzzleId.set(null)
 
 let mkPuzzleLock = @(size, styleId, ovr) {
   size
@@ -140,7 +139,7 @@ function boardWithPuzzle() {
 }
 
 let wndHeader = headerGradientBg([
-  backButton(close),
+  backButton(closePuzzle),
   @() {
     watch = [curCollectionId, openedPuzzleId]
     rendObj = ROBJ_TEXT
@@ -256,7 +255,6 @@ let puzzleWnd = {
   animations = wndSwitchAnim
 }
 
-const sceneId = "puzzleScene"
-registerScene(sceneId, puzzleWnd, close, isPuzzleWndOpened)
-setSceneBg(sceneId, bgScene.get()?.bg, bgScene.get()?.bgColor)
-bgScene.subscribe(@(v) setSceneBg(sceneId, v?.bg, v?.bgColor))
+registerScene(PUZZLE_SCENE_ID, puzzleWnd, closePuzzle, isPuzzleWndOpened)
+setSceneBg(PUZZLE_SCENE_ID, bgScene.get()?.bg, bgScene.get()?.bgColor)
+bgScene.subscribe(@(v) setSceneBg(PUZZLE_SCENE_ID, v?.bg, v?.bgColor))

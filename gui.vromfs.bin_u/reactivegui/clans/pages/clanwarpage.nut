@@ -10,7 +10,7 @@ from "%rGui/clans/clanWarState.nut" import warClans, openedLeagueRewardsCampaign
   curClanWarSeason, isClanWarActive, clanWarCampaign, selectClanWarCampaign, hasUnclaimedClanWarReward,
   myClanWarPlace, curClanWarLeagueNames, canJoinClanWar, isClanWarCampaignChoiceReady, warDisplayInfo,
   startClanWarRefresh, stopClanWarRefresh, isWarInfoLoadFailed, prevClanWarInfo, isClanWarLoading,
-  clanWarCampaignChoiceEndTime, getClanWarLeagueName, prevClanWarCampaign, curClanWarInfo
+  clanWarCampaignChoiceEndTime, getClanWarLeagueName, prevClanWarCampaign, curClanWarInfo, clanWarResultsWaitEndTime
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
 from "%rGui/clans/components/clanComps.nut" import mkClanWarTextBlock, getLoadFailedText, mkClanWarTimer
 from "%rGui/clans/components/clanLeagueImage.nut" import mkLeagueImage
@@ -307,6 +307,9 @@ let mkTextBlock = @(text) {
   children = mkClanWarTextBlock(text)
 }
 
+let clanWarResultsWait = mkClanWarTimer(clanWarResultsWaitEndTime, isClanWarActive,
+  "clanWar/waitResults", "clanWar/waitResults", mkTextBlock)
+
 let clanWarProgress = {
   size = FLEX_H
   flow = FLOW_VERTICAL
@@ -337,7 +340,7 @@ return function content() {
   return {
     key = pageKey
     watch = [isClanWarLoading, canJoinClanWar, showProgress, isClanWarCampaignChoiceReady,
-      isWarInfoLoadFailed, isCampaignPickerOpen, clanWarRequestInProgress, clanWarCampaign]
+      isWarInfoLoadFailed, isCampaignPickerOpen, clanWarRequestInProgress, clanWarCampaign, clanWarResultsWaitEndTime]
     size = FLEX_H
     rendObj = ROBJ_SOLID
     color = bgColor
@@ -346,7 +349,8 @@ return function content() {
       stopClanWarRefresh("clanWarPage")
       closeCampaignPicker()
     }
-    children = keepPickerOpen ? chooseCampaign
+    children = clanWarResultsWaitEndTime.get() != null ? clanWarResultsWait
+      : keepPickerOpen ? chooseCampaign
       : isClanWarLoading.get() ? spinner
       : isWarInfoLoadFailed.get() ? mkTextBlock(getLoadFailedText())
       : hasProgress ? clanWarProgress

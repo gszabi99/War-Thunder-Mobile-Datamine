@@ -10,8 +10,10 @@ from "%appGlobals/userstats/serverTime.nut" import isServerTimeValid, getServerT
 from "%rGui/account/resetProfileDetector.nut" import subscribeResetProfile
 from "%rGui/event/eventState.nut" import curEventName
 from "%rGui/event/treeEvent/eventMapLoader.nut" import mkLoadPreset
+from "%rGui/navState.nut" import moveSceneToTop
 
 
+const PUZZLE_SCENE_ID = "puzzleScene"
 const SAVED_PRESETS_PATH = "%appGlobals/config/collections"
 const MAX_TIME = 0x7FFFFFFFFFFFFFFF
 let activeCollectionsCfg = Watched({})
@@ -142,10 +144,18 @@ function markPuzzleSeen(cId, pId) {
   mark_puzzle_pieces_seen(cId, pId, unseen)
 }
 
+function openPuzzle(id) {
+  openedPuzzleId.set(id)
+  moveSceneToTop(PUZZLE_SCENE_ID)
+}
+
+let closePuzzle = @() openedPuzzleId.set(null)
+
 isLoggedIn.subscribe(@(_) seenPiecesExt.set({}))
 subscribeResetProfile(@() seenPiecesExt.set({}))
 
 return {
+  PUZZLE_SCENE_ID
   activeCollectionsCfg
   curCollectionId
   isPuzzleWndOpened
@@ -153,7 +163,8 @@ return {
   curCollectionCfg = Computed(@() activeCollectionsCfg.get()?[curCollectionId.get()])
   curCollection = Computed(@() servProfile.get()?.collections[curCollectionId.get()])
   loadCollectionPresetOnce
-  openPuzzle = @(id) openedPuzzleId.set(id)
+  openPuzzle
+  closePuzzle
 
   isAllCollectionPiecesReceived
 

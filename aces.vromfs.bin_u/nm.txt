@@ -67338,3 +67338,4 @@ gamedata/weapons/rocketGuns/530mm_tomahawk_bgm_109b_alike_rocket_naval_bullet.bl
 gamedata/weapons/navalModels_weapons/20mm_phalanx_ciws_vulcan_naval_user_cannon.blk
 us_battleship_wisconsin_default
 gamedata/units/ships/weaponPresets/us_battleship_wisconsin_default.blk
+aimFromServerErrorMax

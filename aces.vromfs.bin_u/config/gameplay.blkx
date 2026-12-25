@@ -3172,6 +3172,9 @@
   "accelControl": {
     "useVelocityFrameRefMatrix": true
   },
+  "seeker": {
+    "aimFromServerErrorMax": 6.0
+  },
   "fmConstants": {
     "oilLeakSpeed": 0.002381,
     "oilLeakTime": [

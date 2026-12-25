@@ -75,6 +75,7 @@ let clanWarCampaignChoiceEndTime = Computed(function() {
 
 let isClanWarCampaignChoiceReady = Watched(false)
 let isPrevClanWarResultReady = Watched(false)
+let clanWarResultsWaitEndTime = Watched(null)
 let hasUnclaimedClanWarReward = Watched(false)
 
 function updateClanWarAvailability() {
@@ -87,6 +88,7 @@ function updateClanWarAvailability() {
   if (warId == null || warCfg == null || season == null) {
     isClanWarCampaignChoiceReady.set(false)
     isPrevClanWarResultReady.set(false)
+    clanWarResultsWaitEndTime.set(null)
     hasUnclaimedClanWarReward.set(false)
     clearExtTimer(updateClanWarAvailability)
     return
@@ -106,6 +108,12 @@ function updateClanWarAvailability() {
   let isResultReady = resultsReadyTime != null && resultsReadyTime <= now
   isClanWarCampaignChoiceReady.set(campaignChoiceTime <= now && now < campaignChoiceEndTime)
   isPrevClanWarResultReady.set(isResultReady)
+  clanWarResultsWaitEndTime.set(!season.isActive
+    && prevRange != null
+    && prevRange.end < now
+    && !isResultReady
+      ? resultsReadyTime
+      : null)
   hasUnclaimedClanWarReward.set(hasReward && isResultReady)
 
   let nextUpdateTime = campaignChoiceTime > now ? campaignChoiceTime
@@ -404,4 +412,5 @@ return {
   myClanWarPlace
   isClanWarCampaignChoiceReady
   isPrevClanWarResultReady
+  clanWarResultsWaitEndTime
 }
