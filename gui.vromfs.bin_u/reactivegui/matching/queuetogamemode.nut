@@ -22,7 +22,7 @@ from "%appGlobals/updater/addonsState.nut" import hasAddons, unitSizes
 from "%appGlobals/updater/campaignAddons.nut" import localizeUnitsResources
 from "%appGlobals/updater/gameModeAddons.nut" import getModeAddonsInfo, getModeAddonsDbgString, allBattleUnits,
   missingUnitResourcesByRank, allUnitsRanks, maxReleasedUnitRanks
-from "%rGui/clans/clanWarBattle.nut" import getClanWarSquadError
+from "%rGui/clans/clanWarBattle.nut" import getClanWarQueueError
 from "%rGui/matchingRooms/sessionReconnect.nut" import checkReconnect, needCheckReconnectOnGoToBattle
 from "%rGui/matching/matchingApi.nut" import matchingRegisterHandler
 from "matchingOnline.nut" import showMatchingConnectProgress
@@ -160,9 +160,9 @@ function queueToGameModeImpl(mode, queueContext) {
     return
   }
   let clanWarBattle = queueContext?.clanWarBattle
-  let clanWarSquadError = clanWarBattle == null ? null : getClanWarSquadError(clanWarBattle)
-  if (clanWarSquadError != null) {
-    openFMsgBox({ text = clanWarSquadError })
+  let clanWarQueueError = clanWarBattle == null ? null : getClanWarQueueError(clanWarBattle)
+  if (clanWarQueueError != null) {
+    openFMsgBox({ text = clanWarQueueError })
     return
   }
 

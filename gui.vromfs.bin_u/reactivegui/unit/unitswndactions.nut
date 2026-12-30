@@ -270,7 +270,7 @@ function unitActionButtons(unitNameW, unitReceiveInfoW) {
     else if (isOwned && unitName != curUnit.get()?.name)
       bigBtnsList.append(textButtonPrimary(utf8ToUpper(loc("msgbox/btn_choose")),
         @() onSetCurrentUnit(unitName),
-        { hotkeys = ["^J:X"] }))
+        { hotkeys = ["^J:X"], ovr = { key = "setCurrentUnitBtn" } }))
     else if (isBlocked) {
       if (receiveType != null) {
         bigBtnsList.append(textButtonCommon(utf8ToUpper(loc(getReceiveLocId(receiveType))),

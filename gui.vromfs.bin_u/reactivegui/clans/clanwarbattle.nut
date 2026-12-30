@@ -12,9 +12,10 @@ from "%appGlobals/queueState.nut" import curQueue, isInQueue
 from "%appGlobals/squadState.nut" import isInSquad, isSquadLeader, squadLeaderState, squadId, squadMembers,
   isSquadNotEmpty
 from "%rGui/clans/clanState.nut" import getClanErrorId
-from "%rGui/clans/clanWarState.nut" import curClanWarId, curClanWarCfg, curClanWarSeason, activityCampaign,
-  clanWarBattlesLeft, hasClanWarGroup, isClanWarActive
-from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID, myClanJoinTime
+from "%rGui/clans/clanWarState.nut" import curClanWarId, curClanWarCfg, curClanWarSeason, clanWarCampaign,
+  clanWarBattlesLeft, hasClanWarGroup, clanWarMembersError, isClanWarActive, isClanWarCampaignChoiceReady
+from "%rGui/clans/currentClanState.nut" import currentClanId, NO_CLAN_ID, myClanJoinTime, hasConfirmedClan,
+  isClanInfoUpToDate, isCurrentClanRefreshing
 from "%rGui/components/msgBox.nut" import openMsgBox
 from "%rGui/contacts/contact.nut" import allContacts, getContactNick
 from "%rGui/gameModes/gameModeState.nut" import randomBattleMode
@@ -39,7 +40,19 @@ let getMemberNames = @(members) ", ".join(members.keys()
   .sort()
   .map(@(nick) colorize(nameColor, nick)))
 
-function getClanWarSquadError(battle) {
+let clanWarTrainingError = Computed(@() !hasConfirmedClan.get() || !isClanInfoUpToDate.get()
+  || isCurrentClanRefreshing.get() ? loc("msgbox/please_wait") : clanWarMembersError.get())
+
+function getClanWarQueueError(battle) {
+  let season = curClanWarSeason.get()
+  if (battle.warId != curClanWarId.get() || season == null
+      || battle.seasonIdx != season.idx || battle.isActive != season.isActive)
+    return loc("matching/SERVER_ERROR_MODE_UNAVAILABLE")
+  if (clanWarCampaign.get() == null)
+    return loc(isClanWarCampaignChoiceReady.get() ? "clanWar/leaderNotSelectCampaign" : "clanWar/waitNextWar")
+  let trainingError = season.isActive ? null : clanWarTrainingError.get()
+  if (trainingError != null)
+    return trainingError
   if (!isInSquad.get())
     return null
   let clanId = currentClanId.get()
@@ -61,9 +74,9 @@ function queueClanWarBattle(battle) {
     openMsgBox({ text = loc("clanWar/toBattle/noMode") })
     return
   }
-  let squadError = getClanWarSquadError(battle)
-  if (squadError != null) {
-    openMsgBox({ text = squadError })
+  let queueError = getClanWarQueueError(battle)
+  if (queueError != null) {
+    openMsgBox({ text = queueError })
     return
   }
   let { gameModeId } = mode
@@ -84,7 +97,7 @@ let openCurPresetMsgBox = @(battle) openMsgBox({
   ]
 })
 
-let needWarCampaignSwitch = Computed(@() curCampaign.get() != activityCampaign.get()
+let needWarCampaignSwitch = Computed(@() curCampaign.get() != clanWarCampaign.get()
   && isSquadLeader.get())
 
 let hasJoinedClanAfterWarStart = Computed(function() {
@@ -93,19 +106,30 @@ let hasJoinedClanAfterWarStart = Computed(function() {
 })
 
 let canPlayClanWarBattle = Computed(@() currentClanId.get() != NO_CLAN_ID
-  && activityCampaign.get() != null
+  && clanWarCampaign.get() != null
   && clanWarBattlesLeft.get() > 0
-  && (!isClanWarActive.get() || hasClanWarGroup.get())
+  && (isClanWarActive.get() ? hasClanWarGroup.get() : clanWarTrainingError.get() == null)
   && randomBattleMode.get() != null
   && !hasJoinedClanAfterWarStart.get())
 
 function startClanWarBattle() {
   let warId = curClanWarId.get()
   let season = curClanWarSeason.get()
-  let campaign = activityCampaign.get()
+  let campaign = clanWarCampaign.get()
 
-  if (warId == null || season == null || campaign == null)
+  if (warId == null || season == null)
     return
+  if (campaign == null) {
+    openMsgBox({
+      text = loc(isClanWarCampaignChoiceReady.get() ? "clanWar/leaderNotSelectCampaign" : "clanWar/waitNextWar")
+    })
+    return
+  }
+  let trainingError = season.isActive ? null : clanWarTrainingError.get()
+  if (trainingError != null) {
+    openMsgBox({ text = trainingError })
+    return
+  }
   if (isInQueue.get()) {
     openMsgBox({ text = loc("clanWar/toBattle/inQueue") })
     return
@@ -130,9 +154,9 @@ function startClanWarBattle() {
 
   let battle = { warId, seasonIdx = season.idx, isActive = season.isActive, campaign }
   if (curCampaign.get() == campaign) {
-    let squadError = getClanWarSquadError(battle)
-    if (squadError != null)
-      openMsgBox({ text = squadError })
+    let queueError = getClanWarQueueError(battle)
+    if (queueError != null)
+      openMsgBox({ text = queueError })
     else
       openCurPresetMsgBox(battle)
     return
@@ -212,5 +236,5 @@ return {
   needWarCampaignSwitch,
   canPlayClanWarBattle,
   hasJoinedClanAfterWarStart,
-  getClanWarSquadError
+  getClanWarQueueError
 }

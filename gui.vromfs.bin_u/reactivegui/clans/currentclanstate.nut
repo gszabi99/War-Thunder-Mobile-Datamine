@@ -104,7 +104,7 @@ registerHandler("on_user_clan_info", function(res, context) {
     return
   }
   if (isReadyToConnect.get()) {
-    get_clan_info(clanId, { id = "on_clan_info", clanId })
+    get_clan_info(clanId, { id = "on_clan_info", clanId, reqId = context.reqId })
     sendOnlineStatusUpdate(clanId)
     if (shouldRefreshPublicInfo.get()) {
       shouldRefreshPublicInfo.set(false)
@@ -117,7 +117,8 @@ registerHandler("on_user_clan_info", function(res, context) {
 
 registerHandler("on_clan_info", function(res, context) {
   let { clanId } = context
-  if (clanId != currentClanId.get())
+  let reqId = context?.reqId
+  if (clanId != currentClanId.get() || (reqId != null && reqId != lastUserClanInfoReqId.get()))
     return
   lastTime.mutate(@(v) v.update = get_time_msec())
   if (res?.error != null) {

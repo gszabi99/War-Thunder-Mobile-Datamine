@@ -4,13 +4,13 @@ from "dagor.workcycle" import deferOnce, resetTimeout, clearTimer
 from "%appGlobals/currenciesState.nut" import balance
 from "%appGlobals/pServer/campaign.nut" import curCampaign, campConfigs, abTests
 from "%appGlobals/pServer/pServerApi.nut" import buy_unit, add_player_exp, unitInProgress, buy_unit_research
-from "%appGlobals/pServer/profile.nut" import campUnitsCfg, hasProfileUnits
+from "%appGlobals/pServer/profile.nut" import campUnitsCfg, hasProfileUnits, curUnitName
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
 import "%appGlobals/pServer/servProfile.nut" as servProfile
 from "%appGlobals/pServer/slots.nut" import curSlots, isCampaignWithSlots, curCampaignSlotUnits
 import "%appGlobals/pServer/unreleasedUnits.nut" as unreleasedUnits
 from "%appGlobals/squadState.nut" import isInSquad
-from "%appGlobals/unitsState.nut" import canBuyUnits
+from "%appGlobals/unitsState.nut" import canBuyUnits, setCurrentUnit
 from "%rGui/components/modalWindows.nut" import hasModalWindows, moveModalToTop
 from "%rGui/controlsMenu/gpActBtn.nut" import btnBEsc, btnAUp
 from "%rGui/event/eventLootboxes.nut" import eventLootboxes
@@ -129,6 +129,7 @@ function startTutorial() {
       })
   }
 
+  let isSlots = isCampaignWithSlots.get()
   let availableResearchNodesObjects = []
   let availableSelectSlotsObjects = []
   let purchaseBtnObjects = [{
@@ -198,28 +199,29 @@ function startTutorial() {
       }
       {
         id = "s4_units_wnd_animation"
-        isOnlyWithSlots = true
-        nextStepAfter = slotBarSelectWndAttached
+        nextStepAfter = Computed(@() !isCampaignWithSlots.get() || slotBarSelectWndAttached.get())
         function beforeStart() {
           needSaveUnitDataForTutorial.set(false)
           closePurchaseAndBalanceBoxes()
           triggerAnim()
-          availableSelectSlotsObjects.extend(curSlots.get()
-            .map(@(slot, idx) slot.name != "" ? null : {
-              keys = $"select_slot_{idx}"
-              onClick = @() setUnitToSlot(idx)
-            })
-            .filter(@(s) s != null))
-          if (availableSelectSlotsObjects.len() == 0)
-            deferOnce(@() goToStep(STEP_SELECT_NEXT_RESEARCH_DESCRIPTION))
-          else
-            canOpenSelectUnitWithModal.set(true)
+          if (isCampaignWithSlots.get()) {
+            availableSelectSlotsObjects.extend(curSlots.get()
+              .map(@(slot, idx) slot.name != "" ? null : {
+                keys = $"select_slot_{idx}"
+                onClick = @() setUnitToSlot(idx)
+              })
+              .filter(@(s) s != null))
+            if (availableSelectSlotsObjects.len() == 0)
+              deferOnce(@() goToStep(STEP_SELECT_NEXT_RESEARCH_DESCRIPTION))
+            else
+              canOpenSelectUnitWithModal.set(true)
+          }
         }
         objects = [{ keys = "sceneRoot", onClick = @() true }]
       }
       {
         id = "s5_set_purchased_unit_to_slot"
-        isOnlyWithSlots = true
+        isWithSlots = true
         function beforeStart() {
           if (availableSelectSlotsObjects.len() == 0 || !slotBarSelectWndAttached.get())
             deferOnce(@() goToStep(STEP_SELECT_NEXT_RESEARCH_DESCRIPTION))
@@ -227,6 +229,24 @@ function startTutorial() {
         }
         text = loc("tutorial_set_purchased_unit_to_slot")
         objects = availableSelectSlotsObjects
+      }
+      {
+        id = "s5_set_purchased_unit_current"
+        isWithSlots = false
+        function beforeStart() {
+          if (lastResearchedUnit.get() == ""
+              || (lastResearchedUnit.get() not in hasProfileUnits.get())
+              || lastResearchedUnit.get() == curUnitName.get())
+            deferOnce(@() goToStep(STEP_SELECT_NEXT_RESEARCH_DESCRIPTION))
+          moveModalToTop(WND_UID)
+        }
+        text = loc("tutorial_set_purchased_unit_to_current")
+        objects = [{
+          keys = "setCurrentUnitBtn"
+          needArrow = true
+          onClick = function() { setCurrentUnit(lastResearchedUnit.get()) } 
+          hotkeys = ["^J:X"]
+        }]
       }
       {
         id = STEP_SELECT_NEXT_RESEARCH_DESCRIPTION
@@ -327,7 +347,7 @@ function startTutorial() {
             charId = "mary_like"
             text = loc("tutorial_finish_research_unit")
           }
-    ].filter(@(v) !v?.isOnlyWithSlots || isCampaignWithSlots.get())
+    ].filter(@(v) (v?.isWithSlots ?? isSlots) == isSlots)
 
   foreach (idx, _ in addSteps)
     steps.insert(1, addSteps[addSteps.len() - 1 - idx])

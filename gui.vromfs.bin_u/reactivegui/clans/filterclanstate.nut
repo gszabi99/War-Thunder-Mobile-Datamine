@@ -1,5 +1,6 @@
 from "%globalsDarg/darg_library.nut" import *
 from "%rGui/clans/clanCfg.nut" import LOCATION, LANGUAGE, MEMBERS, clanLocations, languagesCfg, languageValues, TYPE, AVAILABILITY
+from "%appGlobals/clientState/languageState.nut" import currentLanguage
 from "%appGlobals/clanConsts.nut" import PRIVACY_OPEN, PRIVACY_REQUEST, AVAILABILITY_FULL, AVAILABILITY_NOT_FULL
 
 
@@ -30,7 +31,7 @@ let filters = [
     btnMinWidth = hdpx(200)
     valToString = @(v) v ? languagesCfg?[v].title : "filter/language/any"
     textToUpper = false
-    defValue = null
+    defValue = "English"
   },
   {
     id = MEMBERS
@@ -46,7 +47,7 @@ let filters = [
     values = [null, AVAILABILITY_FULL, AVAILABILITY_NOT_FULL]
     valToString = @(v) v ? $"filter/availability/{v}" : "filter/availability/any"
     btnMinWidth = hdpx(250)
-    defValue = null
+    defValue = AVAILABILITY_NOT_FULL
   },
 ].map(@(v) v.__update({
   locTitle = $"filters/{v.id}"
@@ -65,9 +66,14 @@ clanLocations.subscribe(function(v) {
 })
 
 let clanFilterComp = Computed(function() {
+  let language = currentLanguage.get()
+  let hasCurrentLanguage = languageValues.get().contains(language)
+  let selected = clanFilterW.get()
   let curFilter = {}
-  foreach(f in filters) {
-    curFilter[f.id] <- clanFilterW.get()?[f.id] ?? f.defValue
+  foreach (f in filters) {
+    let id = f.id
+    let defValue = (id == LANGUAGE && hasCurrentLanguage) ? language : f.defValue
+    curFilter[id] <- id in selected ? selected[id] : defValue
   }
   return curFilter
 })

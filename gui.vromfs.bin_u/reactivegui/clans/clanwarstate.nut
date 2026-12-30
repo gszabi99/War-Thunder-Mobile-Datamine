@@ -54,6 +54,14 @@ let curClanWarId = Computed(function() {
 })
 
 let curClanWarCfg = Computed(@() serverConfigs.get()?.allClanWars?[curClanWarId.get()])
+let clanWarMembersError = Computed(function() {
+  let minClanMembers = curClanWarCfg.get()?.minClanMembers
+  let memberCount = currentClan.get()?.users.len()
+  if (minClanMembers == null || memberCount == null)
+    return loc("msgbox/please_wait")
+  return memberCount >= minClanMembers ? null
+    : loc("error/NOT_ENOUGH_CLAN_MEMBERS/withCount", { count = minClanMembers })
+})
 
 let curClanWarSeason = Computed(function() {
   let seasonId = curClanWarCfg.get()?.season
@@ -281,10 +289,9 @@ function selectClanWarCampaign(campaign, onSuccess = null) {
   if (warId == null || seasonId == null || clanId == NO_CLAN_ID || campaign == null)
     return false
 
-  let minClanMembers = curClanWarCfg.get()?.minClanMembers
-  let memberCount = currentClan.get()?.users.len()
-  if (minClanMembers != null && memberCount != null && memberCount < minClanMembers) {
-    openFMsgBox({ text = loc("error/NOT_ENOUGH_CLAN_MEMBERS/withCount", { count = minClanMembers }) })
+  let membersError = clanWarMembersError.get()
+  if (membersError != null) {
+    openFMsgBox({ text = membersError })
     return false
   }
 
@@ -386,6 +393,7 @@ return {
   prevClanWarCampaign
   activityCampaign
   hasClanWarGroup
+  clanWarMembersError
   clanWarBattlesLimit
   curClanWarEntry
   clanWarBattlesLeft

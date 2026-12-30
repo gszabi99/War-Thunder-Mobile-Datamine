@@ -27,9 +27,8 @@ let { platformGoods, platformOffer, platformSubs, platformGoodsDebugInfo, buyPla
   : is_ios ? require("%rGui/shop/byPlatform/goodsIos.nut")
   : is_nswitch ? require("%rGui/shop/byPlatform/goodsNSwitch.nut")
   : require("%rGui/shop/byPlatform/goodsGaijin.nut")
-let { platformGoodsFromRussia = Watched(null), platformOfferFromRussia = Watched(null) } = isDownloadedFromGooglePlay()
-  ? require("%rGui/shop/byPlatform/goodsGaijin.nut")
-  : null
+let gaijinGoods = isDownloadedFromGooglePlay() ? require("%rGui/shop/byPlatform/goodsGaijin.nut") : null
+let { platformGoodsFromRussia = Watched(null), platformOfferFromRussia = Watched(null) } = gaijinGoods
 
 let listSpecialWndCountry = ["US"]
 
@@ -47,6 +46,16 @@ platformGoods.subscribe(function(list) {
   wasGoodsLogged.set(true)
 })
 
+function openLinkEmailMsgBox() {
+  openFMsgBox({
+    text = "".concat(loc("mainmenu/ru_google_play_link_email"), "\n", loc("mainmenu/desc/link_to_gaijin_account"))
+    buttons = [
+      { id = "cancel", isCancel = true }
+      { id = "linkEmail", eventId = "openLinkEmailForGaijinLogin", styleId = "PRIMARY", isDefault = true }
+    ]
+  })
+}
+
 function buyFromRussia(goods){
   if(needShowMsgBoxInAppPurchasesRussia.get())
     openMsgBoxInAppPurchasesFromRussia(goods)
@@ -60,18 +69,24 @@ function buyFromRussia(goods){
       return
 
     if (canLinkEmailForGaijinLogin.get()) {
-      openFMsgBox({
-        text = "".concat(loc("mainmenu/ru_google_play_link_email"), "\n", loc("mainmenu/desc/link_to_gaijin_account"))
-        buttons = [
-          { id = "cancel", isCancel = true }
-          { id = "linkEmail", eventId = "openLinkEmailForGaijinLogin", styleId = "PRIMARY", isDefault = true }
-        ]
-      })
+      openLinkEmailMsgBox()
       return
     }
     baseUrl = " ".concat("auto_local", "auto_login", baseUrl)
     eventbus_send("openUrl", { baseUrl, onCloseUrl = "https://store.gaijin.net/success_payment.php" })
   }
+}
+
+function activateSubscription(subsOrId) {
+  let subs = subsOrId instanceof Table ? subsOrId : platformSubs.get()?[subsOrId]
+  if (gaijinGoods == null || !isForbiddenPlatformPurchaseFromRussia(subs))
+    activatePlatfromSubscription(subsOrId)
+  else if (needShowMsgBoxInAppPurchasesRussia.get())
+    openMsgBoxInAppPurchasesFromRussia(subs)
+  else if (canLinkEmailForGaijinLogin.get())
+    openLinkEmailMsgBox()
+  else
+    gaijinGoods.activatePlatfromSubscription(subs.id)
 }
 
 function buyGoods(goodsOrId) {
@@ -115,7 +130,12 @@ function buyPlatformGoodsExt(goodsOrId) {
 }
 
 let isGoodsOnlyInternalPurchase = @[pure, nodiscard](goods) (goods?.purchaseGuids.len() ?? 0) == 0
-let changeSubscriptionExt = changeSubscription ?? @(subsTo, _subsFrom) activatePlatfromSubscription(subsTo)
+function changeSubscriptionExt(subsTo, subsFrom) {
+  if (changeSubscription == null || isForbiddenPlatformPurchaseFromRussia(platformSubs.get()?[subsTo]))
+    activateSubscription(subsTo)
+  else
+    changeSubscription(subsTo, subsFrom)
+}
 
 register_command(@() checkSubscriptionsDebug(), "goods.validate_subs")
 
@@ -126,7 +146,7 @@ return {
   platformGoodsDebugInfo
   buyPlatformGoods = buyPlatformGoodsExt
   changeSubscription = changeSubscriptionExt
-  activatePlatfromSubscription
+  activatePlatfromSubscription = activateSubscription
   platformPurchaseInProgress
   isGoodsOnlyInternalPurchase
   hasRestorePurchases = restorePurchases != null

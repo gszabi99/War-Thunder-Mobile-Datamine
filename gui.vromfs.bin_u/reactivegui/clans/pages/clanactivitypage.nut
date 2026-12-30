@@ -11,7 +11,7 @@ from "%rGui/clans/clanWarActivityState.nut" import activityLeague, curActivity, 
 from "%rGui/clans/clanWarBattle.nut" import startClanWarBattle, needWarCampaignSwitch, canPlayClanWarBattle,
   hasJoinedClanAfterWarStart
 from "%rGui/clans/clanWarState.nut" import curClanWarCfg, curClanWarSeason, isClanWarActive, clanWarTimerEndTime, curClanWarInfo,
-  isClanWarLoading, isWarInfoLoadFailed, canJoinClanWar, isClanWarCampaignChoiceReady, activityCampaign,
+  isClanWarLoading, isWarInfoLoadFailed, canJoinClanWar, isClanWarCampaignChoiceReady, clanWarCampaign, activityCampaign,
   clanWarBattlesLimit, clanWarBattlesLeft, hasClanWarGroup
 from "%rGui/clans/components/clanComps.nut" import separator, divider, clanScrollBarStyle, mkClanWarTextBlock,
   getLoadFailedText, mkClanWarTimer
@@ -75,6 +75,7 @@ let mkText = @(text, ovr = {}) {
 }
 
 let toClanBattleText = utf8ToUpper(loc("clanWar/toClanBattle"))
+let toClanBattleInactiveButton = textButtonInactive(toClanBattleText, startClanWarBattle)
 let toClanBattleSquadButton = mkToBattleButtonWithSquadManagement(startClanWarBattle, null, {}, toClanBattleText)
 let toClanBattleSwitchButton = mkToBattleButtonNoAddons(startClanWarBattle, randomBattleMode, {}, toClanBattleText)
 let toClanBattleButton = @() {
@@ -156,7 +157,7 @@ function clanBattleBlock() {
           {
             children = [
               canPlayClanWarBattle.get() ? toClanBattleButton
-                : textButtonInactive(toClanBattleText, startClanWarBattle)
+                : toClanBattleInactiveButton
               clanBattleUnseenMark
             ]
           }
@@ -196,8 +197,8 @@ function leagueHeader() {
   let leagueEntry = leagues?[league]
 
   return {
-    watch = [activityLeague, activityCampaign, isClanWarActive, curClanWarSeason, isClanWarLoading, isWarInfoLoadFailed,
-      isLeagueNeverSelected, canJoinClanWar, isClanWarCampaignChoiceReady]
+    watch = [activityLeague, activityCampaign, clanWarCampaign, isClanWarActive, curClanWarSeason, isClanWarLoading,
+      isWarInfoLoadFailed, isLeagueNeverSelected, canJoinClanWar, isClanWarCampaignChoiceReady]
     size = FLEX_H
     flow = FLOW_HORIZONTAL
     valign = ALIGN_TOP
@@ -208,6 +209,7 @@ function leagueHeader() {
       : leagueEntry == null || campaign == null ? [
           mkNoCampaignHeader(isLeagueNeverSelected.get(), canJoinClanWar.get(), isClanWarCampaignChoiceReady.get())
           clanActivityInfoButton
+          clanWarCampaign.get() == null ? toClanBattleInactiveButton : null
         ]
       : [
           mkLeagueImage(league, campaign)
