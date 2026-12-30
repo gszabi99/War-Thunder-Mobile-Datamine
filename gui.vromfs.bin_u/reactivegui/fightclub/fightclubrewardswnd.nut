@@ -387,7 +387,7 @@ function mkInfoText() {
     return doesLocTextExist(addKey) ? loc(addKey) : ""
   })
   return function() {
-    let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1 } = curFcCfg.get()
+    let { increaseOnlyBeforeRating = 0, dailyRatingMul = 1, seasonRatingMul = 0 } = curFcCfg.get()
     let bonus = roundForUi((dailyRatingMul - 1) * 100)
     return {
       watch = [curFcCfg, todayMul]
@@ -402,6 +402,9 @@ function mkInfoText() {
                 dailyRatingBonusAdd = colorize(userlogTextColor, $"+{bonus}%")
                 dailyRatingBonusMul = colorize(userlogTextColor, $"{bonus}%")
               }),
+            seasonRatingMul <= 0 ? ""
+              : loc("msg/fightClubInfo/seasonRating",
+                  { seasonRatingMul = colorize(userlogTextColor, $"{roundForUi(seasonRatingMul * 100)}%") }),
             loc("lb/seasonRewards/desc"),
             addText.get() == "" ? "" : colorize(highlightTextColor, addText.get())
           ],

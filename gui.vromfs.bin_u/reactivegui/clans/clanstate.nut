@@ -547,10 +547,9 @@ function kickMember(userId) {
 }
 
 registerHandler("on_clan_kick_member", function(res, context) {
-  if (handleClanError(res)) {
-    forceRefreshCurrentClan()
+  forceRefreshCurrentClan()
+  if (handleClanError(res))
     return
-  }
   let { clanId, userId } = context
   if (clanId == currentClanId.get())
     foreach (action in onKickActions)

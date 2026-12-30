@@ -14,6 +14,7 @@ from "%rGui/components/unseenMark.nut" import priorityUnseenMark
 from "%rGui/quests/questBar.nut" import mkQuestBar
 from "%rGui/quests/questsPkg.nut" import mkQuestText, btnSize, btnStyleSound, btnStyle
 from "%rGui/slotBar/slotBarConsts.nut" import unitPlateSize
+from "%rGui/style/stdColors.nut" import warningTextColor
 from "%rGui/unit/components/unitPlateComp.nut" import mkUnitInfo, mkUnitBg, mkUnitImage, mkUnitTexts,
   mkUnitPlateBorder, mkUnitLevel
 
@@ -131,7 +132,8 @@ function openUnitMastery(unit) {
   })
   let plateBorder = mkUnitPlateBorder(notSelected)
   let plateLevelIconOvr = { size = evenPx(32) }
-  addModalWindowWithHeader(MASTERY_WND, loc("header/masteryWnd"), {
+  addModalWindowWithHeader(MASTERY_WND, loc("header/masteryWnd"), @() {
+    watch = unit
     size = FLEX_H
     minWidth = hdpx(1100)
     flow = FLOW_VERTICAL
@@ -139,8 +141,7 @@ function openUnitMastery(unit) {
     padding = smallPadding
     gap = smallPadding
     children = [
-      @() {
-        watch = unit
+      {
         size = unitPlateSize
         children = unit.get() == null ? null
           : [
@@ -151,7 +152,17 @@ function openUnitMastery(unit) {
               plateBorder
               mkUnitLevel(unitLvl.get(), unit.get()?.rewardedMasteryTier ?? 0, plateLevelIconOvr)
             ]
-      }
+      },
+      (unit.get()?.level ?? 0) >= (unit.get()?.maxLevel ?? 0) ? null
+        : {
+            size = FLEX_H
+            rendObj = ROBJ_TEXTAREA
+            behavior = Behaviors.TextArea
+            text = loc("msg/masteryContinueNeedLevel")
+            color = warningTextColor
+            halign = ALIGN_CENTER
+            ...fontTiny
+          },
       @() {
         watch = unitTasks
         size = FLEX_H
@@ -176,8 +187,8 @@ let mkHasUnseenMastery = @(unit) Computed(function() {
 
 function mkBtnOpenUnitMastery(unit, styleOvr) {
   let hasButton = Computed(function() {
-    let { level = 0, maxLevel = 0, unitMastery = null } = unit.get()
-    if (level < maxLevel)
+    let { level = 0, maxLevel = 0, unitMastery = null, masteryTier = 0, masteryProgress = 0 } = unit.get()
+    if (level < maxLevel && masteryTier == 0 && masteryProgress == 0)
       return false
 
     let cfg = serverConfigs.get()?.masteryPresetsCfg[unitMastery] ?? []

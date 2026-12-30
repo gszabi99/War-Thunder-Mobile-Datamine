@@ -3,7 +3,7 @@ from "blkGetters" import get_unittags_blk
 from "hudMessages" import HUD_MSG_MULTIPLAYER_DMG
 from "mission" import get_mplayer_by_id
 from "%appGlobals/botUtils.nut" import genBotCommonStats
-from "%appGlobals/clientState/clientState.nut" import localMPlayerId
+from "%appGlobals/clientState/clientState.nut" import isInBattle, localMPlayerId
 from "%appGlobals/clientState/missionState.nut" import battleCampaign
 import "%appGlobals/decorators/avatars.nut" as getAvatarImage
 from "%appGlobals/pServer/servConfigs.nut" import serverConfigs
@@ -25,6 +25,7 @@ const gap = hdpx(20)
 
 let killData = mkWatched(persist, "killData", null)
 isUnitAlive.subscribe(@(v) v ? killData.set(null) : null)
+isInBattle.subscribe(@(_) killData.set(null))
 
 let mkFakeUnitCfg = @(name, hudMsgUnitType, country) unitFake.__merge({
   name

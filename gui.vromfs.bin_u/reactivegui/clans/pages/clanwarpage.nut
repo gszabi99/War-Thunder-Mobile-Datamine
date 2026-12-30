@@ -18,7 +18,8 @@ from "%rGui/components/playerPlaceIcon.nut" import mkPlaceIcon
 from "%rGui/components/modalWnd.nut" import modalWndHeader
 from "%rGui/components/spinner.nut" import mkSpinner
 from "%rGui/components/textButton.nut" import textButtonPrimary, textButtonInactive, iconButtonCommon,
-  textButtonBattle, textButtonCommon
+  textButtonBattle, textButtonCommon, textButtonUnseenMargin
+from "%rGui/components/unseenMark.nut" import priorityUnseenMark
 from "%rGui/style/gradients.nut" import gradTranspDoubleSideX
 from "%rGui/style/stdColors.nut" import selectColor, textColor
 
@@ -115,8 +116,17 @@ function header() {
                   isActive ? null : { childOvr = fontTinyShaded })
               ]
             }
-            : textButtonBattle(utf8ToUpper(loc("shop/vip/get_rewards")),
-                @() receiveClanReward())
+            : {
+              children = [
+                textButtonBattle(utf8ToUpper(loc("shop/vip/get_rewards")), @() receiveClanReward())
+                {
+                  hplace = ALIGN_RIGHT
+                  vplace = ALIGN_TOP
+                  margin = textButtonUnseenMargin
+                  children = priorityUnseenMark
+                }
+              ]
+            }
       ]
   }
 }

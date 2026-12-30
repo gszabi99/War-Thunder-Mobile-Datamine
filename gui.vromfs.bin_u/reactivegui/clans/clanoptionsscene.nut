@@ -10,6 +10,7 @@ from "%rGui/clans/clanQuestsState.nut" import hasClanQuestsUnseen, clanQuestsEnd
 from "%rGui/clans/clanState.nut" import getClanDisplayName, isClanInfoOpen, closeClanInfo, viewedClan, clanSceneTabId
 from "%rGui/clans/clanSubmissionsState.nut" import hasClanSubmissions, hasUnseenClanSubmissions
 from "%rGui/clans/clanWarBattle.nut" import canPlayClanWarBattle
+from "%rGui/clans/clanWarState.nut" import hasUnclaimedClanWarReward
 from "%rGui/clans/components/clanBadge.nut" import mkClanBadgePreview
 from "%rGui/clans/currentClanState.nut" import currentClan, myClanGrade
 import "%rGui/clans/pages/clanActivityPage.nut" as clanActivityPage
@@ -82,6 +83,7 @@ let tabs = [
     image = "ui/gameuiskin#icon_clan_league.svg"
     isFullWidth = true
     content = clanWarPage
+    unseen = hasUnclaimedClanWarReward
   }
   {
     id = "clanChat"

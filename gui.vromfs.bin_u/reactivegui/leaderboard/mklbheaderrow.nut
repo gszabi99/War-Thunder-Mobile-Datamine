@@ -20,15 +20,9 @@ function headerIconButton(icon, iconScale, contentCtor, hasHint) {
   let onDetach = tooltipDetach(stateFlags)
   let iconSize = scaleArr(headerIconSize, iconScale)
   let iconImage = icon == null ? null : Picture($"{icon}:{iconSize[0]}:{iconSize[1]}")
-  return @() {
-    key
+  let content = @() {
     watch = stateFlags
     size = headerIconSize
-
-    behavior = Behaviors.Button
-    xmbNode = {}
-    onElemState
-    onDetach
 
     flow = FLOW_HORIZONTAL
     valign = ALIGN_CENTER
@@ -61,6 +55,14 @@ function headerIconButton(icon, iconScale, contentCtor, hasHint) {
     ]
     ...mkPressTransitionScale(stateFlags.get(), 0.9)
   }
+  return {
+    key
+    behavior = Behaviors.Button
+    xmbNode = {}
+    onElemState
+    onDetach
+    children = content
+  }
 }
 
 let mkLbHeaderRow = @(categories, styleByCategory = {}) categories.map(function(c) {
@@ -76,9 +78,10 @@ let mkLbHeaderRow = @(categories, styleByCategory = {}) categories.map(function(
         content = loc(locId)
       }
   return {
-    size = [flex(relWidth), SIZE_TO_CONTENT]
+    size = [flex(relWidth), FLEX]
     halign = ALIGN_CENTER
-    children = headerIconButton(icon, iconScale, hintCtor, hintLocId != "")
+    valign = ALIGN_CENTER
+    ...headerIconButton(icon, iconScale, hintCtor, hintLocId != "")
   }.__update(styleByCategory?[c] ?? {})
 })
 

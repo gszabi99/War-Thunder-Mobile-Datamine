@@ -2,11 +2,10 @@ from "%globalsDarg/darg_library.nut" import *
 from "dagor.time" import get_time_msec
 from "%sqstd/globalState.nut" import hardPersistWatched
 from "%appGlobals/clientState/clientState.nut" import isInBattle
-from "%rGui/matching/matchingApi.nut" import mnGenericSubscribe
 from "%appGlobals/pServer/pServerApi.nut" import registerHandler, clan_get_logs, clanLogsInProgress
 from "%rGui/clans/clanPermissions.nut" import CLAN_GET_LOGS, clanGrades, hasClanPermission
-from "%rGui/clans/currentClanState.nut" import NO_CLAN_ID, currentClanId, hasConfirmedClan, myClanGrade,
-  isReadyToConnect, mkIsTimePassed
+from "%rGui/clans/currentClanState.nut" import NO_CLAN_ID, currentClan, currentClanId, hasConfirmedClan,
+  myClanGrade, isReadyToConnect, mkIsTimePassed
 
 
 const REQUEST_TIMEOUT_MS = 45000
@@ -80,17 +79,12 @@ let invalidateClanLogs = @() currentClanId.get() != NO_CLAN_ID
 function onClanIdChanged() {
   clanLogs.set(null)
   clanLogsErrorTime.set(0)
-  invalidateClanLogs()
+  isClanLogsOutdated.set(false)
 }
-
-mnGenericSubscribe("profile", function(event) {
-  if (event?.func == "clan_update")
-    isClanLogsOutdated.set(true)
-})
 
 invalidateClanLogs()
 currentClanId.subscribe(@(_) onClanIdChanged())
-myClanGrade.subscribe(@(_) invalidateClanLogs())
+currentClan.subscribe(@(clan) clan?.clanId == currentClanId.get() ? invalidateClanLogs() : null)
 canGetClanLogs.subscribe(@(v) v ? null : clanLogs.set(null))
 
 isClanLogsRequestTimedOut.subscribe(function(v) {
